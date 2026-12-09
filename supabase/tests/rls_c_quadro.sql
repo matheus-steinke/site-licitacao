@@ -307,6 +307,88 @@ select teste.espera(
   'cartão com ação escrita à mão não tem o prazo mexido');
 
 -- ---------------------------------------------------------------------------
+-- A view da tela e a edição do cartão
+-- ---------------------------------------------------------------------------
+select id as st_ata_vigente from public.quadro_status where org_id = :'org_q' and nome = 'ATA vigente' \gset
+set local role anon;
+select teste.bloqueia('select 1 from public.quadro_cartoes', 'visitante não lê os cartões');
+select teste.bloqueia(
+  format($$select public.quadro_atualizar_cartao(%L, '{}')$$, :'op_futura'), 'visitante não edita cartão');
+reset role;
+insert into public.oportunidades (org_id, compra_id, prioridade)
+select :'org_q', id, 1 from public.compras where exemplo order by id limit 1 returning id as op_nova \gset
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d3"}';
+select teste.espera(
+  (select count(*) from public.quadro_cartoes where org_id = :'org_q') = 0
+  and (select count(*) from public.quadro_cartoes) = 2,
+  'cada empresa lê só os próprios cartões (a R tem dois)');
+select teste.falha_com(
+  format($$select public.quadro_atualizar_cartao(%L, '{"observacoes":"espião"}')$$, :'op_futura'),
+  'não encontrada', 'usuário de outra empresa não edita o cartão');
+
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d2"}';
+select teste.espera(
+  (select status_nome = 'Agendada' and situacao = 'aprovada' and resultado = 'andamento' and orgao_nome = 'HOSPITAL DO QUADRO'
+          and numero_compra = '21' and uf = 'SC' and proxima_acao = acao_padrao and responsavel_nome is null
+   from public.quadro_cartoes where id = :'op_futura')
+  and (select count(*) from public.quadro_cartoes) = 2,
+  'a view traz o cartão com status, coluna, ação e dados da licitação; a oportunidade nova fica de fora');
+
+select public.quadro_atualizar_cartao(:'op_futura',
+  '{"responsavel_id":"00000000-0000-0000-0000-0000000000d2","proxima_acao":"  Ligar para o órgão  ","prazo_acao":"2027-03-10","observacoes":"Pediu catálogo"}');
+select teste.espera(
+  (select responsavel_nome = 'Membro Q' and proxima_acao = 'Ligar para o órgão' and prazo_acao = '2027-03-10'
+          and observacoes = 'Pediu catálogo' and status_nome = 'Agendada'
+   from public.quadro_cartoes where id = :'op_futura'),
+  'membro edita responsável, próxima ação, prazo e observações, sem mudar o status');
+select public.quadro_atualizar_cartao(:'op_futura', '{"valor_ganho":12345.678}');
+select teste.espera(
+  (select valor_ganho = 12345.68 and proxima_acao = 'Ligar para o órgão' and observacoes = 'Pediu catálogo'
+   from public.quadro_cartoes where id = :'op_futura'),
+  'só os campos enviados mudam');
+select public.quadro_atualizar_cartao(:'op_futura', '{"responsavel_id":null,"prazo_acao":"","observacoes":null}');
+select teste.espera(
+  (select responsavel_id is null and prazo_acao is null and observacoes is null and valor_ganho = 12345.68
+   from public.quadro_cartoes where id = :'op_futura'),
+  'nulo ou vazio limpa o campo');
+select teste.falha_com(
+  format($$select public.quadro_atualizar_cartao(%L, '{"responsavel_id":"00000000-0000-0000-0000-0000000000d3"}')$$, :'op_futura'),
+  'pessoa da empresa', 'responsável de outra empresa é recusado');
+select teste.falha_com(
+  format($$select public.quadro_atualizar_cartao(%L, '{"status":"ganha"}')$$, :'op_futura'),
+  'Campo desconhecido', 'a edição não aceita campos fora da lista (status só muda por quadro_mover)');
+select teste.falha_com(
+  format($$select public.quadro_atualizar_cartao(%L, '{"valor_ganho":-1}')$$, :'op_futura'),
+  'negativo', 'valor ganho negativo é recusado');
+select teste.falha_com(
+  format($$select public.quadro_atualizar_cartao(%L, '{"observacoes":"x"}')$$, :'op_nova'),
+  'Só licitações aprovadas', 'oportunidade fora do quadro não é editada');
+reset role;
+
+-- Ciclo da ata: ao informar a data da assinatura, o prazo aparece sozinho.
+update public.compras set data_disputa = now() - interval '2 days' where id = :'compra_futura';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d2"}';
+select public.quadro_mover(:'op_futura', :'st_ata_vigente');
+select teste.espera(
+  (select situacao = 'ganha' and proxima_acao = 'Analisar consumo da ATA' and prazo_acao is null
+   from public.quadro_cartoes where id = :'op_futura'),
+  '"ATA vigente" sem data de assinatura: ação padrão, ainda sem prazo');
+select public.quadro_atualizar_cartao(:'op_futura', format('{"ata_assinatura":"%s"}', (:'hoje'::date - 10))::jsonb);
+select teste.espera(
+  (select prazo_acao = :'hoje'::date + 35 and ata_assinatura = :'hoje'::date - 10 from public.quadro_cartoes where id = :'op_futura'),
+  'informada a assinatura da ata, o prazo vira 45 dias depois dela');
+select public.quadro_atualizar_cartao(:'op_futura', '{"proxima_acao":"Pedir empenho"}');
+select public.quadro_atualizar_cartao(:'op_futura', format('{"ata_assinatura":"%s"}', (:'hoje'::date - 20))::jsonb);
+select teste.espera(
+  (select prazo_acao = :'hoje'::date + 35 from public.quadro_cartoes where id = :'op_futura'),
+  'com a ação escrita à mão, mudar a data da ata não mexe no prazo');
+select public.quadro_mover(:'op_futura', :'st_agendada');
+reset role;
+
+-- ---------------------------------------------------------------------------
 -- Desaprovar tira do quadro; responsável; apagar a empresa
 -- ---------------------------------------------------------------------------
 update public.oportunidades set responsavel_id = '00000000-0000-0000-0000-0000000000d2' where id = :'op_futura';

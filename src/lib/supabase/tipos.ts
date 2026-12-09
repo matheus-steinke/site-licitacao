@@ -1464,6 +1464,48 @@ export type Database = {
         }
         Relationships: []
       }
+      quadro_cartoes: {
+        Row: {
+          acao_padrao: string | null
+          ano: number | null
+          ata_assinatura: string | null
+          ata_renovacao: string | null
+          ata_vigencia: string | null
+          compra_id: string | null
+          controle_pncp: string | null
+          data_disputa: string | null
+          etapa_id: string | null
+          exemplo: boolean | null
+          id: string | null
+          itens_a_verificar: number | null
+          itens_compativeis: number | null
+          link_sistema_origem: string | null
+          modalidade_nome: string | null
+          municipio: string | null
+          numero_compra: string | null
+          objeto: string | null
+          observacoes: string | null
+          org_id: string | null
+          orgao_cnpj: string | null
+          orgao_nome: string | null
+          prazo_acao: string | null
+          processo: string | null
+          proxima_acao: string | null
+          responsavel_id: string | null
+          responsavel_nome: string | null
+          resultado: string | null
+          sequencial: number | null
+          situacao: Database["public"]["Enums"]["status_oportunidade"] | null
+          situacao_id: number | null
+          status_id: string | null
+          status_nome: string | null
+          uf: string | null
+          unidade_codigo: string | null
+          unidade_nome: string | null
+          valor_ganho: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       aceitar_convite: { Args: { p_convite: string }; Returns: string }
@@ -1573,6 +1615,10 @@ export type Database = {
           p_motor: number
           p_org: string
         }
+        Returns: Json
+      }
+      quadro_atualizar_cartao: {
+        Args: { p_campos: Json; p_oportunidade: string }
         Returns: Json
       }
       quadro_mover: {

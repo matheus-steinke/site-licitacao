@@ -21,7 +21,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Plano aprovado em 26/11/2026; começa pela validação: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
-| 12 | Quadro (Kanban) das licitações aprovadas | Parte 1 de 3 pronta: banco e regras. A tela vem na parte 2 |
+| 12 | Quadro (Kanban) das licitações aprovadas | Partes 1 e 2 de 3 prontas: banco, regras e a tela do quadro. Campos de ata e editor de colunas vêm na parte 3 |
 
 ## Stack
 
@@ -166,7 +166,9 @@ triagem, chamado pelo coletor ou por um membro da organização) e `decidir_opor
 (aprovar, descartar, reabrir, ganha/perdida). Um membro só tria e decide na própria organização.
 
 O quadro das licitações aprovadas segue a mesma ideia: mover um cartão é a função
-`quadro_mover`, para qualquer membro da empresa. O banco garante que não existe cartão "sem
+`quadro_mover`, e editar o cartão (próxima ação, prazo, responsável) é a função
+`quadro_atualizar_cartao`, as duas para qualquer membro da empresa. A tela lê a view
+`quadro_cartoes`, que respeita a RLS das tabelas de origem. O banco garante que não existe cartão "sem
 etapa": toda oportunidade aprovada tem um status, todo status tem uma coluna, e nenhum dos
 dois pode ser apagado enquanto estiver em uso (decisão 112 em `docs/ARQUITETURA.md`).
 

@@ -23,7 +23,8 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
             <Marca />
           </Link>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 md:px-8 md:py-8">
+        {/* Páginas largas (o quadro) marcam data-pagina-larga e ficam sem o limite de largura. */}
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 has-data-pagina-larga:max-w-none md:px-8 md:py-8">
           {children}
         </main>
       </div>

@@ -69,6 +69,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Públicas:** entrar, cadastrar, recuperar senha, Termos de Uso, Política de Privacidade.
 - **Onboarding:** empresa, UFs, segmentos, tabela de preços.
 - **Oportunidades** (tela inicial): caixa de entrada e página de detalhe.
+- **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão.
 - **Busca:** filtros e buscas salvas.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
@@ -556,6 +557,25 @@ extraído com `pdftotext`. Nada foi gravado no banco.
 117. **Textos padrão:** as ações e os prazos vieram da planilha do Kanban de referência. Uma
     ação citava uma ferramenta de uso interno e foi trocada por "Registrar o resultado da
     disputa". Cada empresa edita os seus na parte 3.
+118. **A tela lê uma view só** (`quadro_cartoes`): o cartão, o status, a coluna, o nome do
+    responsável e os dados da licitação numa linha. Ela corre com a permissão de quem
+    consulta, então a RLS das tabelas de origem continua valendo.
+119. **Editar o cartão é outra função do banco** (`quadro_atualizar_cartao`): próxima ação,
+    prazo, responsável e, para a parte 3, valor ganho, datas da ata e observações. Só muda o
+    campo que foi enviado; campo desconhecido é recusado. O responsável precisa ser um membro
+    da empresa.
+120. **Arrastar sempre termina em um status.** Soltar em uma coluna com mais de um status abre
+    a lista para escolher; com um só, vai direto. Soltar na própria coluna não faz nada. No
+    celular não há arrastar: a troca é pelo painel do cartão, na mesma lista de status.
+121. **A tela responde antes do banco.** O cartão muda de coluna na hora, já com a próxima ação
+    padrão do status de destino, e o prazo chega em seguida, calculado pelo banco. Se o banco
+    recusar (por exemplo, "Homologada" antes da disputa), o cartão volta e a tela diz o
+    motivo. O aviso de "movido" traz o "Desfazer", que devolve status, ação e prazo.
+122. **O quadro se atualiza sozinho a cada minuto,** para duas pessoas da mesma empresa não
+    trabalharem com telas diferentes por muito tempo. Não há tempo real neste MVP.
+123. **Prazo no cartão:** vencido em vermelho e "vence hoje" em laranja, os dois com a faixa
+    lateral na mesma cor; os demais só com a data. "Adiar o prazo" oferece +1, +3, +7, +14,
+    +30 e +60 dias a partir do prazo atual (ou de hoje, se já venceu).
 
 ## Identidade visual (09/12/2026)
 
