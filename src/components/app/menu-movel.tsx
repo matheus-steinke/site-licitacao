@@ -23,7 +23,7 @@ export function MenuMovel({ children }: { children: React.ReactNode }) {
       <SheetTrigger render={<Button variant="ghost" size="icon-lg" aria-label="Abrir menu" />}>
         <Menu aria-hidden />
       </SheetTrigger>
-      <SheetContent side="left" className="w-72 gap-0 bg-sidebar p-0">
+      <SheetContent side="left" className="menu-lateral w-72 gap-0 bg-sidebar p-0">
         <SheetHeader className="border-b">
           <SheetTitle>{NOME_APP}</SheetTitle>
           <SheetDescription className="sr-only">Menu principal</SheetDescription>

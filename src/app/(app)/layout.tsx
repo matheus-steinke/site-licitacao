@@ -7,7 +7,7 @@ import { Marca } from "@/components/marca";
 export default function LayoutApp({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-r bg-sidebar p-3 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 menu-lateral flex-col gap-4 border-r bg-sidebar p-3 md:flex">
         <Link href="/oportunidades" className="px-1.5 py-1">
           <Marca />
         </Link>

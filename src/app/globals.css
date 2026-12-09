@@ -52,8 +52,8 @@
  * Paleta do produto (aprovada pelo dono do projeto em 09/12/2026): azul acinzentado.
  *   #3C5A73 azul escuro   botões, item ativo, links (7,2:1 sobre branco)
  *   #7FA7C8 azul médio    só detalhes: anel de foco, ícones (2,5:1: não serve para texto)
- *   #C1D9EE azul claro    bordas e item ativo do menu
- *   #E7F2FB azul bem claro  menu lateral e fundos discretos
+ *   #C1D9EE azul claro    bordas e fundo do menu lateral
+ *   #E7F2FB azul bem claro  fundos discretos
  * O texto usa um azul quase preto da mesma família. As cores com significado (âmbar de
  * atenção, verde, vermelho, etiquetas de segmento) não fazem parte do tema.
  */
@@ -85,14 +85,17 @@
   --chart-4: #3c5a73;
   --chart-5: #26394a;
   --radius: 0.625rem;
-  --sidebar: #e7f2fb;
+  --sidebar: #c1d9ee;
   --sidebar-foreground: #16242f;
   --sidebar-primary: #3c5a73;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #c1d9ee;
+  /* Item ativo do menu: branco, para destacar do fundo azul claro. */
+  --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: #26394a;
-  --sidebar-border: #c1d9ee;
-  --sidebar-ring: #7fa7c8;
+  --sidebar-border: #9fbedb;
+  --sidebar-ring: #3c5a73;
+  /* Texto discreto dentro do menu: o tom normal teria só 4,0:1 sobre este fundo. */
+  --sidebar-muted-foreground: #3c5a73;
 }
 
 /* Modo escuro: os mesmos tons, invertidos. Ainda não há botão para ligá-lo. */
@@ -130,6 +133,14 @@
   --sidebar-accent-foreground: #e7f2fb;
   --sidebar-border: rgb(193 217 238 / 14%);
   --sidebar-ring: #7fa7c8;
+  --sidebar-muted-foreground: #9db7ce;
+}
+
+/* O menu lateral tem fundo próprio: o texto discreto e as divisórias de dentro dele usam os
+   tons do menu, sem mudar componente por componente. */
+.menu-lateral {
+  --muted-foreground: var(--sidebar-muted-foreground);
+  --border: var(--sidebar-border);
 }
 
 @layer base {
