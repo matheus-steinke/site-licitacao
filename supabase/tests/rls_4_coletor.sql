@@ -2,6 +2,11 @@
 -- Roda depois dos anteriores (admin ...0a, cliente ...0b, dono A ...c1).
 
 select id as seg_uro from public.segmentos where slug = 'urologia' \gset
+-- Datas de disputa relativas a hoje: a triagem e a busca só olham disputas futuras, e datas
+-- fixas fizeram estes testes falharem quando o dia chegou (09/12/2026).
+select to_char(date_trunc('hour', now() + interval '9 days'), 'YYYY-MM-DD"T"HH24:MI:SSOF') as data_a,
+       to_char(date_trunc('hour', now() + interval '16 days'), 'YYYY-MM-DD"T"HH24:MI:SSOF') as data_b,
+       to_char(date_trunc('hour', now() + interval '7 days'), 'YYYY-MM-DD"T"HH24:MI:SSOF') as data_c \gset
 select id as seg_lap from public.segmentos where slug = 'laparoscopia' \gset
 
 -- Cliente e admin não gravam compras nem leem o log do coletor.
@@ -21,15 +26,15 @@ insert into public.coletor_erros (rodada_id, etapa, url, status_http, mensagem)
 values (:'rodada', 'itens', 'https://pncp.gov.br/x', 503, 'Service Unavailable');
 
 -- 1) Compra encontrada na busca, itens ainda não baixados (API de itens fora do ar).
-select public.coletor_gravar_compra($${
+select public.coletor_gravar_compra(replace($${
   "controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
   "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","orgao_esfera":"Municipal","orgao_poder":"Não se aplica",
   "ano":2026,"sequencial":156,"numero_compra":"98","uf":"RO","municipio":"Pimenta Bueno",
   "modalidade_id":6,"modalidade_nome":"Pregão - Eletrônico","modo_disputa":"Aberto",
   "objeto":"Registro de Preços para Aquisição de Cânulas e Cateteres","situacao_id":1,
-  "data_disputa":"2026-12-03T10:00:00-03:00","valor_total_estimado":78619.91,"srp":true,
+  "data_disputa":"DATA_A","valor_total_estimado":78619.91,"srp":true,
   "falha_itens":true
-}$$::jsonb) as r1 \gset
+}$$, 'DATA_A', :'data_a')::jsonb) as r1 \gset
 select teste.espera(:'r1'::jsonb ->> 'resultado' = 'nova', 'compra nova é gravada sem itens');
 select teste.espera(
   (select area_saude is null and tentativas_itens = 1 and itens_coletados_em is null
@@ -40,7 +45,7 @@ select teste.espera(
 select public.coletor_gravar_compra(
   format($${"controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
     "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","situacao_id":1,
-    "data_disputa":"2026-12-03T10:00:00-03:00","area_saude":true,"segmento_ids":["%s","%s"]}$$, :'seg_uro', :'seg_lap')::jsonb,
+    "data_disputa":"%s","area_saude":true,"segmento_ids":["%s","%s"]}$$, :'data_a', :'seg_uro', :'seg_lap')::jsonb,
   format($$[
     {"numero_item":1,"descricao":"CATETER DUPLO J 6FR","quantidade":10,"unidade":"UN","valor_unitario_estimado":150,"valor_total":1500,"tipo_beneficio_id":1,"exclusivo_me_epp":true,"segmento_ids":["%s"]},
     {"numero_item":2,"descricao":"TROCARTE 5 MM","quantidade":5,"unidade":"UN","valor_unitario_estimado":100,"valor_total":500,"grupo":"1","segmento_ids":["%s","%s"]},
@@ -64,23 +69,23 @@ select teste.espera(
 select id as item2 from public.compra_itens where compra_id = :'compra' and numero_item = 2 \gset
 
 -- 3) Mesma coisa de novo: nada muda.
-select public.coletor_gravar_compra($${"controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
-  "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","situacao_id":1,"data_disputa":"2026-12-03T10:00:00-03:00"}$$::jsonb) as r3 \gset
+select public.coletor_gravar_compra(replace($${"controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
+  "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","situacao_id":1,"data_disputa":"DATA_A"}$$, 'DATA_A', :'data_a')::jsonb) as r3 \gset
 select teste.espera(:'r3'::jsonb = jsonb_build_object('id', :'compra'::uuid, 'resultado', 'igual', 'alteracoes', 0), 'regravar igual não gera alteração');
 select teste.espera(
   (select objeto like 'Registro de Preços%' and uf = 'RO' and area_saude from public.compras where id = :'compra'),
   'campos ausentes no JSON não apagam o que já existe');
 
 -- 4) Adiada e suspensa: gera histórico.
-select public.coletor_gravar_compra($${"controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
-  "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","situacao_id":4,"data_disputa":"2026-12-10T09:00:00-03:00"}$$::jsonb) as r4 \gset
+select public.coletor_gravar_compra(replace($${"controle_pncp":"04092680000171-1-000156/2026","orgao_cnpj":"04092680000171",
+  "orgao_razao_social":"MUNICIPIO DE PIMENTA BUENO","situacao_id":4,"data_disputa":"DATA_B"}$$, 'DATA_B', :'data_b')::jsonb) as r4 \gset
 select teste.espera((:'r4'::jsonb ->> 'alteracoes')::int = 2 and :'r4'::jsonb ->> 'resultado' = 'atualizada', 'mudança de data e de situação gera 2 alterações');
 select teste.espera(
   (select string_agg(campo || ':' || valor_anterior || '>' || valor_novo, ' | ' order by campo)
    from public.compra_alteracoes where compra_id = :'compra' and campo = 'situacao_id') = 'situacao_id:1>4',
   'histórico guarda a situação anterior e a nova');
 select teste.espera(
-  (select situacao_id = 4 and data_disputa = '2026-12-10T09:00:00-03:00'::timestamptz from public.compras where id = :'compra'),
+  (select situacao_id = 4 and data_disputa = :'data_b'::timestamptz from public.compras where id = :'compra'),
   'compra fica com a situação e a data novas');
 
 -- 5) Retificação dos itens: item 3 some, item 2 muda; o id do item 2 é preservado.
@@ -98,11 +103,11 @@ select teste.espera((select count(*) from public.compra_arquivos where compra_id
 select teste.espera((select situacao_id = 4 from public.compras where id = :'compra'), 'situação ausente no JSON é mantida');
 
 -- 6) Compra fora da saúde: gravada com area_saude = false.
-select public.coletor_gravar_compra($${
+select public.coletor_gravar_compra(replace($${
   "controle_pncp":"01599409000139-1-000031/2026","orgao_cnpj":"01599409000139","orgao_razao_social":"MUNICIPIO DE CAPAO ALTO",
   "ano":2026,"sequencial":31,"uf":"SC","modalidade_id":6,"modalidade_nome":"Pregão - Eletrônico",
-  "objeto":"Sementes e fertilizantes","situacao_id":1,"data_disputa":"2026-12-01T09:00:00-03:00","area_saude":false,"segmento_ids":[]
-}$$::jsonb, '[]'::jsonb, null);
+  "objeto":"Sementes e fertilizantes","situacao_id":1,"data_disputa":"DATA_C","area_saude":false,"segmento_ids":[]
+}$$, 'DATA_C', :'data_c')::jsonb, '[]'::jsonb, null);
 update public.coletor_rodadas set status = 'parcial', finalizado_em = now(), erros = 1 where id = :'rodada';
 reset role;
 
