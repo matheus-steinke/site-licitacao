@@ -13,7 +13,7 @@ const COLUNAS =
 
 /**
  * Números do Dashboard: licitações aprovadas (ou ganhas, ou perdidas) da organização com a
- * disputa dentro do período. O RLS garante que só entram as da própria organização.
+ * disputa dentro do período, fora as que estão num status "sem resultado" do quadro. O RLS garante que só entram as da própria organização.
  */
 export async function carregarDashboard(orgId: string, periodo: Periodo) {
   const supabase = await criarClienteServidor();
@@ -25,6 +25,8 @@ export async function carregarDashboard(orgId: string, periodo: Periodo) {
       .from("oportunidades_aprovadas")
       .select(COLUNAS)
       .eq("org_id", orgId)
+      // Não participou, cancelada, só consulta: status "sem resultado" no quadro não é disputa.
+      .neq("resultado_no_quadro", "sem_resultado")
       .not("data_disputa", "is", null);
     if (de) consulta = consulta.gte("data_disputa", de);
     if (ate) consulta = consulta.lte("data_disputa", ate);

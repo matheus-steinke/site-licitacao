@@ -870,6 +870,9 @@ export type Database = {
       oportunidades: {
         Row: {
           alertas: Json
+          ata_assinatura: string | null
+          ata_renovacao: string | null
+          ata_vigencia: string | null
           atualizado_em: string
           compra_id: string
           criado_em: string
@@ -881,16 +884,25 @@ export type Database = {
           itens_do_segmento: number
           itens_por_segmento: Json
           motivo_descarte: string | null
+          observacoes: string | null
           org_id: string
+          prazo_acao: string | null
           prioridade: number
+          proxima_acao: string | null
+          quadro_status_id: string | null
+          responsavel_id: string | null
           score: number
           segmento_ids: string[]
           status: Database["public"]["Enums"]["status_oportunidade"]
           triada_em: string
           valor_estimado: number
+          valor_ganho: number | null
         }
         Insert: {
           alertas?: Json
+          ata_assinatura?: string | null
+          ata_renovacao?: string | null
+          ata_vigencia?: string | null
           atualizado_em?: string
           compra_id: string
           criado_em?: string
@@ -902,16 +914,25 @@ export type Database = {
           itens_do_segmento?: number
           itens_por_segmento?: Json
           motivo_descarte?: string | null
+          observacoes?: string | null
           org_id: string
+          prazo_acao?: string | null
           prioridade: number
+          proxima_acao?: string | null
+          quadro_status_id?: string | null
+          responsavel_id?: string | null
           score?: number
           segmento_ids?: string[]
           status?: Database["public"]["Enums"]["status_oportunidade"]
           triada_em?: string
           valor_estimado?: number
+          valor_ganho?: number | null
         }
         Update: {
           alertas?: Json
+          ata_assinatura?: string | null
+          ata_renovacao?: string | null
+          ata_vigencia?: string | null
           atualizado_em?: string
           compra_id?: string
           criado_em?: string
@@ -923,13 +944,19 @@ export type Database = {
           itens_do_segmento?: number
           itens_por_segmento?: Json
           motivo_descarte?: string | null
+          observacoes?: string | null
           org_id?: string
+          prazo_acao?: string | null
           prioridade?: number
+          proxima_acao?: string | null
+          quadro_status_id?: string | null
+          responsavel_id?: string | null
           score?: number
           segmento_ids?: string[]
           status?: Database["public"]["Enums"]["status_oportunidade"]
           triada_em?: string
           valor_estimado?: number
+          valor_ganho?: number | null
         }
         Relationships: [
           {
@@ -945,6 +972,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organizacoes"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_quadro_status_fkey"
+            columns: ["quadro_status_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_status"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidades_responsavel_fkey"
+            columns: ["org_id", "responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["org_id", "user_id"]
           },
         ]
       }
@@ -1226,6 +1267,101 @@ export type Database = {
           },
         ]
       }
+      quadro_etapas: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          id: string
+          nome: string
+          ordem: number
+          org_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome: string
+          ordem?: number
+          org_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          nome?: string
+          ordem?: number
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quadro_etapas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quadro_status: {
+        Row: {
+          acao_padrao: string | null
+          atualizado_em: string
+          criado_em: string
+          etapa_id: string
+          id: string
+          inicial: boolean
+          nome: string
+          ordem: number
+          org_id: string
+          prazo_dias: number | null
+          prazo_tipo: string | null
+          resultado: string
+        }
+        Insert: {
+          acao_padrao?: string | null
+          atualizado_em?: string
+          criado_em?: string
+          etapa_id: string
+          id?: string
+          inicial?: boolean
+          nome: string
+          ordem?: number
+          org_id: string
+          prazo_dias?: number | null
+          prazo_tipo?: string | null
+          resultado?: string
+        }
+        Update: {
+          acao_padrao?: string | null
+          atualizado_em?: string
+          criado_em?: string
+          etapa_id?: string
+          id?: string
+          inicial?: boolean
+          nome?: string
+          ordem?: number
+          org_id?: string
+          prazo_dias?: number | null
+          prazo_tipo?: string | null
+          resultado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quadro_status_etapa_id_org_id_fkey"
+            columns: ["etapa_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_etapas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "quadro_status_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       segmentos: {
         Row: {
           ativo: boolean
@@ -1282,6 +1418,7 @@ export type Database = {
           objeto: string | null
           org_id: string | null
           orgao_nome: string | null
+          resultado_no_quadro: string | null
           situacao_id: number | null
           status: Database["public"]["Enums"]["status_oportunidade"] | null
           uf: string | null
@@ -1436,6 +1573,10 @@ export type Database = {
           p_motor: number
           p_org: string
         }
+        Returns: Json
+      }
+      quadro_mover: {
+        Args: { p_oportunidade: string; p_restaurar?: Json; p_status: string }
         Returns: Json
       }
       triagem_situacao: {

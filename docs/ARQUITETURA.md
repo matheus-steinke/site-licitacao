@@ -54,11 +54,12 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `produtos` | ID do cliente (único na organização), referência, produto, preço proposta, lance mínimo e colunas opcionais | → `segmentos` |
 | `produto_arquivos` | catálogo técnico, registro ANVISA (caminho no Storage) | → `produtos` |
 | `importacoes` | arquivo, modo, relatório do que entrou, mudou e deu erro | — |
-| `oportunidades` | status, motivo do descarte, quem e quando decidiu, prioridade (catálogo, verificar ou segmento), score, contagens de itens (total e por segmento), segmentos, alertas, valor estimado; única por organização e compra | → `compras` |
+| `oportunidades` | status, motivo do descarte, quem e quando decidiu, prioridade (catálogo, verificar ou segmento), score, contagens de itens (total e por segmento), segmentos, alertas, valor estimado; no quadro: status, próxima ação, prazo, responsável, valor ganho, datas da ata, observações; única por organização e compra | → `compras`, `quadro_status`, `membros` |
 | `oportunidade_itens` | item, produto sugerido, nível (compatível ou verificar), score e detalhe do casamento, alertas, lote | → `oportunidades`, `compra_itens`, `produtos` |
 | `buscas_salvas` | nome e filtros (palavra-chave, estados, segmentos, período, modalidade, situação, só catálogo); da organização | — |
 | `integracoes` | provedor, conta, credenciais cifradas, agenda e pasta-raiz | — |
 | `integracao_vinculos` | ID do evento ou da pasta já criados, para não duplicar e poder atualizar | → `oportunidades` |
+| `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão | status → etapa |
 | `email_envios` | registro do e-mail diário: um por empresa e por dia, com o resultado | — |
 
 As tabelas são criadas na etapa que as usa, não todas de uma vez.
@@ -90,6 +91,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; começa por uma validação, antes de construir | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 
 ## Decisões aprovadas
 
@@ -518,6 +520,42 @@ extraído com `pdftotext`. Nada foi gravado no banco.
     integrações), com 10 minutos por rodada; o que não couber fica para a próxima. A entrada
     `editais_minutos` do disparo manual serve para a primeira carga.
 108. **Lote continua fora:** não medimos se o texto do edital permite ligar itens a lotes.
+
+## Decisões tomadas na etapa 12 (quadro)
+
+110. **O quadro é das oportunidades aprovadas, não um cadastro à parte.** O cartão é a própria
+    linha de `oportunidades`, com campos novos. Decisão do dono do projeto (09/12/2026): só
+    entra o que for aprovado no site; a planilha do Kanban antigo segue em paralelo e a
+    importação é um segundo passo.
+111. **Dois níveis, como no Kanban de referência:** coluna (`quadro_etapas`) e status
+    (`quadro_status`). Cada empresa tem os seus, a partir de um padrão de 8 colunas e 27
+    status criado junto com a empresa. O status "A verificar" do Kanban antigo ficou de fora,
+    por decisão do dono do projeto.
+112. **"Sem etapa" é impossível por construção,** em três camadas: (a) `quadro_status.etapa_id`
+    é obrigatório e aponta para uma coluna da mesma empresa; (b) coluna com status e status
+    com cartões não são apagados (chave estrangeira sem cascata); (c) `oportunidades` tem um
+    CHECK que exige status do quadro para aprovada, ganha e perdida, e o proíbe para nova e
+    descartada. Um gatilho coloca a aprovada no status inicial antes de o CHECK reclamar, de
+    modo que nem uma gravação direta na tabela cria cartão solto.
+113. **Situação e status andam juntos por gatilho** (`privado.oportunidade_no_quadro`). Mudou o
+    status do quadro: a situação (aprovada, ganha, perdida) acompanha o "resultado" do status.
+    Mudou a situação pelos botões antigos: o cartão vai ao status inicial ou ao primeiro status
+    de ganha ou de perdida. Assim `decidir_oportunidade` não precisou mudar e o Dashboard
+    continua lendo a mesma coluna.
+114. **Resultado "sem resultado"** (não participado, apenas consulta, via distribuidor,
+    cancelado, revogado após a disputa): a oportunidade continua "aprovada" no banco, mas sai
+    dos números do Dashboard (disputadas, agendadas e valor em disputa). "ATA vencida" conta
+    como ganha; "Habilitação" e "Suspenso", como em andamento.
+115. **Próxima ação e prazo padrão são aplicados no banco, ao trocar de status,** para valerem
+    em qualquer caminho (arrastar, botão, e mais tarde o monitoramento). Dias úteis pulam
+    sábado e domingo; feriados não entram. O prazo contado a partir da disputa acompanha
+    quando o PNCP muda a data, enquanto a ação do cartão for a padrão do status.
+116. **Mover é uma função do banco** (`quadro_mover`), para qualquer membro da empresa. Status
+    de ganha ou de perdida só depois da data da disputa, como já era. O "Desfazer" manda de
+    volta a ação e o prazo que o cartão tinha.
+117. **Textos padrão:** as ações e os prazos vieram da planilha do Kanban de referência. Uma
+    ação citava uma ferramenta de uso interno e foi trocada por "Registrar o resultado da
+    disputa". Cada empresa edita os seus na parte 3.
 
 ## Identidade visual (09/12/2026)
 

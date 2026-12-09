@@ -133,8 +133,21 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - O caminho técnico, os custos e o que ainda precisa ser validado estão em [`MONITORAMENTO.md`](MONITORAMENTO.md). Nada é construído antes da validação descrita lá e da aprovação do caminho.
 - Continua fora: responder no chat, enviar documentos e dar lances.
 
+### 12. Quadro das licitações aprovadas (Kanban; incluído pelo dono do projeto em 09/12/2026)
+- Acompanhar, num quadro de colunas, o que acontece com cada licitação aprovada depois da decisão de participar: proposta, seleção, amostra, habilitação, ata, recurso, encerramento.
+- Referência: o Kanban que o dono do projeto já usa (um artefato ligado a uma planilha). O site reproduz o desenho e as regras, não os dados: só entram no quadro as licitações aprovadas no próprio site. Importar a planilha é um segundo passo, a decidir.
+- Cada empresa tem as suas colunas e, dentro delas, os status. Começa com 8 colunas e 27 status padrão e pode renomear, reordenar, criar e apagar.
+- **Não pode existir cartão "sem etapa":** toda licitação aprovada está sempre em um status, e todo status está sempre em uma coluna. O status é escolhido de uma lista, nunca digitado. O status "A verificar" do artefato não existe no site.
+- Aprovar uma oportunidade cria o cartão no status inicial. Desfazer a aprovação ou descartar tira o cartão do quadro.
+- Mover: arrastar para a coluna (escolhendo o status quando a coluna tem mais de um), com "Desfazer". No celular, pelo painel do cartão.
+- Cada status pode ter uma próxima ação e um prazo padrão (dias corridos ou úteis a partir de hoje, dias úteis antes ou depois da disputa, ou um ciclo a partir da data da ata). Ao mover, a ação e o prazo do cartão são atualizados.
+- Cada status diz o que significa para o resultado: em andamento, ganha, perdida ou sem resultado (não participou, cancelada, só consulta). Mover para um status de ganha ou de perdida vale como marcar a licitação, e só depois da data da disputa. As "sem resultado" não entram nos números do Dashboard.
+- Cartão: código, data da disputa, órgão, status, próxima ação, prazo da ação, responsável (um usuário da empresa) e valor ganho. Painel do cartão: status, responsável, prazo, dados da ata (assinatura, renovação, vigência), observações e links.
+- Filtros: busca, responsável e "ações vencidas ou de hoje".
+- Fora deste item: sincronização com planilhas externas, resumo da próxima ação por IA e histórico de quem moveu cada cartão.
+
 ## Fora do MVP (não fazer agora; deixe pontos de extensão)
-IA/LLM, montagem de proposta, cadastro em portais de disputa, robô de lances, pós-disputa, atas e empenhos, cobrança/assinatura (só deixe o campo "plano" na organização).
+IA/LLM, montagem de proposta, cadastro em portais de disputa, robô de lances, gestão de atas e empenhos (saldo, consumo, pedidos), cobrança/assinatura (só deixe o campo "plano" na organização). O acompanhamento do pós-disputa pelo quadro (item 12) e pelo monitoramento (item 11) deixou de estar fora.
 
 ## Requisitos gerais
 - Interface responsiva (funcionar bem no celular), simples e rápida.
