@@ -14,12 +14,6 @@ export type CorDeSegmento = {
 
 const CORES: CorDeSegmento[] = [
   {
-    linha: "bg-sky-50 hover:bg-sky-100/70 dark:bg-sky-950/40 dark:hover:bg-sky-950/60",
-    faixa: "border-l-4 border-l-sky-500",
-    etiqueta: "border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200",
-    ponto: "bg-sky-500",
-  },
-  {
     linha: "bg-violet-50 hover:bg-violet-100/70 dark:bg-violet-950/40 dark:hover:bg-violet-950/60",
     faixa: "border-l-4 border-l-violet-500",
     etiqueta: "border-violet-300 bg-violet-100 text-violet-900 dark:border-violet-700 dark:bg-violet-950 dark:text-violet-200",
@@ -72,6 +66,13 @@ const CORES: CorDeSegmento[] = [
     faixa: "border-l-4 border-l-stone-500",
     etiqueta: "border-stone-300 bg-stone-200 text-stone-900 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200",
     ponto: "bg-stone-500",
+  },
+  // O azul-celeste fica por último: é parecido demais com os fundos do tema do site.
+  {
+    linha: "bg-sky-50 hover:bg-sky-100/70 dark:bg-sky-950/40 dark:hover:bg-sky-950/60",
+    faixa: "border-l-4 border-l-sky-500",
+    etiqueta: "border-sky-300 bg-sky-100 text-sky-900 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200",
+    ponto: "bg-sky-500",
   },
 ];
 

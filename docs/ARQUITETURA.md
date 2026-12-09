@@ -519,6 +519,19 @@ extraído com `pdftotext`. Nada foi gravado no banco.
     `editais_minutos` do disparo manual serve para a primeira carga.
 108. **Lote continua fora:** não medimos se o texto do edital permite ligar itens a lotes.
 
+## Identidade visual (09/12/2026)
+
+109. **Paleta azul acinzentada,** escolhida pelo dono do projeto: `#3C5A73` (botões, item
+    ativo, links), `#7FA7C8` (só detalhes, como o anel de foco: o contraste com o branco é de
+    2,5:1 e não serve para texto), `#C1D9EE` (bordas e item ativo do menu) e `#E7F2FB` (menu
+    lateral e fundos discretos), sobre branco. O texto usa `#16242F` e o texto discreto,
+    `#52687B` (5,8:1 sobre branco e 5,1:1 sobre o azul bem claro). Tudo fica nas variáveis de
+    `src/app/globals.css`; os e-mails repetem os tons em `src/lib/email/layout.ts`. As cores
+    com significado não mudaram: âmbar (atenção), verde, vermelho, as duas séries dos gráficos
+    e as etiquetas de segmento. O azul-celeste das etiquetas foi para o fim da lista, por se
+    confundir com os fundos do tema. O modo escuro tem a paleta derivada, mas ainda não há
+    botão para ligá-lo.
+
 ## O que a API do PNCP mostrou (conferido em 22/11/2026)
 
 - **Busca** (`/api/search/`): aceita `modalidades=6|8` e `ufs=PR|SC`; devolve

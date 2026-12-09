@@ -87,12 +87,12 @@ export function montarEmailDiario(dados: {
   const itensHtml = visiveis
     .map(
       (op) => `
-<tr><td style="padding:14px 0;border-top:1px solid #e5e5e5">
-<div style="font-size:13px;color:#737373">${escapar(quando(op))} · ${escapar([op.municipio, op.uf].filter(Boolean).join("/"))}</div>
-<div style="font-weight:600;margin:3px 0"><a href="${escapar(link(op))}" style="color:#171717;text-decoration:none">${escapar(op.orgao)}</a></div>
-<div style="font-size:13px;color:#737373">${escapar(op.modalidade)} nº ${escapar(op.numeroCompra ?? "s/nº")}</div>
+<tr><td style="padding:14px 0;border-top:1px solid #c1d9ee">
+<div style="font-size:13px;color:#52687b">${escapar(quando(op))} · ${escapar([op.municipio, op.uf].filter(Boolean).join("/"))}</div>
+<div style="font-weight:600;margin:3px 0"><a href="${escapar(link(op))}" style="color:#16242f;text-decoration:none">${escapar(op.orgao)}</a></div>
+<div style="font-size:13px;color:#52687b">${escapar(op.modalidade)} nº ${escapar(op.numeroCompra ?? "s/nº")}</div>
 <div style="font-size:14px;margin:6px 0">${escapar(curto(op.objeto, 180))}</div>
-<div style="font-size:13px;font-weight:600;color:${op.prioridade >= 2 ? "#15803d" : "#525252"}">${escapar(resumoDosItens(op))}</div>${
+<div style="font-size:13px;font-weight:600;color:${op.prioridade >= 2 ? "#15803d" : "#52687b"}">${escapar(resumoDosItens(op))}</div>${
         op.destaques?.length ? `
 <div style="font-size:13px;font-weight:600;color:#b45309;margin-top:3px">${escapar(op.destaques.join(" · "))}</div>` : ""
       }
@@ -132,7 +132,7 @@ ${restantes > 0 ? `<p style="margin:14px 0 0;${ESTILO.discreto}">E mais ${restan
     html: moldura({
       titulo: assunto,
       corpoHtml,
-      rodapeHtml: `${escapar(rodape)} <a href="${escapar(preferencias)}" style="color:#737373">Abrir Configurações</a>`,
+      rodapeHtml: `${escapar(rodape)} <a href="${escapar(preferencias)}" style="color:#52687b">Abrir Configurações</a>`,
     }),
     texto,
   };

@@ -808,4 +808,5 @@ coletor/               coletor do PNCP, triagem, integrações e e-mail diário 
 src/proxy.ts           renova a sessão e redireciona visitantes para o login
 ```
 
-O nome do produto fica em [`src/lib/app.ts`](src/lib/app.ts).
+O nome do produto fica em [`src/lib/app.ts`](src/lib/app.ts). As cores do site ficam nas variáveis de
+[`src/app/globals.css`](src/app/globals.css) (paleta e contrastes em `docs/ARQUITETURA.md`, decisão 109).
