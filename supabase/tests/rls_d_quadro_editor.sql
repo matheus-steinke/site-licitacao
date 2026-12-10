@@ -168,7 +168,7 @@ select public.quadro_ordenar_etapas(:'org_e',
   (select array_agg(id order by (id = :'et_nova') desc, ordem) from public.quadro_etapas where org_id = :'org_e'));
 select teste.espera(
   (select string_agg(nome, ' | ' order by ordem) from public.quadro_etapas where org_id = :'org_e')
-    = 'PÓS-VENDA | A disputar | Seleção | Amostra | Ganha, sem ATA | Com ATA | Encerrada | Suspenso/Revogado | Recurso',
+    = 'PÓS-VENDA | A disputar | Seleção | Amostra | Recurso | Ganha, sem ATA | Com ATA | Encerrada | Suspenso/Revogado',
   'reordena as colunas: a nova foi para a frente');
 
 -- ---------------------------------------------------------------------------

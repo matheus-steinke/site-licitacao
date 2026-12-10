@@ -42,6 +42,13 @@ select teste.espera(
        or (select count(*) from public.quadro_status s where s.org_id = o.id) <> 27
        or (select count(*) from public.quadro_status s where s.org_id = o.id and s.inicial) <> 1),
   'empresas que já existiam ganharam 8 colunas, 27 status e um status inicial');
+select teste.espera(
+  not exists (
+    select 1 from public.quadro_etapas e
+    group by e.org_id
+    having string_agg(e.nome, ' | ' order by e.ordem, e.nome)
+      <> 'A disputar | Seleção | Amostra | Recurso | Ganha, sem ATA | Com ATA | Encerrada | Suspenso/Revogado'),
+  'e, nas que estavam com a ordem padrão antiga, "Recurso" foi para logo depois de "Amostra"');
 
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000d1', 'dono-q@exemplo.test', now(), '{"nome":"Dona Q"}'),
@@ -59,8 +66,8 @@ values (:'org_q', '00000000-0000-0000-0000-0000000000d2', 'membro', 'Membro Q', 
 
 select teste.espera(
   (select string_agg(nome, ' | ' order by ordem) from public.quadro_etapas where org_id = :'org_q')
-    = 'A disputar | Seleção | Amostra | Ganha, sem ATA | Com ATA | Encerrada | Suspenso/Revogado | Recurso',
-  'empresa nova nasce com as 8 colunas, na ordem');
+    = 'A disputar | Seleção | Amostra | Recurso | Ganha, sem ATA | Com ATA | Encerrada | Suspenso/Revogado',
+  'empresa nova nasce com as 8 colunas, na ordem: "Recurso" logo depois de "Amostra"');
 select teste.espera(
   (select count(*) from public.quadro_status where org_id = :'org_q') = 27
   and not exists (select 1 from public.quadro_status where nome = 'A verificar')

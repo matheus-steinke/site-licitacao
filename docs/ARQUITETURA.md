@@ -604,6 +604,10 @@ extraído com `pdftotext`. Nada foi gravado no banco.
     aparecem quando o status é de licitação ganha ou quando algum deles já foi preenchido;
     observações aparecem sempre. O valor é lido como se escreve no Brasil: "48.250" são
     quarenta e oito mil. Mudar a data da ata recalcula o prazo dos status de ciclo (decisão 119).
+132. **Ordem padrão das colunas (10/12/2026):** a pedido do dono do projeto, "Recurso" vem
+    logo depois de "Amostra": A disputar, Seleção, Amostra, Recurso, Ganha sem ATA, Com ATA,
+    Encerrada, Suspenso/Revogado. Vale para as empresas novas; cada empresa reordena as suas
+    no editor.
 
 ## Identidade visual (09/12/2026)
 
