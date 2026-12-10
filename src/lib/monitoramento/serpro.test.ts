@@ -95,9 +95,10 @@ describe("lerMensagens", () => {
 });
 
 describe("datas da mensagem", () => {
-  it("lê a data com ou sem indicação de fuso (sem indicação, UTC)", () => {
+  it("lê a data com ou sem indicação de fuso (sem indicação, horário de Brasília)", () => {
     expect(instanteDaMensagem("2026-05-08T14:30:11.271Z")?.toISOString()).toBe("2026-05-08T14:30:11.271Z");
-    expect(instanteDaMensagem("2026-02-05 16:15:00.144")?.toISOString()).toBe("2026-02-05T16:15:00.144Z");
+    expect(instanteDaMensagem("2026-12-10 14:30:01.880")?.toISOString()).toBe("2026-12-10T17:30:01.880Z");
+    expect(instanteDaMensagem("2026-12-10 22:15:00.144")?.toISOString()).toBe("2026-12-11T01:15:00.144Z");
     expect(instanteDaMensagem("2026-02-05T13:15:00-03:00")?.toISOString()).toBe("2026-02-05T16:15:00.000Z");
     expect(instanteDaMensagem("ontem")).toBeNull();
   });

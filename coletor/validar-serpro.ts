@@ -178,7 +178,7 @@ async function principal() {
           `mediana ${resumo.mediana.toFixed(1)} s, 90% até ${resumo.p90.toFixed(1)} s, máximo ${resumo.maximo.toFixed(1)} s.`,
       );
       if (Math.abs(Math.abs(resumo.mediana) - 10_800) < 600) {
-        console.log("Atenção: o atraso está perto de 3 horas, sinal de que a data vem no horário de Brasília e não em UTC. Desconte 3 horas.");
+        console.log("Atenção: o atraso está perto de 3 horas, sinal de que o fuso da data mudou (lemos como horário de Brasília). Confira as datas acima.");
       }
     }
     if (limitado) console.log("O Serpro limitou a frequência das consultas durante o teste (resposta 429).");

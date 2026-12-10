@@ -126,11 +126,33 @@ Contrato de adesão do Integra Compras, assinado em 10/12/2026 com o e-CNPJ.
 - **Disponibilidade:** o desconto na fatura só começa abaixo de 94% no mês, e há paradas de
   manutenção no fim de semana. O módulo precisa mostrar quando a conferência falhou, em vez de
   parecer que não há novidade.
-- **Limite de frequência:** o contrato não fala. Continua a medir.
+- **Limite de frequência:** o contrato não fala. No teste real, a API informou um limite de
+  999.999.999 consultas por minuto, ou seja, nenhum na prática.
 
 O ambiente de demonstração foi testado em 10/12/2026 com o token público da documentação e
 respondeu 401 (não autenticado) em todas as consultas: não serve para validar. A validação vai
 direto na produção, com as chaves do contrato.
+
+### Primeiro teste real (10/12/2026)
+
+Com o token temporário que a Área do Cliente gera ao criar as chaves, quatro consultas ao pregão
+60001-05-00319/2026 (sessão aberta no mesmo dia, às 14:30):
+
+- **Funciona:** 246 mensagens no chat, da abertura da sessão ("A sessão pública está aberta",
+  14:30:01) até a última do pregoeiro (18:10). Cada resposta levou cerca de 1 segundo.
+- **A hora vem no horário de Brasília, sem indicação de fuso** ("2026-12-10 14:30:01.880"),
+  e não em UTC como diz a especificação. O cliente da API já lê assim.
+- **O `desde` inclui a mensagem daquele instante** e usa o mesmo horário: funciona para trazer
+  só as novidades, ignorando as mensagens já vistas pelo identificador.
+- **Sem limite de frequência na prática:** a resposta informa um limite de 999.999.999
+  consultas por minuto.
+- A resposta traz o total de mensagens e de páginas nos cabeçalhos (`register-count`,
+  `pages-count`); 206 quando há mais páginas, 404 com lista vazia quando não há mensagens
+  (foi o caso do chat de diligências).
+- **Para conferir no extrato:** foram 4 respostas cobráveis (duas 206, uma 200, uma 404) para
+  **uma** licitação. Se o extrato mostrar 1 unidade, a cobrança por licitação está confirmada.
+
+Falta medir o atraso numa sessão em andamento, com as chaves definitivas guardadas nos segredos.
 
 ### Custo estimado
 
@@ -192,7 +214,7 @@ Meta: **aviso em até 30 segundos** para mensagens do Compras.gov, a confirmar n
 
 1. Confirmar com o Serpro a unidade de cobrança e se há limite de frequência. **Cobrança:
    confirmada pelo contrato (por licitação); falta conferir no primeiro extrato. Limite de
-   frequência: a medir.**
+   frequência: não há, na prática (veja "Primeiro teste real").**
 2. Contratar o Integra Compras com o e-CNPJ. **Feito em 10/12/2026.**
 3. Acompanhar uma sessão real e medir o atraso entre a mensagem aparecer no portal e chegar
    pela API. Custo do teste: R$ 1,56 por licitação acompanhada.

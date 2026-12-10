@@ -78,7 +78,7 @@ export async function pedirToken(chaves: ChavesDoSerpro, buscar: typeof fetch = 
 export type MensagemDoChat = {
   chaveMensagem: string;
   texto: string;
-  /** Data e hora da mensagem no portal, do jeito que a API mandou. */
+  /** Data e hora da mensagem no portal, do jeito que a API mandou (horário de Brasília, sem fuso). */
   dataHora: string;
   /** 8 = solicitação ao participante, 12 = fase recursal, 7 = julgamento de propostas etc. */
   categoria: string | null;
@@ -119,17 +119,22 @@ export function lerMensagens(dados: unknown): MensagemDoChat[] {
 
 /**
  * Instante da mensagem. A especificação diz que a data vem em UTC ("2026-05-08T14:30:11.271Z"),
- * mas o exemplo da documentação vem sem o "Z" e com espaço ("2026-02-05 16:15:00.144"). Sem
- * indicação de fuso, lemos como UTC, que é o que a especificação promete.
+ * mas a API de produção manda sem fuso e no horário de Brasília ("2026-12-10 14:30:01.880";
+ * conferido em 10/12/2026 com uma sessão aberta às 14:30). Sem indicação de fuso, lemos como
+ * horário de Brasília (UTC-3, sem horário de verão desde 2019).
  */
 export function instanteDaMensagem(dataHora: string): Date | null {
   const partes = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2}(?:\.\d+)?)(Z|[+-]\d{2}:?\d{2})?$/.exec(dataHora.trim());
   if (!partes) return null;
-  const instante = new Date(`${partes[1]}T${partes[2]}${partes[3] ?? "Z"}`);
+  const instante = new Date(`${partes[1]}T${partes[2]}${partes[3] ?? "-03:00"}`);
   return Number.isNaN(instante.getTime()) ? null : instante;
 }
 
-/** A data no formato que o parâmetro "desde" pede (YYYY-MM-DDThh:mm:ss.sss), no mesmo fuso em que veio. */
+/**
+ * A data no formato que o parâmetro "desde" pede (YYYY-MM-DDThh:mm:ss.sss), no mesmo fuso em que
+ * veio. O "desde" inclui a própria mensagem daquele instante (conferido em 10/12/2026): quem
+ * acompanha precisa ignorar as mensagens que já viu, pela chaveMensagem.
+ */
 export function paraODesde(dataHora: string): string | null {
   const partes = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d+))?/.exec(dataHora.trim());
   if (!partes) return null;
