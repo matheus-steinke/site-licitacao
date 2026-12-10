@@ -200,3 +200,37 @@ export function primeiroNome(nome: string | null): string | null {
   if (!limpo) return null;
   return limpo.includes("@") ? limpo.split("@")[0] : limpo.split(/\s+/)[0];
 }
+
+/** O cartão mostra o bloco de valor ganho e ata: status de licitação ganha, ou algum desses campos já preenchido. */
+export function mostraDadosDaAta(cartao: Pick<CartaoDoQuadro, "resultado" | "valorGanho" | "ataAssinatura" | "ataRenovacao" | "ataVigencia">): boolean {
+  return (
+    cartao.resultado === "ganha" ||
+    cartao.valorGanho !== null ||
+    cartao.ataAssinatura !== null ||
+    cartao.ataRenovacao !== null ||
+    cartao.ataVigencia !== null
+  );
+}
+
+export type ValorLido = { valor: number | null } | { erro: string };
+
+/**
+ * Lê um valor em reais como se escreve no Brasil: "48.250,00", "48250", "R$ 1.234,5".
+ * Ponto é separador de milhar ("48.250" são quarenta e oito mil), a não ser no formato de
+ * calculadora, com uma ou duas casas ("1234.56"). Em branco limpa o campo.
+ */
+export function lerValorEmReais(texto: string): ValorLido {
+  const limpo = texto.replace(/r\$/i, "").replace(/\s/g, "");
+  if (limpo === "") return { valor: null };
+  const erro = { erro: "Escreva o valor assim: 48.250,00" };
+  let numero: number;
+  if (/^\d{1,3}(\.\d{3})*(,\d{1,2})?$/.test(limpo) || /^\d+(,\d{1,2})?$/.test(limpo)) {
+    numero = Number(limpo.replace(/\./g, "").replace(",", "."));
+  } else if (/^\d+\.\d{1,2}$/.test(limpo)) {
+    numero = Number(limpo);
+  } else {
+    return erro;
+  }
+  if (!Number.isFinite(numero) || numero > 1e13) return erro;
+  return { valor: Math.round(numero * 100) / 100 };
+}

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Settings2 } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { Quadro } from "@/components/quadro/quadro";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { carregarQuadro } from "@/lib/dados/quadro";
 import { exigirOrganizacao } from "@/lib/organizacao";
@@ -26,7 +29,12 @@ export default function PaginaQuadro() {
       <CabecalhoPagina
         titulo="Quadro"
         descricao="As licitações que a sua empresa aprovou, da proposta à ata. Arraste o cartão para mudar de etapa."
-      />
+      >
+        <Link href="/configuracoes/quadro" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          <Settings2 aria-hidden />
+          Colunas e status
+        </Link>
+      </CabecalhoPagina>
       <Suspense fallback={<Carregando />}>
         <Conteudo />
       </Suspense>

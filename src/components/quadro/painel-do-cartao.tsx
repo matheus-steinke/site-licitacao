@@ -2,16 +2,21 @@
 
 import { ExternalLink, FolderOpen } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import type { CamposEditaveis } from "@/components/quadro/quadro";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
 import { SITUACOES } from "@/lib/licitacao";
-import { formatarDataHora, formatarDiaSemana } from "@/lib/formato";
+import { formatarDataHora, formatarDiaSemana, formatarMoeda } from "@/lib/formato";
+import { precoParaCampo } from "@/lib/formato-cliente";
 import {
   diaCompleto,
   estadoDoPrazo,
+  lerValorEmReais,
+  mostraDadosDaAta,
   opcoesDeAdiamento,
   type CartaoDoQuadro,
   type EtapaDoQuadro,
@@ -40,7 +45,50 @@ function Dado({ rotulo, children }: { rotulo: string; children: React.ReactNode 
   );
 }
 
-/** Painel lateral do cartão: muda status, responsável, prazo e próxima ação, e mostra a licitação. */
+const DATAS_DA_ATA = [
+  { campo: "ataAssinatura", id: "painel-ata-assinatura", rotulo: "Assinatura da ata", salvo: "Assinatura da ata", apagado: "Data de assinatura apagada." },
+  { campo: "ataRenovacao", id: "painel-ata-renovacao", rotulo: "Renovação da ata", salvo: "Renovação da ata", apagado: "Data de renovação apagada." },
+  { campo: "ataVigencia", id: "painel-ata-vigencia", rotulo: "Ata vigente até", salvo: "Ata vigente até", apagado: "Data de vigência apagada." },
+] as const;
+
+/** Valor ganho, em reais. Guarda o erro de digitação até a pessoa corrigir. */
+function CampoDeValor({ valor, salvando, aoSalvar }: { valor: number | null; salvando: boolean; aoSalvar: (valor: number | null) => void }) {
+  const [erro, setErro] = useState<string | null>(null);
+  return (
+    <div className="grid gap-1">
+      <Rotulo para="painel-valor-ganho">Valor ganho (R$)</Rotulo>
+      <Input
+        id="painel-valor-ganho"
+        inputMode="decimal"
+        defaultValue={precoParaCampo(valor)}
+        disabled={salvando}
+        placeholder="0,00"
+        aria-invalid={erro !== null}
+        aria-describedby={erro ? "painel-valor-ganho-erro" : undefined}
+        className="h-9"
+        onKeyDown={(evento) => {
+          if (evento.key === "Enter") evento.currentTarget.blur();
+        }}
+        onBlur={(evento) => {
+          const lido = lerValorEmReais(evento.target.value);
+          if ("erro" in lido) {
+            setErro(lido.erro);
+            return;
+          }
+          setErro(null);
+          if (lido.valor !== valor) aoSalvar(lido.valor);
+        }}
+      />
+      {erro ? (
+        <p id="painel-valor-ganho-erro" className="text-xs text-destructive">
+          {erro}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Painel lateral do cartão: muda status, responsável, próxima ação, prazo, valor ganho, datas da ata e observações, e mostra a licitação. */
 export function PainelDoCartao({
   cartao,
   etapas,
@@ -176,6 +224,52 @@ export function PainelDoCartao({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              {mostraDadosDaAta(cartao) ? (
+                <fieldset className="grid grid-cols-2 gap-2 border-t pt-3" data-testid="dados-da-ata">
+                  <legend className="sr-only">Valor ganho e ata</legend>
+                  <CampoDeValor
+                    key={`${cartao.id}:${cartao.valorGanho ?? ""}`}
+                    valor={cartao.valorGanho}
+                    salvando={salvando}
+                    aoSalvar={(valor) => aoEditar({ valorGanho: valor }, valor === null ? "Valor ganho apagado." : `Valor ganho: ${formatarMoeda(valor)}.`)}
+                  />
+                  {DATAS_DA_ATA.map(({ campo, id, rotulo, salvo, apagado }) => (
+                    <div key={campo} className="grid gap-1">
+                      <Rotulo para={id}>{rotulo}</Rotulo>
+                      <input
+                        id={id}
+                        type="date"
+                        key={`${cartao.id}:${cartao[campo] ?? ""}`}
+                        defaultValue={cartao[campo] ?? ""}
+                        disabled={salvando}
+                        className={CAMPO}
+                        onBlur={(evento) => {
+                          const nova = evento.target.value || null;
+                          if (nova !== cartao[campo]) aoEditar({ [campo]: nova }, nova ? `${salvo}: ${diaCompleto(nova)}.` : apagado);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </fieldset>
+              ) : null}
+
+              <div className="grid gap-1">
+                <Rotulo para="painel-observacoes">Observações</Rotulo>
+                <Textarea
+                  id="painel-observacoes"
+                  key={`${cartao.id}:${cartao.observacoes ?? ""}`}
+                  defaultValue={cartao.observacoes ?? ""}
+                  maxLength={4000}
+                  rows={3}
+                  disabled={salvando}
+                  placeholder="Anotações sobre esta licitação"
+                  onBlur={(evento) => {
+                    const novas = evento.target.value.trim() || null;
+                    if (novas !== cartao.observacoes) aoEditar({ observacoes: novas }, novas ? "Observações salvas." : "Observações apagadas.");
+                  }}
+                />
               </div>
             </div>
 

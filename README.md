@@ -21,7 +21,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Plano aprovado em 26/11/2026; começa pela validação: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
-| 12 | Quadro (Kanban) das licitações aprovadas | Partes 1 e 2 de 3 prontas: banco, regras e a tela do quadro. Campos de ata e editor de colunas vêm na parte 3 |
+| 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
 
@@ -153,7 +153,7 @@ Dados por organização (um usuário só enxerga a própria organização):
 | `buscas_salvas` | lê, salva e exclui | lê, salva e exclui | nada |
 | `integracoes` | lê e registra o estado do uso | conecta, configura e desconecta (por função) | nada |
 | `integracao_vinculos` | lê e grava | lê e grava | nada |
-| `quadro_etapas`, `quadro_status` | lê | lê (o editor de colunas vem na parte 3) | nada |
+| `quadro_etapas`, `quadro_status` (e as views `quadro_cartoes` e `quadro_status_uso`) | lê | lê; cria, altera, reordena e apaga por função | nada |
 | `email_envios` | lê | lê | nada |
 | Storage `produtos` (arquivos) | só a pasta da própria organização | idem | nada |
 
@@ -171,6 +171,12 @@ O quadro das licitações aprovadas segue a mesma ideia: mover um cartão é a f
 `quadro_cartoes`, que respeita a RLS das tabelas de origem. O banco garante que não existe cartão "sem
 etapa": toda oportunidade aprovada tem um status, todo status tem uma coluna, e nenhum dos
 dois pode ser apagado enquanto estiver em uso (decisão 112 em `docs/ARQUITETURA.md`).
+
+As colunas e os status só mudam pelas funções do editor (`quadro_salvar_etapa`,
+`quadro_ordenar_etapas`, `quadro_excluir_etapa`, `quadro_salvar_status`,
+`quadro_ordenar_status`, `quadro_excluir_status`), que só o responsável pela empresa pode
+chamar. Elas mantêm um status inicial, um de ganha e um de perdida, e pedem um destino para
+apagar o que tem licitações (decisões 124 a 129).
 
 A exclusão da conta também é uma função do banco (`excluir_conta`), que só age sobre quem está
 logado. O registro dos e-mails (`email_envios`) só é gravado pelo agendador.

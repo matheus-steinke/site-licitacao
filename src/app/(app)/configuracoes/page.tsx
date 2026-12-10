@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Clock, Lock, MailWarning, Trash2, UserRound } from "lucide-react";
+import { Clock, Columns3, Lock, MailWarning, Trash2, UserRound } from "lucide-react";
+import Link from "next/link";
 
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { ExcluirConta } from "@/components/configuracoes/excluir-conta";
@@ -11,6 +12,7 @@ import { SeletorSegmentos } from "@/components/organizacao/seletor-segmentos";
 import { SeletorUfs } from "@/components/organizacao/seletor-ufs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -210,7 +212,7 @@ export default async function PaginaConfiguracoes() {
     <>
       <CabecalhoPagina
         titulo="Configurações"
-        descricao="Dados da empresa, estados atendidos, segmentos, triagem e usuários."
+        descricao="Dados da empresa, estados atendidos, segmentos, triagem, quadro e usuários."
       />
 
       <div className="flex flex-col gap-5">
@@ -325,6 +327,22 @@ export default async function PaginaConfiguracoes() {
                 </div>
               </div>
             </FormularioAcao>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Quadro de licitações</CardTitle>
+            <CardDescription>
+              As colunas do quadro, os status de cada uma e a próxima ação e o prazo que a licitação recebe ao entrar
+              em um status.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/configuracoes/quadro" className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Columns3 aria-hidden />
+              {ehDono ? "Editar colunas e status" : "Ver colunas e status"}
+            </Link>
           </CardContent>
         </Card>
 

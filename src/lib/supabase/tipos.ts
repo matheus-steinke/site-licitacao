@@ -1506,6 +1506,14 @@ export type Database = {
         }
         Relationships: []
       }
+      quadro_status_uso: {
+        Row: {
+          cartoes: number | null
+          org_id: string | null
+          status_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       aceitar_convite: { Args: { p_convite: string }; Returns: string }
@@ -1624,6 +1632,40 @@ export type Database = {
       quadro_mover: {
         Args: { p_oportunidade: string; p_restaurar?: Json; p_status: string }
         Returns: Json
+      }
+      quadro_salvar_etapa: {
+        Args: { p_id: string | null; p_nome: string; p_org: string }
+        Returns: string
+      }
+      quadro_ordenar_etapas: {
+        Args: { p_ids: string[]; p_org: string }
+        Returns: undefined
+      }
+      quadro_excluir_etapa: {
+        Args: { p_destino?: string; p_etapa: string }
+        Returns: undefined
+      }
+      quadro_salvar_status: {
+        Args: {
+          p_acao_padrao: string | null
+          p_etapa: string
+          p_id: string | null
+          p_inicial: boolean
+          p_nome: string
+          p_org: string
+          p_prazo_dias: number | null
+          p_prazo_tipo: string | null
+          p_resultado: string
+        }
+        Returns: string
+      }
+      quadro_ordenar_status: {
+        Args: { p_etapa: string; p_ids: string[] }
+        Returns: undefined
+      }
+      quadro_excluir_status: {
+        Args: { p_destino?: string; p_status: string }
+        Returns: undefined
       }
       triagem_situacao: {
         Args: { p_motor: number; p_org: string }

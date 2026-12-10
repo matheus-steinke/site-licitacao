@@ -59,7 +59,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `buscas_salvas` | nome e filtros (palavra-chave, estados, segmentos, período, modalidade, situação, só catálogo); da organização | — |
 | `integracoes` | provedor, conta, credenciais cifradas, agenda e pasta-raiz | — |
 | `integracao_vinculos` | ID do evento ou da pasta já criados, para não duplicar e poder atualizar | → `oportunidades` |
-| `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão | status → etapa |
+| `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão. As views `quadro_cartoes` e `quadro_status_uso` servem às telas | status → etapa |
 | `email_envios` | registro do e-mail diário: um por empresa e por dia, com o resultado | — |
 
 As tabelas são criadas na etapa que as usa, não todas de uma vez.
@@ -74,7 +74,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
 - **Integrações:** Google Agenda e Drive.
-- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), notificações, usuários, excluir conta.
+- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), quadro (colunas e status), notificações, usuários, excluir conta.
 - **Admin:** segmentos, rodadas do coletor, organizações.
 
 ## Plano em etapas
@@ -576,6 +576,34 @@ extraído com `pdftotext`. Nada foi gravado no banco.
 123. **Prazo no cartão:** vencido em vermelho e "vence hoje" em laranja, os dois com a faixa
     lateral na mesma cor; os demais só com a data. "Adiar o prazo" oferece +1, +3, +7, +14,
     +30 e +60 dias a partir do prazo atual (ou de hoje, se já venceu).
+124. **O editor fica em Configurações > Quadro** (`/configuracoes/quadro`), com atalho no
+    próprio quadro. Só o responsável pela empresa altera; os demais consultam. É a mesma regra
+    das outras configurações da empresa.
+125. **As tabelas continuam fechadas para escrita direta.** O editor usa seis funções do banco
+    (`quadro_salvar_etapa`, `quadro_ordenar_etapas`, `quadro_excluir_etapa`,
+    `quadro_salvar_status`, `quadro_ordenar_status`, `quadro_excluir_status`), que conferem o
+    responsável e seguram a empresa durante a mudança, para duas edições não se atropelarem.
+126. **O que o editor nunca deixa acontecer:** ficar sem status inicial (ele só troca de lugar,
+    marcando outro, e é sempre "em andamento"); ficar sem nenhum status de ganha ou sem nenhum
+    de perdida (os botões "ganhamos" e "perdemos" da licitação dependem deles); e apagar algo
+    que deixaria licitação solta.
+127. **Apagar pede destino.** Status com licitações só é apagado dizendo para qual status elas
+    vão; elas são tratadas como movidas e recebem a ação e o prazo padrão do destino. Coluna
+    com status só é apagada dizendo qual coluna os recebe; eles entram no fim dela, com as
+    licitações. Vazio apaga direto.
+128. **Mudar um status que já tem licitações:** se muda o resultado, a situação delas
+    (aprovada, ganha, perdida) e o Dashboard acompanham, e a mudança para ganha ou perdida é
+    recusada enquanto houver licitação por disputar nele; se muda a ação padrão, as que ainda
+    estavam com a ação padrão antiga recebem a nova e as escritas à mão ficam como estão; o
+    prazo de quem já está no status não muda, a regra nova vale para as próximas.
+129. **Limites:** até 20 colunas e 100 status por empresa; nome de coluna com até 40 letras e
+    de status com até 60, sem repetir dentro da empresa (maiúsculas não diferenciam).
+130. **Reordenar é por setas,** que funcionam no celular e no teclado; a lista muda na hora e
+    volta atrás se o banco recusar. As outras mudanças são em janelas e gravam ao confirmar.
+131. **No painel do cartão,** valor ganho e datas da ata (assinatura, renovação, vigente até)
+    aparecem quando o status é de licitação ganha ou quando algum deles já foi preenchido;
+    observações aparecem sempre. O valor é lido como se escreve no Brasil: "48.250" são
+    quarenta e oito mil. Mudar a data da ata recalcula o prazo dos status de ciclo (decisão 119).
 
 ## Identidade visual (09/12/2026)
 

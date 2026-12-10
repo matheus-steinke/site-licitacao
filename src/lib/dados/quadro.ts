@@ -3,6 +3,7 @@ import "server-only";
 import { linkDoPncp } from "@/lib/dados/compras";
 import { numeroComAno, siglaDaModalidade } from "@/lib/integracoes/conteudo";
 import type { CartaoDoQuadro, EtapaDoQuadro, PessoaDaEmpresa, ResultadoDoStatus } from "@/lib/quadro/cartoes";
+import { ehTipoDePrazo, type EtapaConfigurada } from "@/lib/quadro/configuracao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 /** Teto de segurança: muito além do que uma empresa mantém em andamento. */
@@ -89,4 +90,39 @@ export async function carregarQuadro(orgId: string): Promise<DadosDoQuadro> {
     cartoes,
     pessoas: (membros.data ?? []).map((m) => ({ id: m.user_id, nome: m.nome ?? m.email })),
   };
+}
+
+/** Colunas e status da empresa com tudo o que o editor do quadro mostra, e quantas licitações há em cada status. */
+export async function carregarConfiguracaoDoQuadro(orgId: string): Promise<EtapaConfigurada[]> {
+  const supabase = await criarClienteServidor();
+  const [etapas, status, uso] = await Promise.all([
+    supabase.from("quadro_etapas").select("id, nome, ordem").eq("org_id", orgId).order("ordem").order("nome"),
+    supabase
+      .from("quadro_status")
+      .select("id, etapa_id, nome, ordem, resultado, inicial, acao_padrao, prazo_tipo, prazo_dias")
+      .eq("org_id", orgId)
+      .order("ordem")
+      .order("nome"),
+    supabase.from("quadro_status_uso").select("status_id, cartoes").eq("org_id", orgId),
+  ]);
+  const erro = etapas.error ?? status.error ?? uso.error;
+  if (erro) throw new Error(`Falha ao carregar a configuração do quadro: ${erro.message}`);
+
+  const cartoesDe = new Map((uso.data ?? []).map((linha) => [linha.status_id, linha.cartoes ?? 0]));
+  return (etapas.data ?? []).map((etapa) => ({
+    id: etapa.id,
+    nome: etapa.nome,
+    status: (status.data ?? [])
+      .filter((s) => s.etapa_id === etapa.id)
+      .map((s) => ({
+        id: s.id,
+        nome: s.nome,
+        resultado: s.resultado as ResultadoDoStatus,
+        inicial: s.inicial,
+        acaoPadrao: s.acao_padrao,
+        prazoTipo: ehTipoDePrazo(s.prazo_tipo) ? s.prazo_tipo : null,
+        prazoDias: s.prazo_dias,
+        cartoes: cartoesDe.get(s.id) ?? 0,
+      })),
+  }));
 }

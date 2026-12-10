@@ -4,6 +4,8 @@ import {
   casaComABusca, contarVencidas, destinoNaColuna, diaDe, diasEntre, distribuir, estadoDoPrazo, filtrar,
   opcoesDeAdiamento, ordenar, primeiroNome, SEM_FILTROS, somarDias, textoDaDisputa, textoDoPrazo,
   type CartaoDoQuadro, type EtapaDoQuadro,
+  lerValorEmReais,
+  mostraDadosDaAta,
 } from "./cartoes";
 
 /** 09/12/2026, 10:00 em Brasília. */
@@ -136,5 +138,54 @@ describe("primeiroNome", () => {
     expect(primeiroNome("camila@empresa.com.br")).toBe("camila");
     expect(primeiroNome("  ")).toBeNull();
     expect(primeiroNome(null)).toBeNull();
+  });
+});
+
+describe("lerValorEmReais", () => {
+  it("lê o valor como se escreve no Brasil", () => {
+    expect(lerValorEmReais("48.250,00")).toEqual({ valor: 48250 });
+    expect(lerValorEmReais("R$ 1.234,5")).toEqual({ valor: 1234.5 });
+    expect(lerValorEmReais("48250")).toEqual({ valor: 48250 });
+    expect(lerValorEmReais("0,99")).toEqual({ valor: 0.99 });
+    expect(lerValorEmReais("1.000.000")).toEqual({ valor: 1000000 });
+  });
+
+  it("ponto com três casas é milhar, não centavos", () => {
+    expect(lerValorEmReais("48.250")).toEqual({ valor: 48250 });
+    expect(lerValorEmReais("1.234")).toEqual({ valor: 1234 });
+  });
+
+  it("aceita o formato de calculadora, com uma ou duas casas", () => {
+    expect(lerValorEmReais("1234.56")).toEqual({ valor: 1234.56 });
+    expect(lerValorEmReais("99.9")).toEqual({ valor: 99.9 });
+  });
+
+  it("em branco limpa o campo", () => {
+    expect(lerValorEmReais("")).toEqual({ valor: null });
+    expect(lerValorEmReais("  R$  ")).toEqual({ valor: null });
+  });
+
+  it("recusa o que não é um valor", () => {
+    for (const texto of ["abc", "-10", "1,2,3", "12,345", "1.23.456", "10 mil", "1e5"]) {
+      expect(lerValorEmReais(texto), texto).toHaveProperty("erro");
+    }
+  });
+});
+
+describe("mostraDadosDaAta", () => {
+  const vazio = { resultado: "andamento" as const, valorGanho: null, ataAssinatura: null, ataRenovacao: null, ataVigencia: null };
+
+  it("aparece em status de licitação ganha", () => {
+    expect(mostraDadosDaAta({ ...vazio, resultado: "ganha" })).toBe(true);
+  });
+
+  it("aparece se algum dos campos já foi preenchido, em qualquer status", () => {
+    expect(mostraDadosDaAta({ ...vazio, valorGanho: 0 })).toBe(true);
+    expect(mostraDadosDaAta({ ...vazio, resultado: "perdida", ataVigencia: "2027-01-01" })).toBe(true);
+  });
+
+  it("fica escondido nos demais casos", () => {
+    expect(mostraDadosDaAta(vazio)).toBe(false);
+    expect(mostraDadosDaAta({ ...vazio, resultado: "sem_resultado" })).toBe(false);
   });
 });
