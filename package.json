@@ -14,7 +14,8 @@
     "triagem": "tsx coletor/triagem.ts",
     "integracoes": "tsx coletor/integracoes.ts",
     "email-diario": "tsx coletor/email-diario.ts",
-    "editais": "tsx coletor/editais.ts"
+    "editais": "tsx coletor/editais.ts",
+    "validar-serpro": "tsx coletor/validar-serpro.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Plano aprovado em 26/11/2026; começa pela validação: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Em validação: Integra Compras (Serpro) contratado em 10/12/2026 e ferramenta de medição pronta (`pnpm validar-serpro`); falta medir numa sessão real: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -62,6 +62,7 @@ O app abre em http://localhost:3000.
 | `RESEND_API_KEY` | para os e-mails | Chave da API do Resend (veja a seção E-mails). Segredo: só no servidor (Vercel) e no GitHub Actions |
 | `EMAIL_REMETENTE` | não | Remetente dos e-mails, de um domínio verificado no Resend: `Nome <avisos@seu-dominio.com.br>` |
 | `SITE_URL` | só no agendador | Endereço público do app nos links do e-mail diário e dos eventos da agenda |
+| `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET` | só na validação do monitoramento | Chaves do Integra Compras (Área do Cliente do Serpro > Chaves de Acesso). Segredo: só no GitHub Actions |
 
 Nenhum segredo vai para o git: `.env*` está no `.gitignore`, exceto `.env.example`.
 A chave `service_role` do Supabase nunca é usada no app web; ela só entra no coletor (etapa 4),
@@ -81,6 +82,7 @@ como segredo do GitHub Actions.
 | `pnpm editais` | Lê o edital das licitações abertas e guarda os alertas e os trechos (veja Leitura do edital) |
 | `pnpm integracoes` | Sincroniza Google Agenda e Drive de cada organização (veja a seção Integrações) |
 | `pnpm email-diario` | Envia o e-mail diário das empresas que estão na hora (veja a seção E-mails) |
+| `pnpm validar-serpro` | Confere as chaves do Integra Compras e mede o atraso do chat do Compras.gov (validação da etapa 11; veja `docs/MONITORAMENTO.md`) |
 
 `pnpm test:db` precisa de um Postgres 15+ local com as extensões `pg_trgm` e `unaccent`
 e de um usuário com permissão para criar bancos. Ele usa

@@ -608,6 +608,13 @@ extraído com `pdftotext`. Nada foi gravado no banco.
     logo depois de "Amostra": A disputar, Seleção, Amostra, Recurso, Ganha sem ATA, Com ATA,
     Encerrada, Suspenso/Revogado. Vale para as empresas novas; cada empresa reordena as suas
     no editor.
+133. **Validação do monitoramento (10/12/2026):** com o Integra Compras contratado, as chaves
+    do Serpro ficam só em segredos do GitHub Actions (`SERPRO_CONSUMER_KEY` e
+    `SERPRO_CONSUMER_SECRET`). A medição do passo 11.0 roda à mão pelo fluxo "Validar Serpro",
+    que não grava nada no banco e aceita no máximo 5 licitações por rodada (cada uma é
+    cobrada). O cliente da API fica em `src/lib/monitoramento/serpro.ts`. O que o contrato
+    exige (guardar mensagens só quando indispensável e registrar as consultas) está em
+    [`MONITORAMENTO.md`](MONITORAMENTO.md) e vale para o desenho das tabelas da etapa 11.1.
 
 ## Identidade visual (09/12/2026)
 

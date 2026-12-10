@@ -1,0 +1,65 @@
+name: Validar Serpro (Integra Compras)
+
+# Validação do passo 11.0 de docs/MONITORAMENTO.md: confere as chaves de acesso do Integra
+# Compras e, se pedido, acompanha o chat de algumas licitações do Compras.gov para medir o atraso
+# das mensagens. Só roda à mão (Actions > Validar Serpro > Run workflow) e não grava nada no banco.
+# Configuração (uma vez), em Settings > Secrets and variables > Actions > New repository secret:
+#   - Secret SERPRO_CONSUMER_KEY: o "Consumer Key" da Área do Cliente do Serpro (Chaves de Acesso).
+#   - Secret SERPRO_CONSUMER_SECRET: o "Consumer Secret", do mesmo lugar.
+# Custo: o Serpro cobra por licitação consultada no mês (R$ 1,56 na primeira faixa).
+
+on:
+  workflow_dispatch:
+    inputs:
+      chaves:
+        description: "Chaves de compra (17 dígitos, o número no fim do link do Compras.gov), separadas por vírgula; até 5"
+        type: string
+        required: true
+      minutos:
+        description: "Minutos acompanhando o chat (0 = só conferir as chaves e mostrar a última mensagem)"
+        type: string
+        default: "0"
+      intervalo:
+        description: "Segundos entre as consultas de cada licitação"
+        type: string
+        default: "10"
+      diligencias:
+        description: "Consultar também o chat de diligências"
+        type: boolean
+        default: false
+
+concurrency:
+  group: validar-serpro
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Consultar o Integra Compras
+        env:
+          SERPRO_CONSUMER_KEY: ${{ secrets.SERPRO_CONSUMER_KEY }}
+          SERPRO_CONSUMER_SECRET: ${{ secrets.SERPRO_CONSUMER_SECRET }}
+          CHAVES: ${{ inputs.chaves }}
+          MINUTOS: ${{ inputs.minutos }}
+          INTERVALO: ${{ inputs.intervalo }}
+          DILIGENCIAS: ${{ inputs.diligencias }}
+        run: |
+          argumentos=(--chaves "$CHAVES" --minutos "$MINUTOS" --intervalo "$INTERVALO")
+          if [ "$DILIGENCIAS" = "true" ]; then argumentos+=(--diligencias); fi
+          pnpm validar-serpro "${argumentos[@]}"

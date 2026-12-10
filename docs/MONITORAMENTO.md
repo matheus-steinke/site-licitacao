@@ -10,7 +10,9 @@ Este documento separa o que foi **conferido na fonte** do que ainda é **hipóte
 foi implementado.
 
 **Situação:** plano aprovado pelo dono do projeto em 26/11/2026, com a etapa 9 (e-mail) feita
-antes. A etapa 11 começa pela validação (11.0).
+antes. A etapa 11 começa pela validação (11.0). Em 10/12/2026 o Integra Compras foi contratado
+(pedido nº 649422) e a ferramenta da validação ficou pronta; falta guardar as chaves de acesso
+e medir numa sessão real. Veja "O que o contrato diz" e o passo 11.0.
 
 ## Resumo
 
@@ -98,6 +100,38 @@ São três modelos técnicos:
   medindo numa sessão real.
 - **Limite de frequência.** Não há limite documentado. A confirmar no teste.
 
+### O que o contrato diz (lido em 10/12/2026)
+
+Contrato de adesão do Integra Compras, assinado em 10/12/2026 com o e-CNPJ.
+
+- **Cobrança por licitação, não por consulta.** A tabela de preços do contrato tem como unidade
+  de medida "Por Contratação Pública" (R$ 1,56 na faixa de 1 a 2.000) e o anexo diz que o
+  Serpro "mensalmente apura quantas contratações foram monitoradas/consultadas". Isso confirma
+  a hipótese da cobrança. Como a documentação técnica fala em "solicitações cobradas" (respostas
+  200, 206 e 404), a validação ainda confere o primeiro extrato na Área do Cliente antes de
+  consultar com frequência.
+- **Sem valor mínimo mensal** no contrato nem na loja: paga-se o que foi consultado. O mês de
+  apuração vai do dia 21 ao dia 20; a nota fiscal vence em até 30 dias.
+- **Prazo indeterminado, cancelamento sem ônus** com 30 dias de antecedência. Os preços podem
+  ser reajustados pelo IPCA uma vez por ano.
+- **Prazo de entrega:** o contrato dá até 10 dias úteis para liberar o serviço (a loja promete
+  10 minutos).
+- **Guardar as chaves é responsabilidade nossa** (anexo, item 4.4). Ficam só em segredos
+  (GitHub Actions hoje), nunca no código nem em conversa.
+- **Guardar as mensagens tem condição** (cláusula 3.1.5): só quando for "razoável fruição dos
+  serviços" e "indispensável" à atividade, mantendo registro interno dos acessos e das
+  finalidades. Para o projeto: guardar só as mensagens das licitações que o cliente acompanha,
+  pelo tempo em que forem úteis, e registrar cada consulta (hora, licitação e motivo).
+- **Proibido** usar os dados para enriquecer ou "higienizar" cadastros de pessoas.
+- **Disponibilidade:** o desconto na fatura só começa abaixo de 94% no mês, e há paradas de
+  manutenção no fim de semana. O módulo precisa mostrar quando a conferência falhou, em vez de
+  parecer que não há novidade.
+- **Limite de frequência:** o contrato não fala. Continua a medir.
+
+O ambiente de demonstração foi testado em 10/12/2026 com o token público da documentação e
+respondeu 401 (não autenticado) em todas as consultas: não serve para validar. A validação vai
+direto na produção, com as chaves do contrato.
+
 ### Custo estimado
 
 | Uso no mês | Serpro | Infraestrutura |
@@ -156,13 +190,27 @@ Meta: **aviso em até 30 segundos** para mensagens do Compras.gov, a confirmar n
 
 ### 11.0 Validação (antes de construir)
 
-1. Confirmar com o Serpro a unidade de cobrança e se há limite de frequência.
-2. Contratar o Integra Compras com o e-CNPJ (depende do dono do projeto) ou usar o ambiente
-   de demonstração.
+1. Confirmar com o Serpro a unidade de cobrança e se há limite de frequência. **Cobrança:
+   confirmada pelo contrato (por licitação); falta conferir no primeiro extrato. Limite de
+   frequência: a medir.**
+2. Contratar o Integra Compras com o e-CNPJ. **Feito em 10/12/2026.**
 3. Acompanhar uma sessão real e medir o atraso entre a mensagem aparecer no portal e chegar
-   pela API. Custo do teste: cerca de R$ 1,56.
+   pela API. Custo do teste: R$ 1,56 por licitação acompanhada.
 
 Se o atraso passar de 1 minuto ou a cobrança for por consulta, o plano volta para a mesa.
+
+Como a validação roda (ferramenta pronta, sem gravar nada no banco):
+
+- As chaves de acesso (Consumer Key e Consumer Secret, da Área do Cliente do Serpro) ficam em
+  dois segredos do GitHub Actions: `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET`.
+- O fluxo "Validar Serpro (Integra Compras)", em Actions, roda `pnpm validar-serpro` à mão.
+  **Primeiro, só conferir:** uma licitação, duas ou três consultas, para ver as chaves
+  funcionando e o formato real das mensagens. Depois, olhar na Área do Cliente quantas
+  unidades foram apuradas (uma licitação ou várias consultas).
+- **Depois, medir:** acompanhar até 5 licitações em sessão por uma ou duas horas, uma consulta
+  a cada 10 segundos. Cada mensagem traz a hora em que apareceu no portal; a ferramenta compara
+  com a hora em que recebeu e mostra a mediana e o pior atraso, o tempo de resposta da API e se
+  o Serpro limitou a frequência.
 
 ### 11.1 Base do módulo
 
