@@ -6,6 +6,7 @@ const ABAS = [
   { href: "/admin/segmentos", rotulo: "Segmentos" },
   { href: "/admin/organizacoes", rotulo: "Organizações" },
   { href: "/admin/coletor", rotulo: "Rodadas do coletor" },
+  { href: "/admin/monitoramento", rotulo: "Monitoramento" },
 ];
 
 // A checagem de admin fica em cada página (exigirAdmin) e no RLS do banco.

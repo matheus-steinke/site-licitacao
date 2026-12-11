@@ -45,5 +45,5 @@ export default function PaginaQuadro() {
 async function Conteudo() {
   const { org } = await exigirOrganizacao();
   const { etapas, cartoes, pessoas } = await carregarQuadro(org.id);
-  return <Quadro etapas={etapas} cartoes={cartoes} pessoas={pessoas} />;
+  return <Quadro etapas={etapas} cartoes={cartoes} pessoas={pessoas} cnpjDaEmpresa={org.cnpj} />;
 }

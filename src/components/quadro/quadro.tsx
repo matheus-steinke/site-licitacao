@@ -124,7 +124,17 @@ function Cartao({
  * painel do cartão. Toda mudança é gravada na hora; a tela mostra o resultado antes de o
  * servidor confirmar e volta atrás se ele recusar.
  */
-export function Quadro({ etapas, cartoes: doServidor, pessoas }: { etapas: EtapaDoQuadro[]; cartoes: CartaoDoQuadro[]; pessoas: PessoaDaEmpresa[] }) {
+export function Quadro({
+  etapas,
+  cartoes: doServidor,
+  pessoas,
+  cnpjDaEmpresa,
+}: {
+  etapas: EtapaDoQuadro[];
+  cartoes: CartaoDoQuadro[];
+  pessoas: PessoaDaEmpresa[];
+  cnpjDaEmpresa: string | null;
+}) {
   const router = useRouter();
   const [cartoes, aplicar] = useOptimistic(doServidor, (estado, mudanca: Mudanca) =>
     estado.map((cartao) => (cartao.id === mudanca.id ? { ...cartao, ...mudanca.campos } : cartao)),
@@ -391,6 +401,7 @@ export function Quadro({ etapas, cartoes: doServidor, pessoas }: { etapas: Etapa
         cartao={cartaoAberto}
         etapas={etapas}
         pessoas={pessoas}
+        cnpjDaEmpresa={cnpjDaEmpresa}
         hoje={hoje}
         salvando={cartaoAberto ? salvando.has(cartaoAberto.id) : false}
         aoFechar={() => setAberto(null)}

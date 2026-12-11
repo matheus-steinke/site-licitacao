@@ -4,6 +4,7 @@ import {
   Columns3,
   Inbox,
   LayoutDashboard,
+  MessagesSquare,
   Package,
   Plug,
   Search,
@@ -21,6 +22,7 @@ type Item = { href: string; rotulo: string; icone: LucideIcon };
 const ITENS: Item[] = [
   { href: "/oportunidades", rotulo: "Oportunidades", icone: Inbox },
   { href: "/quadro", rotulo: "Quadro", icone: Columns3 },
+  { href: "/monitoramento", rotulo: "Monitoramento", icone: MessagesSquare },
   { href: "/busca", rotulo: "Busca", icone: Search },
   { href: "/catalogo", rotulo: "Catálogo", icone: Package },
   { href: "/dashboard", rotulo: "Dashboard", icone: LayoutDashboard },

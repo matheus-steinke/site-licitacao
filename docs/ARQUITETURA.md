@@ -654,6 +654,17 @@ decisões técnicas.
 142. **Tipos do banco:** a ferramenta do Supabase passou a gerar um formato diferente
     (`ComputedFields`, `NonNullable<Json>`). `src/lib/supabase/tipos.ts` mantém o formato
     anterior e os argumentos de função que aceitam nulo.
+143. **Telas do chat leem direto do banco, pelo navegador:** a seção do cartão e a tela
+    Monitoramento usam o cliente do Supabase no navegador (RLS) e releem a situação e as
+    mensagens novas a cada 10 segundos (20 na lista), só com a aba visível. Sem Realtime por
+    enquanto: é mais simples e o atraso que importa é o do Serpro. As mudanças (chave do
+    cartão, ligar o robô, limite) passam por server actions e funções do banco.
+144. **Textos da situação num só lugar:** `src/lib/monitoramento/chat.ts` decide o que a tela
+    diz em cada situação (com testes). A tela mostra a hora da última conferência e nunca
+    afirma que não há novidades.
+145. **Teste das telas sem gastar consultas:** as mensagens de teste entram por
+    `monitoramento_rodada_gravar`, a mesma função que o robô usa, com o endereço da função
+    vazio no banco durante o teste, para o agendador não chamar o Serpro.
 
 ## Identidade visual (09/12/2026)
 

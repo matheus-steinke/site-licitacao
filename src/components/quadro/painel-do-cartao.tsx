@@ -4,6 +4,7 @@ import { ExternalLink, FolderOpen } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ChatDoPregao } from "@/components/monitoramento/chat-do-pregao";
 import type { CamposEditaveis } from "@/components/quadro/quadro";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -88,11 +89,12 @@ function CampoDeValor({ valor, salvando, aoSalvar }: { valor: number | null; sal
   );
 }
 
-/** Painel lateral do cartão: muda status, responsável, próxima ação, prazo, valor ganho, datas da ata e observações, e mostra a licitação. */
+/** Painel lateral do cartão: muda status, responsável, próxima ação, prazo, valor ganho, datas da ata e observações, e mostra o chat do pregão e a licitação. */
 export function PainelDoCartao({
   cartao,
   etapas,
   pessoas,
+  cnpjDaEmpresa,
   hoje,
   salvando,
   aoFechar,
@@ -102,6 +104,7 @@ export function PainelDoCartao({
   cartao: CartaoDoQuadro | null;
   etapas: EtapaDoQuadro[];
   pessoas: PessoaDaEmpresa[];
+  cnpjDaEmpresa: string | null;
   hoje: string;
   salvando: boolean;
   aoFechar: () => void;
@@ -272,6 +275,13 @@ export function PainelDoCartao({
                 />
               </div>
             </div>
+
+            <section className="border-t px-4 py-4" aria-labelledby="painel-chat-titulo">
+              <h3 id="painel-chat-titulo" className="mb-2 text-xs font-medium text-muted-foreground">
+                Chat do pregão
+              </h3>
+              <ChatDoPregao key={cartao.id} oportunidadeId={cartao.id} cnpjDaEmpresa={cnpjDaEmpresa} className="max-h-112" />
+            </section>
 
             <dl className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t px-4 py-4 text-sm">
               <Dado rotulo="Disputa">

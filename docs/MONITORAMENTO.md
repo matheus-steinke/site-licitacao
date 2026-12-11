@@ -15,6 +15,12 @@ foram conferidas e o primeiro teste real foi feito. No mesmo dia o dono do proje
 a medição numa sessão real ficou para 11/12/2026 e o robô só é ligado depois dela. Veja "Plano
 de construção aprovado em 10/12/2026".
 
+**Parte 11.1 construída em 10/12/2026:** banco, robô (Edge Function `monitorar` publicada e
+agendador de 15 segundos), seção "Chat do pregão" no cartão do Quadro, tela "Monitoramento" e
+Admin > Monitoramento. **O robô está desligado.** Falta, para ligar: a medição do atraso
+(11/12/2026) e o dono do projeto guardar as chaves do Serpro nos segredos das Edge Functions
+do Supabase. Veja "O que foi testado na 11.1".
+
 ## Resumo
 
 - **Compras.gov.br tem API oficial para o chat desde julho de 2026:** o Integra Compras, do
@@ -304,6 +310,39 @@ funcionando.
 
 Lê o chat quem é de uma empresa que tem a licitação no quadro. Só o robô (chave de serviço)
 grava.
+
+### Telas (11.1)
+
+- **Cartão do Quadro, seção "Chat do pregão":** situação do monitoramento com a hora da última
+  conferência, chave "Monitorar" (Automático, Ligado, Desligado) e as mensagens por dia, com
+  remetente (Pregoeiro, Fornecedor, Sistema), item, selo "Diligência" e destaque "Para a sua
+  empresa" quando o destinatário é o CNPJ da empresa.
+- **Monitoramento (menu):** lista em três grupos (sendo acompanhadas, começam no dia da
+  disputa, paradas com chat guardado), quanto do limite do mês foi usado e o chat da licitação
+  escolhida. Licitações de outros portais ficam fora da lista, com a contagem no rodapé.
+- **Admin > Monitoramento:** ligar e desligar o robô (com confirmação e aviso do custo), última
+  rodada, consumo do Serpro no mês de apuração, limite de cada empresa e as licitações
+  conferidas com o erro da última tentativa.
+- **Situações que a tela mostra:** acompanhando (com a hora da última conferência), ainda não
+  conferida, começa no dia da disputa, fora do limite do mês, a última conferência falhou (com
+  a hora da tentativa e da última que deu certo), desligado, encerrado e chat não acompanhado
+  (outro portal). Nunca "sem novidades".
+- **Atualização:** o navegador relê a situação e as mensagens novas a cada 10 segundos (20 na
+  lista), só com a aba visível. O aviso sonoro e a notificação ficam para a 11.2.
+
+### O que foi testado na 11.1 (10/12/2026)
+
+- Robô em produção, de ponta a ponta, **sem chamar o Serpro:** a função recusa quem não tem o
+  passe, responde "desligado" com a chave geral desligada e conclui uma rodada vazia com ela
+  ligada.
+- Telas no navegador (computador e celular), com uma empresa de teste temporária e mensagens
+  de teste gravadas pela mesma função do banco que o robô usa: as mensagens apareceram
+  sozinhas na tela aberta em cerca de 10 segundos; destaque "Para a sua empresa"; erro de
+  consulta mostrado com a hora; chave Automático/Ligado/Desligado; "fora do limite do mês" com
+  o limite reduzido no Admin; ligar e desligar o robô pelo Admin. Durante o teste o endereço
+  da função ficou vazio no banco, para o agendador não disparar nada. Tudo foi apagado depois.
+- **Ainda não testado:** uma rodada real contra o Serpro pelo robô (depende das chaves no
+  Supabase) e o atraso das mensagens numa sessão ao vivo (medição de 11/12/2026).
 
 ### Fora desta etapa
 

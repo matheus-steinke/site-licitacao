@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Em construção (parte 11.1, chat do Compras.gov na tela): banco pronto, robô desligado até a medição numa sessão real: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Parte 11.1 construída (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin). O robô está desligado até a medição numa sessão real e até as chaves do Serpro estarem no Supabase: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -62,7 +62,7 @@ O app abre em http://localhost:3000.
 | `RESEND_API_KEY` | para os e-mails | Chave da API do Resend (veja a seção E-mails). Segredo: só no servidor (Vercel) e no GitHub Actions |
 | `EMAIL_REMETENTE` | não | Remetente dos e-mails, de um domínio verificado no Resend: `Nome <avisos@seu-dominio.com.br>` |
 | `SITE_URL` | só no agendador | Endereço público do app nos links do e-mail diário e dos eventos da agenda |
-| `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET` | só na validação do monitoramento | Chaves do Integra Compras (Área do Cliente do Serpro > Chaves de Acesso). Segredo: só no GitHub Actions |
+| `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET` | para o monitoramento | Chaves do Integra Compras (Área do Cliente do Serpro > Chaves de Acesso). Segredo: nos segredos das Edge Functions do Supabase (robô do chat) e do GitHub Actions (ferramenta de medição). Nunca na Vercel |
 
 Nenhum segredo vai para o git: `.env*` está no `.gitignore`, exceto `.env.example`.
 A chave `service_role` do Supabase nunca é usada no app web; ela só entra no coletor (etapa 4),
@@ -549,6 +549,49 @@ estiver aprovada; a tela avisa quantas são. Para tirá-la, desfaça a aprovaç�
 licitação. A regra dos números está em [`src/lib/dashboard/resumo.ts`](src/lib/dashboard/resumo.ts)
 e a consulta, na view `oportunidades_aprovadas`.
 
+## Monitoramento do chat (Compras.gov.br)
+
+O plano, as regras e o contrato estão em [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
+Resumo do que existe (parte 11.1):
+
+- **No cartão do Quadro,** a seção "Chat do pregão" mostra as mensagens da sessão e das
+  diligências, destaca as dirigidas ao CNPJ da empresa e traz a chave "Monitorar"
+  (Automático, Ligado, Desligado).
+- **Tela Monitoramento** (menu): as licitações aprovadas do Compras.gov em três grupos (sendo
+  acompanhadas, começam no dia da disputa, paradas com chat guardado), com a hora da última
+  conferência de cada uma e quanto do limite do mês já foi usado.
+- **Admin > Monitoramento:** liga e desliga o robô, mostra a última rodada, o consumo do
+  Serpro no mês de apuração (dia 21 a dia 20), o limite de cada empresa e os erros.
+
+A tela nunca diz "sem novidades": mostra a hora da última conferência. Com a página aberta, o
+chat se atualiza sozinho a cada 10 segundos e a lista, a cada 20.
+
+### Como o robô roda
+
+Dentro do Supabase, sem servidor novo: o agendador do banco (`pg_cron`, tarefa
+`monitoramento-tique`) dispara a cada 15 segundos e chama a Edge Function `monitorar`
+([`supabase/functions/monitorar/`](supabase/functions/monitorar/index.ts)), que consulta o
+Serpro e grava as mensagens. A lógica está em
+[`src/lib/monitoramento/robo.ts`](src/lib/monitoramento/robo.ts) e o cliente da API, em
+[`src/lib/monitoramento/serpro.ts`](src/lib/monitoramento/serpro.ts) (os dois têm testes).
+
+Para o robô funcionar, três coisas precisam estar no lugar:
+
+1. **A função publicada.** Depois de mudar `robo.ts`, `serpro.ts` ou a função, publique de
+   novo: `supabase functions deploy monitorar --no-verify-jwt` (a função confere um passe que
+   só o banco conhece; por isso não usa JWT).
+2. **As chaves do Serpro nos segredos das Edge Functions.** No painel do Supabase: Edge
+   Functions > Secrets > adicionar `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET`. Elas não
+   vão para o git, para a Vercel nem para o chat com ninguém.
+3. **O endereço da função no banco e a chave geral ligada.** O endereço fica em
+   `monitoramento_config.url_do_robo` (já configurado em produção). A chave geral é o botão
+   "Ligar o robô" em Admin > Monitoramento. Sem as chaves do Serpro, o robô roda mas cada
+   licitação aparece com o erro "As chaves do Serpro não estão guardadas no Supabase".
+
+O Serpro cobra por licitação consultada no mês (R$ 1,56 no contrato atual). Por isso cada
+empresa tem um limite mensal (100 por padrão), que só o admin muda, e a tabela `serpro_consumo`
+registra as consultas para conferir com a fatura.
+
 ## Painel ADMIN
 
 Disponível para quem está em `admins_plataforma`, pelo item "Admin" do menu:
@@ -560,6 +603,8 @@ Disponível para quem está em `admins_plataforma`, pelo item "Admin" do menu:
 - **Rodadas do coletor:** as últimas rodadas com situação, duração, fonte (busca ou plano
   B) e contagens; cada rodada abre a lista de erros. No topo, quantas licitações da saúde
   estão no banco, quantas aguardam itens e quantas foram descartadas.
+- **Monitoramento:** chave geral do robô do chat, última rodada, consumo do Serpro, limite
+  mensal de cada empresa e licitações com erro (veja "Monitoramento do chat").
 
 ## Configurar o login no Supabase
 
@@ -808,6 +853,7 @@ scripts/               utilitários (teste do banco)
 supabase/migrations/   schema e RLS
 supabase/seed.sql      licitações de exemplo
 supabase/tests/        testes de RLS
+supabase/functions/    Edge Function monitorar (robô do chat do Compras.gov)
 src/app/(publico)/     entrar, cadastrar, recuperar e redefinir senha
 src/app/(legal)/       termos de uso e política de privacidade
 src/app/onboarding/    primeiros passos (empresa, estados, segmentos, tabela)
@@ -821,6 +867,7 @@ src/lib/triagem/       motor da triagem (medidas, pontuação, alertas) e execu�
 src/lib/busca/         filtros da tela de Busca (leitura do endereço, buscas salvas)
 src/lib/integracoes/   Google Agenda e Drive (OAuth, cifra, sincronização)
 src/lib/email/         Resend, e-mail diário e convite
+src/lib/monitoramento/ cliente do Serpro, robô do chat e textos da situação do monitoramento
 coletor/               coletor do PNCP, triagem, integrações e e-mail diário (rodam no GitHub Actions)
 .github/workflows/     agendamento do coletor (a cada 2 horas) e do e-mail diário (toda hora)
 src/proxy.ts           renova a sessão e redireciona visitantes para o login
