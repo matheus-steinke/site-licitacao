@@ -35,6 +35,7 @@ type LinhaDoBanco = {
   segmento_ids: string[] | null;
   exemplo: boolean;
   link_sistema_origem: string | null;
+  publicado_por: string | null;
   itens_com_termo: number;
   termo_no_objeto: boolean;
   amostra: string[] | null;
@@ -91,6 +92,8 @@ export async function buscarLicitacoes(orgId: string, filtros: FiltrosDeBusca, h
       exemplo: l.exemplo,
       /** Link do portal da disputa informado ao PNCP (null = não informado). */
       linkDoPortal: l.link_sistema_origem ?? null,
+      /** Quem enviou a licitação ao PNCP; só é buscado quando não há link. */
+      publicadoPor: l.publicado_por ?? null,
       orgao: l.orgao_nome ?? "Órgão não informado",
       totalItens: l.total_itens,
       itensComTermo: l.itens_com_termo,

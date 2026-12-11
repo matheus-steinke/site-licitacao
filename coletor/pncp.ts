@@ -324,6 +324,8 @@ export type ContratacaoPncp = {
   valorTotalEstimado?: number | null;
   srp?: boolean | null;
   linkSistemaOrigem?: string | null;
+  /** Quem enviou a contratação ao PNCP (o sistema do órgão ou a plataforma). Só no detalhe e no plano B. */
+  usuarioNome?: string | null;
 };
 
 export type RespostaConsulta = {

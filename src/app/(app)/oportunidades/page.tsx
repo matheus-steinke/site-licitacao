@@ -76,7 +76,7 @@ function Cartao({ op, segmentos }: { op: OportunidadeResumo; segmentos: Segmento
           {op.uf}
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:ml-auto">
-          <PlataformaDaDisputa link={op.linkDoPortal} />
+          <PlataformaDaDisputa link={op.linkDoPortal} publicadoPor={op.publicadoPor} uf={op.uf} />
           {situacaoAnormal ? (
             <Badge variant="destructive">{SITUACOES[op.situacaoId] ?? "Situação desconhecida"}</Badge>
           ) : null}

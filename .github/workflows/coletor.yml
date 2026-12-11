@@ -99,6 +99,17 @@ jobs:
           command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
           pnpm editais
 
+      # Para as licitações que vieram sem o link do portal da disputa, pergunta ao PNCP quem
+      # publicou (a busca não traz esse nome). O site usa para mostrar a plataforma deduzida ou
+      # "Publicada por X". O que não couber no tempo fica para a próxima rodada.
+      - name: Quem publicou (plataforma da disputa)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: pnpm publicadores
+
       # Google Agenda e Drive: atualiza o evento quando a data da disputa muda, tira da agenda o
       # que deixou de estar aprovado e termina o envio dos arquivos do edital. Sem as credenciais
       # do Google, o passo só avisa e termina.

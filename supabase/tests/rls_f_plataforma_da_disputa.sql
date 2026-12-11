@@ -10,7 +10,7 @@ update public.compras set link_sistema_origem = 'https://licitanet.com.br/sessao
 update public.compras set link_sistema_origem = null where id = :'compra_c';
 insert into public.oportunidades (org_id, compra_id, prioridade, score)
 values (:'org_m', :'compra_b', 1, 10), (:'org_m', :'compra_c', 1, 10)
-on conflict (org_id, compra_id) do nothing;
+on conflict (org_id, compra_id) do update set prioridade = 1;
 
 -- Quem não está logado continua sem ler a lista e sem buscar.
 set local role anon;
@@ -43,4 +43,64 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f3"}';
 select teste.espera(
   (select count(*) from public.oportunidades_lista where org_id = :'org_m') = 0,
   'outra empresa não lê a plataforma das oportunidades da M');
+reset role;
+
+-- ---------------------------------------------------------------------------
+-- Quem publicou no PNCP (para as licitações sem link)
+-- ---------------------------------------------------------------------------
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f1"}';
+select teste.bloqueia('select public.coletor_publicadores_pendentes(10)', 'cliente não lê a fila de quem publicou');
+select teste.bloqueia(format('select public.coletor_gravar_publicador(%L, %L)', :'compra_c', 'Invasor'), 'cliente não grava quem publicou');
+select teste.bloqueia(format('update public.compras set publicado_por = %L where id = %L', 'Invasor', :'compra_c'), 'cliente não altera a licitação');
+reset role;
+set local role anon;
+select teste.bloqueia('select public.coletor_publicadores_pendentes(10)', 'visitante não lê a fila de quem publicou');
+reset role;
+
+set local role service_role;
+select public.coletor_publicadores_pendentes(1000) as fila \gset
+select teste.espera(
+  exists (select 1 from jsonb_array_elements(:'fila'::jsonb -> 'compras') l where l ->> 'compra_id' = :'compra_c')
+  and not exists (select 1 from jsonb_array_elements(:'fila'::jsonb -> 'compras') l where l ->> 'compra_id' = :'compra_b')
+  and (:'fila'::jsonb ->> 'restantes')::int >= 1,
+  'a fila traz a licitação sem link e deixa de fora a que tem link');
+select teste.espera(
+  (select l ->> 'orgao_cnpj' = '22222222000191' and (l ->> 'ano')::int = 2026 and (l ->> 'sequencial')::int = 23
+   from jsonb_array_elements(:'fila'::jsonb -> 'compras') l where l ->> 'compra_id' = :'compra_c'),
+  'cada linha da fila traz o que a consulta ao PNCP precisa (CNPJ, ano e sequencial)');
+select teste.espera(
+  exists (
+    select 1 from public.oportunidades o
+    where o.compra_id = (:'fila'::jsonb #>> '{compras,0,compra_id}')::uuid and o.prioridade > 0),
+  'licitação que já é oportunidade de alguma empresa vem primeiro na fila');
+select public.coletor_gravar_publicador(:'compra_c', '   Secretaria de   Estado da Saúde ');
+select teste.espera(
+  (select publicado_por = 'Secretaria de Estado da Saúde' and publicado_por_em is not null from public.compras where id = :'compra_c'),
+  'grava quem publicou, sem espaços sobrando, e a hora da consulta');
+select teste.espera(
+  not exists (select 1 from jsonb_array_elements(public.coletor_publicadores_pendentes(1000) -> 'compras') l where l ->> 'compra_id' = :'compra_c'),
+  'depois de consultada, a licitação sai da fila');
+reset role;
+
+-- Consultada sem nome: fica vazio e não volta para a fila.
+update public.compras set publicado_por = null, publicado_por_em = null where id = :'compra_c';
+set local role service_role;
+select public.coletor_gravar_publicador(:'compra_c', '  ');
+select teste.espera(
+  (select publicado_por is null and publicado_por_em is not null from public.compras where id = :'compra_c')
+  and not exists (select 1 from jsonb_array_elements(public.coletor_publicadores_pendentes(1000) -> 'compras') l where l ->> 'compra_id' = :'compra_c'),
+  'PNCP sem o nome de quem publicou: fica vazio e não entra de novo na fila');
+select public.coletor_gravar_publicador(:'compra_c', 'IPM Sistemas');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f1"}';
+select teste.espera(
+  (select publicado_por = 'IPM Sistemas' and link_sistema_origem is null from public.oportunidades_lista where compra_id = :'compra_c'),
+  'a lista de oportunidades traz quem publicou');
+select teste.espera(
+  (select l ->> 'publicado_por' = 'IPM Sistemas'
+   from jsonb_array_elements(public.buscar_licitacoes(:'org_m', 'cateteres', p_limite => 100) -> 'linhas') l where l ->> 'id' = :'compra_c'),
+  'a busca traz quem publicou em cada linha');
 reset role;

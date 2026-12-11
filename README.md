@@ -80,6 +80,7 @@ como segredo do GitHub Actions.
 | `pnpm coletor` | Roda uma rodada do coletor do PNCP (veja a seção Coletor) |
 | `pnpm triagem` | Compara as licitações com o catálogo de cada organização (veja a seção Triagem) |
 | `pnpm editais` | Lê o edital das licitações abertas e guarda os alertas e os trechos (veja Leitura do edital) |
+| `pnpm publicadores` | Busca no PNCP quem publicou as licitações sem link do portal da disputa (veja a seção Busca) |
 | `pnpm integracoes` | Sincroniza Google Agenda e Drive de cada organização (veja a seção Integrações) |
 | `pnpm email-diario` | Envia o e-mail diário das empresas que estão na hora (veja a seção E-mails) |
 | `pnpm validar-serpro` | Confere as chaves do Integra Compras e mede o atraso do chat do Compras.gov (validação da etapa 11; veja `docs/MONITORAMENTO.md`) |
@@ -509,8 +510,19 @@ só nas oportunidades da empresa.
 - **Plataforma da disputa:** cada resultado da Busca e cada cartão de Oportunidades mostra,
   no canto superior direito, o portal em que o pregão acontece (Compras.gov.br, BLL Compras,
   Licitanet etc.). O nome sai do link que o órgão informa ao PNCP
-  (`src/lib/plataforma.ts`); sem link, aparece "Plataforma não informada". Para ensinar um
-  portal novo, acrescente o endereço e o nome na lista desse arquivo.
+  (`src/lib/plataforma.ts`). Para ensinar um portal novo, acrescente o endereço e o nome na
+  lista desse arquivo.
+- **Quando o órgão não informa o link,** o coletor busca no PNCP quem enviou a licitação
+  (passo "Quem publicou", `pnpm publicadores`) e a tela mostra uma de três coisas:
+  - a plataforma deduzida por uma regra, sempre com o aviso "confira no edital". Hoje há uma
+    regra: licitações do Estado de Santa Catarina (como as da Secretaria de Estado da Saúde)
+    aparecem como "Portal de Compras SC (e-LIC)";
+  - "Publicada por X", quando não há regra. Quem publica muitas vezes é só o sistema de
+    gestão da prefeitura (IPM, Betha), que nem sempre é onde a disputa acontece;
+  - "Plataforma não informada", quando nem isso se sabe.
+
+  As regras ficam em `REGRAS_POR_PUBLICADOR`, no mesmo arquivo. O sistema nunca mostra uma
+  dedução sem o aviso.
 - **Só com itens do meu catálogo** usa a triagem, que é feita nas licitações dos estados da
   empresa com disputa futura. Em outros estados o filtro não encontra nada.
 - **Buscas salvas:** guardam a palavra-chave e os filtros com um nome, para todos os

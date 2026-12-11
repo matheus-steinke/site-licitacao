@@ -78,7 +78,7 @@ function Resultado({
           {r.uf}
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:ml-auto">
-          <PlataformaDaDisputa link={r.linkDoPortal} />
+          <PlataformaDaDisputa link={r.linkDoPortal} publicadoPor={r.publicadoPor} uf={r.uf} />
           {r.situacaoId !== 1 ? (
             <Badge variant="destructive">{SITUACOES[r.situacaoId] ?? "Situação desconhecida"}</Badge>
           ) : null}

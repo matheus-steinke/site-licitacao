@@ -456,6 +456,8 @@ export type Database = {
           orgao_cnpj: string
           pncp_atualizado_em: string | null
           processo: string | null
+          publicado_por: string | null
+          publicado_por_em: string | null
           segmento_ids: string[]
           sequencial: number
           situacao_id: number
@@ -493,6 +495,8 @@ export type Database = {
           orgao_cnpj: string
           pncp_atualizado_em?: string | null
           processo?: string | null
+          publicado_por?: string | null
+          publicado_por_em?: string | null
           segmento_ids?: string[]
           sequencial: number
           situacao_id?: number
@@ -530,6 +534,8 @@ export type Database = {
           orgao_cnpj?: string
           pncp_atualizado_em?: string | null
           processo?: string | null
+          publicado_por?: string | null
+          publicado_por_em?: string | null
           segmento_ids?: string[]
           sequencial?: number
           situacao_id?: number
@@ -1770,6 +1776,7 @@ export type Database = {
           orgao_cnpj: string | null
           orgao_nome: string | null
           prioridade: number | null
+          publicado_por: string | null
           score: number | null
           segmento_ids: string[] | null
           sequencial: number | null
@@ -1952,7 +1959,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      coletor_gravar_publicador: {
+        Args: { p_compra: string; p_nome: string }
+        Returns: undefined
+      }
       coletor_marcar_excluida: { Args: { p_controle: string }; Returns: boolean }
+      coletor_publicadores_pendentes: {
+        Args: { p_limite?: number }
+        Returns: Json
+      }
       coletor_remover_itens_antigos: {
         Args: { p_dias?: number; p_limite?: number }
         Returns: Json

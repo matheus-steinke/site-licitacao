@@ -690,6 +690,19 @@ decisões técnicas.
     esse nome fica como melhoria possível, mostrado como "publicada por", nunca como
     plataforma. A view `oportunidades_lista` e a função `buscar_licitacoes` passaram a
     devolver o link.
+150. **Quem publicou e plataforma deduzida (11/12/2026):** aprovado pelo dono do projeto com
+    a condição do aviso "confira no edital". Para as licitações sem link, um passo novo do
+    coletor (`pnpm publicadores`, `coletor/publicador-leitura.ts`) consulta o detalhe no PNCP
+    e guarda o `usuarioNome` em `compras.publicado_por` (com `publicado_por_em` para não
+    repetir a consulta). É um passo à parte porque a busca do PNCP, usada na coleta, não traz
+    esse dado; a fila começa pelas oportunidades com disputa mais próxima. Na tela
+    (`src/lib/plataforma.ts`): com link, vale o link; sem link e com regra por quem publicou,
+    a plataforma deduzida e o aviso "confira no edital"; sem regra, "Publicada por X"; sem
+    nada, "Plataforma não informada". Primeira regra: Estado de Santa Catarina (publicado por
+    "Secretaria de Estado da Administração de Santa Catarina", ou por "Secretaria de Estado da
+    Saúde" com UF SC) = "Portal de Compras SC (e-LIC)", conferida em 29 licitações estaduais
+    de SC sem link (11 da SES e 18 da SEA, do Fundo Estadual de Saúde e do FUMPOF). Regras
+    novas entram na lista `REGRAS_POR_PUBLICADOR`, só com aprovação do dono do projeto.
 
 ## Identidade visual (09/12/2026)
 
