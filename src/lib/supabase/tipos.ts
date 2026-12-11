@@ -1760,6 +1760,7 @@ export type Database = {
           itens_compativeis: number | null
           itens_do_segmento: number | null
           itens_por_segmento: Json | null
+          link_sistema_origem: string | null
           modalidade_nome: string | null
           motivo_descarte: string | null
           municipio: string | null

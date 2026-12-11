@@ -95,9 +95,11 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Filtro por SEGMENTO (um ou vários).
 - Filtro por UFs (seleção múltipla; padrão = UFs do cliente), período da disputa, modalidade, situação e "só com itens do meu catálogo".
 - Salvar filtros como "buscas salvas".
+- Cada resultado mostra a plataforma da disputa, como nos cards de Oportunidades (item 7).
 
 ### 7. Oportunidades (tela principal após o login)
 - Lista em formato caixa de entrada: card com data/hora da disputa, órgão, UF, nº, objeto resumido, nº de itens compatíveis, valor estimado e alertas.
+- Plataforma da disputa no canto superior direito do card, aqui e na Busca (pedido pelo dono do projeto em 11/12/2026): o nome do portal em que o pregão acontece (Compras.gov.br, BLL Compras, Licitanet etc.), tirado do link que o órgão informa ao PNCP. Quando o órgão não informa o link, o card diz "Plataforma não informada"; o sistema não chuta.
 - Status por organização: Nova → Aprovada (agendada) / Descartada; depois da data: Disputada; opcional Ganha/Perdida.
 - Ações: Aprovar, Descartar (com motivo), abrir o detalhe.
 - Página de detalhe: dados do edital, tabela de itens compatíveis e não compatíveis, alertas, link do PNCP e lista de arquivos com download.

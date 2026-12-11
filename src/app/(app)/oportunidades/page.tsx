@@ -7,6 +7,7 @@ import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { AcoesDaOportunidade } from "@/components/oportunidades/acoes";
 import { ChipsDeAlerta } from "@/components/oportunidades/alertas";
 import { EtiquetaDeSegmento } from "@/components/oportunidades/etiqueta-de-segmento";
+import { PlataformaDaDisputa } from "@/components/oportunidades/plataforma-da-disputa";
 import { AtualizadorDeTriagem } from "@/components/oportunidades/atualizador-de-triagem";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -74,7 +75,8 @@ function Cartao({ op, segmentos }: { op: OportunidadeResumo; segmentos: Segmento
           {op.municipio ? `${op.municipio}/` : ""}
           {op.uf}
         </span>
-        <span className="flex flex-wrap gap-1.5 sm:ml-auto">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:ml-auto">
+          <PlataformaDaDisputa link={op.linkDoPortal} />
           {situacaoAnormal ? (
             <Badge variant="destructive">{SITUACOES[op.situacaoId] ?? "Situação desconhecida"}</Badge>
           ) : null}

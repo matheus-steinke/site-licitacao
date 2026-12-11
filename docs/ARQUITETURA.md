@@ -679,6 +679,17 @@ decisões técnicas.
     as mensagens chegaram com atraso mediano de 8,7 s e máximo de 14,8 s (486 consultas, sem
     erro). A API entrega quase na hora; o atraso é o intervalo entre consultas. O intervalo de
     15 segundos do robô fica mantido. O dono do projeto mandou ligar o robô no mesmo dia.
+149. **Plataforma da disputa pelo link (11/12/2026):** o nome da plataforma nos cards de
+    Oportunidades e da Busca sai do `link_sistema_origem` do PNCP, em
+    `src/lib/plataforma.ts`: uma lista das plataformas mais comuns pelo endereço e, para as
+    demais, o próprio endereço. Na coleta de 11/12/2026, 77% das licitações traziam o link
+    (varia muito por estado: em PE e RJ quase todas; em SC e GO, menos da metade). Sem link,
+    a tela diz "Plataforma não informada". O PNCP também informa quem enviou a licitação
+    (`usuarioNome`, só na consulta de detalhe): nas sem link costuma ser o sistema de gestão
+    da prefeitura (IPM, Betha, Elotech), que nem sempre é onde a disputa acontece. Guardar
+    esse nome fica como melhoria possível, mostrado como "publicada por", nunca como
+    plataforma. A view `oportunidades_lista` e a função `buscar_licitacoes` passaram a
+    devolver o link.
 
 ## Identidade visual (09/12/2026)
 

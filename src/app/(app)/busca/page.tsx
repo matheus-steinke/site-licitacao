@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { BuscasSalvas } from "@/components/busca/buscas-salvas";
 import { EtiquetaDeSegmento } from "@/components/oportunidades/etiqueta-de-segmento";
+import { PlataformaDaDisputa } from "@/components/oportunidades/plataforma-da-disputa";
 import { SeletorSegmentos } from "@/components/organizacao/seletor-segmentos";
 import { SeletorUfs } from "@/components/organizacao/seletor-ufs";
 import { Badge } from "@/components/ui/badge";
@@ -76,7 +77,8 @@ function Resultado({
           {r.municipio ? `${r.municipio}/` : ""}
           {r.uf}
         </span>
-        <span className="flex flex-wrap gap-1.5 sm:ml-auto">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 sm:ml-auto">
+          <PlataformaDaDisputa link={r.linkDoPortal} />
           {r.situacaoId !== 1 ? (
             <Badge variant="destructive">{SITUACOES[r.situacaoId] ?? "Situação desconhecida"}</Badge>
           ) : null}

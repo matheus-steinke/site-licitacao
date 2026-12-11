@@ -18,6 +18,7 @@ import {
 } from "@/lib/dados/oportunidades";
 import type { TipoDeAlertaDoEdital } from "@/lib/edital/regras";
 import { formatarData, formatarDataHora, formatarDiaSemana, formatarMoeda, formatarNumero } from "@/lib/formato";
+import { plataformaDaDisputa } from "@/lib/plataforma";
 import { corDoSegmento } from "@/lib/segmentos-cores";
 import { ROTULO_DO_ALERTA_DE_ITEM } from "@/lib/triagem/alertas";
 import { cn } from "@/lib/utils";
@@ -265,6 +266,9 @@ export function DetalheDaLicitacao({ op, integracoes }: { op: DetalheDaCompra; i
             {formatarDiaSemana(op.dataDisputa)} {formatarDataHora(op.dataDisputa)}
           </Dado>
           <Dado rotulo="Situação no PNCP">{SITUACOES[op.situacaoId] ?? "Desconhecida"}</Dado>
+          <Dado rotulo="Plataforma da disputa">
+            {plataformaDaDisputa(op.compra?.link_sistema_origem)?.nome ?? "não informada no PNCP"}
+          </Dado>
           <Dado rotulo="Valor estimado do edital">
             {op.valorTotalDoEdital ? formatarMoeda(op.valorTotalDoEdital) : "não informado"}
           </Dado>

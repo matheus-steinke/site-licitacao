@@ -506,6 +506,11 @@ só nas oportunidades da empresa.
 - **Filtros:** estados (padrão: os da empresa), segmentos, período da disputa (padrão: de
   hoje em diante), modalidade, situação no PNCP e "só com itens do meu catálogo". Nenhum
   estado ou segmento marcado vale como todos.
+- **Plataforma da disputa:** cada resultado da Busca e cada cartão de Oportunidades mostra,
+  no canto superior direito, o portal em que o pregão acontece (Compras.gov.br, BLL Compras,
+  Licitanet etc.). O nome sai do link que o órgão informa ao PNCP
+  (`src/lib/plataforma.ts`); sem link, aparece "Plataforma não informada". Para ensinar um
+  portal novo, acrescente o endereço e o nome na lista desse arquivo.
 - **Só com itens do meu catálogo** usa a triagem, que é feita nas licitações dos estados da
   empresa com disputa futura. Em outros estados o filtro não encontra nada.
 - **Buscas salvas:** guardam a palavra-chave e os filtros com um nome, para todos os

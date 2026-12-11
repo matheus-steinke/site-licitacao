@@ -61,6 +61,8 @@ function resumir(linha: Linha, agora: number) {
     orgao: linha.orgao_nome ?? "Órgão não informado",
     totalItens: linha.total_itens ?? 0,
     exemplo: linha.exemplo ?? false,
+    /** Link do portal da disputa informado ao PNCP (null = não informado). */
+    linkDoPortal: linha.link_sistema_origem,
     /** A disputa já aconteceu. */
     encerrada: disputa !== null && disputa < agora,
     linkPncp:
@@ -172,7 +174,7 @@ export async function obterLicitacao(orgId: string, compraId: string) {
       .from("compras")
       .select(
         `id, controle_pncp, orgao_cnpj, ano, sequencial, numero_compra, uf, municipio, modalidade_nome, objeto,
-         situacao_id, data_disputa, valor_total_estimado, exemplo, segmento_ids,
+         situacao_id, data_disputa, valor_total_estimado, exemplo, segmento_ids, link_sistema_origem,
          orgao:orgaos (razao_social), itens:compra_itens (count), edital:compra_editais (alertas)`,
       )
       .eq("id", compraId)
@@ -219,6 +221,7 @@ export async function obterLicitacao(orgId: string, compraId: string) {
     exemplo: c.exemplo,
     orgao_nome: c.orgao?.razao_social ?? null,
     total_itens: c.itens[0]?.count ?? 0,
+    link_sistema_origem: c.link_sistema_origem,
   };
   return { detalhe: await carregarDetalhe(supabase, orgId, linha, null) } as const;
 }
