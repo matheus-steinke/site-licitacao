@@ -665,6 +665,16 @@ decisões técnicas.
 145. **Teste das telas sem gastar consultas:** as mensagens de teste entram por
     `monitoramento_rodada_gravar`, a mesma função que o robô usa, com o endereço da função
     vazio no banco durante o teste, para o agendador não chamar o Serpro.
+146. **Filtro do chat aplicado no banco:** as condições (destinatário, itens, sem
+    fornecedores, texto) são montadas por `condicoesDoFiltro` em
+    `src/lib/monitoramento/chat.ts` e vão na consulta a `chat_mensagens`, porque a tela só
+    carrega as 200 mensagens mais recentes. Os itens digitados só aceitam número ou grupo
+    (letra e número), então nada do que a pessoa digita vira condição solta. A escolha fica
+    no `localStorage`, por licitação; guardar no banco os itens que a empresa disputa fica
+    para a 11.2, se os alertas precisarem.
+147. **Conferência das chaves do Serpro sem custo:** com o passe do agendador, o cabeçalho
+    `x-conferir: chaves` e o robô desligado, a função só pede o token ao Serpro e responde se
+    as chaves estão guardadas e foram aceitas.
 
 ## Identidade visual (09/12/2026)
 

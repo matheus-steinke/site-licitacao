@@ -308,3 +308,102 @@ export function agruparPorDia(mensagens: MensagemNaTela[], agora: Date): DiaDeMe
   }
   return dias;
 }
+
+// ---------------------------------------------------------------------------
+// Filtro do chat
+// ---------------------------------------------------------------------------
+
+/**
+ * O que a pessoa escolheu ver no chat. Em pregão com muitos itens o chat tem centenas de
+ * mensagens; o filtro é aplicado na consulta ao banco, não só no que já está na tela.
+ */
+export type FiltroDoChat = {
+  /** todas; só as dirigidas ao CNPJ da empresa; ou as dos itens escolhidos. */
+  modo: "todas" | "empresa" | "itens";
+  /** Itens ("3") e grupos ("G1") escolhidos, já normalizados por lerItens. Só vale no modo "itens". */
+  itens: string[];
+  /** Esconde as mensagens escritas por fornecedores. */
+  semFornecedores: boolean;
+  /** Trecho procurado no texto da mensagem. */
+  busca: string;
+};
+
+export const SEM_FILTRO: FiltroDoChat = { modo: "todas", itens: [], semFornecedores: false, busca: "" };
+
+const MAXIMO_DE_ITENS = 200;
+
+/** Lê "3, 07; 12 g1" como ["3", "7", "12", "G1"]: sem repetir, sem zeros à esquerda, grupos em maiúscula. */
+export function lerItens(texto: string): string[] {
+  const itens: string[] = [];
+  for (const pedaco of texto.split(/[^0-9A-Za-z]+/)) {
+    // Número do item ("103") ou grupo ("G1"); o resto ("item", "e") é ignorado.
+    if (!/^\d{1,6}$/.test(pedaco) && !/^[A-Za-z]{1,2}\d{1,5}$/.test(pedaco)) continue;
+    const item = /^\d+$/.test(pedaco) ? String(Number(pedaco)) : pedaco.toUpperCase();
+    if (!itens.includes(item)) itens.push(item);
+    if (itens.length >= MAXIMO_DE_ITENS) break;
+  }
+  return itens;
+}
+
+function buscaDoFiltro(filtro: FiltroDoChat): string {
+  const busca = filtro.busca.trim();
+  return busca.length >= 2 ? busca.slice(0, 80) : "";
+}
+
+/** Há algum filtro valendo? (Modo "itens" sem nenhum item escolhido não filtra nada.) */
+export function filtroAtivo(filtro: FiltroDoChat): boolean {
+  return filtro.modo === "empresa" || (filtro.modo === "itens" && filtro.itens.length > 0) || filtro.semFornecedores || buscaDoFiltro(filtro) !== "";
+}
+
+export type CondicoesDoFiltro = {
+  /** Grupos "ou" do PostgREST; todos precisam valer. */
+  ou: string[];
+  /** Só as mensagens com este CNPJ destinatário. */
+  destinatario: string | null;
+  /** Padrão do "ilike" no texto. */
+  busca: string | null;
+  /** O filtro não pode dar resultado (pede as mensagens da empresa e não há CNPJ). */
+  vazio: boolean;
+};
+
+/**
+ * Traduz o filtro para as condições da consulta em chat_mensagens.
+ * No modo "itens" entram também as mensagens gerais (sem item) e as dirigidas à empresa: um aviso
+ * de suspensão ou uma convocação não podem sumir porque o filtro é de outro item.
+ */
+export function condicoesDoFiltro(filtro: FiltroDoChat, cnpjDaEmpresa: string | null | undefined): CondicoesDoFiltro {
+  const cnpj = (cnpjDaEmpresa ?? "").replace(/[^0-9A-Za-z]/g, "").toUpperCase();
+  const temCnpj = cnpj.length === 14;
+  const condicoes: CondicoesDoFiltro = { ou: [], destinatario: null, busca: null, vazio: false };
+  if (filtro.modo === "empresa") {
+    if (temCnpj) condicoes.destinatario = cnpj;
+    else condicoes.vazio = true;
+  }
+  const itens = filtro.modo === "itens" ? lerItens(filtro.itens.join(",")) : [];
+  if (itens.length > 0) {
+    condicoes.ou.push(`item.in.(${itens.join(",")}),item.is.null${temCnpj ? `,destinatario.eq.${cnpj}` : ""}`);
+  }
+  if (filtro.semFornecedores) condicoes.ou.push("tipo_remetente.is.null,tipo_remetente.neq.1");
+  const busca = buscaDoFiltro(filtro);
+  if (busca) condicoes.busca = `%${busca.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  return condicoes;
+}
+
+function emLista(itens: string[]): string {
+  if (itens.length <= 1) return itens.join("");
+  return `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`;
+}
+
+/** O filtro em palavras, para a linha "Mostrando 12 de 340 mensagens: ...". */
+export function descreverFiltro(filtro: FiltroDoChat): string {
+  const partes: string[] = [];
+  if (filtro.modo === "empresa") partes.push("só as dirigidas à sua empresa");
+  if (filtro.modo === "itens" && filtro.itens.length > 0) {
+    const mostrados = filtro.itens.length > 8 ? [...filtro.itens.slice(0, 8), `mais ${filtro.itens.length - 8}`] : filtro.itens;
+    partes.push(`${filtro.itens.length === 1 ? "item" : "itens"} ${emLista(mostrados)}, as mensagens gerais e as dirigidas à sua empresa`);
+  }
+  if (filtro.semFornecedores) partes.push("sem as de fornecedores");
+  const busca = buscaDoFiltro(filtro);
+  if (busca) partes.push(`com o texto “${busca}”`);
+  return partes.join("; ");
+}

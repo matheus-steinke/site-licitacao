@@ -132,6 +132,7 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Avisos no sistema (som e notificação), no celular e por e-mail.
 - Compras.gov.br pela API oficial (Integra Compras, do Serpro), contratada em 10/12/2026. É monitorada toda licitação aprovada, a partir do dia da disputa, enquanto o cartão estiver em andamento e por mais 28 dias depois de ir para ganha, perdida ou sem resultado; cada cartão tem uma chave para ligar ou desligar à mão. Limite de 100 licitações por empresa a cada mês de apuração do Serpro, que o admin da plataforma pode mudar. O chat fica guardado até 90 dias depois de o cartão ser encerrado.
 - A tela mostra sempre a hora da última conferência; nunca afirma que não há novidades.
+- O chat pode ser filtrado (pedido pelo dono do projeto em 11/12/2026, para pregões com muitos itens): só as mensagens dirigidas à empresa; por item ou grupo, com sugestão dos itens que casaram com o catálogo; sem as mensagens de fornecedores; e por texto. No filtro por item continuam aparecendo as mensagens gerais e as dirigidas à empresa.
 - O caminho técnico, os custos, o plano em partes (11.1 a 11.5) e o que ainda precisa ser validado estão em [`MONITORAMENTO.md`](MONITORAMENTO.md). Em 10/12/2026 o dono do projeto aprovou começar a construção antes da medição do atraso numa sessão real; o robô só é ligado depois dessa medição.
 - Continua fora: responder no chat, enviar documentos e dar lances.
 

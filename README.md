@@ -556,7 +556,9 @@ Resumo do que existe (parte 11.1):
 
 - **No cartão do Quadro,** a seção "Chat do pregão" mostra as mensagens da sessão e das
   diligências, destaca as dirigidas ao CNPJ da empresa e traz a chave "Monitorar"
-  (Automático, Ligado, Desligado).
+  (Automático, Ligado, Desligado). O botão "Filtrar" reduz o chat às mensagens dirigidas à
+  empresa, a alguns itens (com sugestão dos itens do catálogo), sem as de fornecedores ou com
+  um texto.
 - **Tela Monitoramento** (menu): as licitações aprovadas do Compras.gov em três grupos (sendo
   acompanhadas, começam no dia da disputa, paradas com chat guardado), com a hora da última
   conferência de cada uma e quanto do limite do mês já foi usado.

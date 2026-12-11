@@ -327,6 +327,20 @@ grava.
   conferida, começa no dia da disputa, fora do limite do mês, a última conferência falhou (com
   a hora da tentativa e da última que deu certo), desligado, encerrado e chat não acompanhado
   (outro portal). Nunca "sem novidades".
+- **Filtro do chat** (pedido em 11/12/2026, para pregões com muitos itens), no botão
+  "Filtrar" acima das mensagens:
+  - **Para a minha empresa:** só as mensagens com o CNPJ da empresa como destinatário.
+  - **Por item:** os itens ou grupos digitados ("3, 7, 12" ou "G1"). O botão "Itens do meu
+    catálogo" preenche com os itens que a triagem casou com o catálogo. Junto aparecem sempre
+    as mensagens gerais (sem item) e as dirigidas à empresa, para um aviso de suspensão ou uma
+    convocação não sumir por causa do filtro.
+  - **Ocultar fornecedores:** tira as mensagens escritas por fornecedores.
+  - **Buscar no texto.**
+  - A tela diz quantas mensagens passaram ("Mostrando 30 de 321") e o que o filtro inclui. O
+    filtro é aplicado na consulta ao banco (vale para o chat inteiro, não só para o que já
+    está na tela) e fica guardado no navegador, por licitação.
+  - Limites: o PNCP não informa o grupo dos itens do Compras.gov, então em disputa por grupo a
+    pessoa digita o grupo; e a API não diz qual fornecedor escreveu cada mensagem.
 - **Atualização:** o navegador relê a situação e as mensagens novas a cada 10 segundos (20 na
   lista), só com a aba visível. O aviso sonoro e a notificação ficam para a 11.2.
 
@@ -341,6 +355,10 @@ grava.
   consulta mostrado com a hora; chave Automático/Ligado/Desligado; "fora do limite do mês" com
   o limite reduzido no Admin; ligar e desligar o robô pelo Admin. Durante o teste o endereço
   da função ficou vazio no banco, para o agendador não disparar nada. Tudo foi apagado depois.
+- **Filtro do chat (11/12/2026):** com 321 mensagens de teste em 40 itens, as contagens de
+  cada filtro bateram com o esperado (6 para a empresa; 30 nos itens do catálogo, contando
+  gerais e dirigidas; 219 sem fornecedores; busca por texto), inclusive "ver mensagens
+  anteriores" com filtro e o filtro guardado depois de recarregar a página.
 - **Chaves do Serpro no Supabase (11/12/2026, de madrugada):** o dono do projeto guardou as
   chaves nos segredos das Edge Functions. A conferência gratuita (abaixo) respondeu
   `"chaves": {"situacao": "ok"}`: a função enxerga as chaves e o Serpro as aceita.

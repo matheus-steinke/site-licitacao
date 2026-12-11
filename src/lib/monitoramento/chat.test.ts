@@ -16,6 +16,11 @@ import {
   rotuloDoItem,
   rotuloDoRemetente,
   textoDoPeriodo,
+  condicoesDoFiltro,
+  descreverFiltro,
+  filtroAtivo,
+  lerItens,
+  SEM_FILTRO,
   type MensagemNaTela,
   type SituacaoDoMonitoramento,
 } from "./chat";
@@ -225,5 +230,59 @@ describe("tela Monitoramento", () => {
       { id: "nova", situacao: situacao({ ultimaMensagemEm: "2026-12-11T12:10:00Z" }) },
     ];
     expect(ordenarPorAtividade(lista).map((l) => l.id)).toEqual(["nova", "velha", "sem-a", "sem-b"]);
+  });
+});
+
+describe("filtro do chat", () => {
+  it("lerItens: aceita vírgula, espaço e ponto e vírgula, tira zeros e repetidos, grupo em maiúscula", () => {
+    expect(lerItens("3, 07; 12 g1 3")).toEqual(["3", "7", "12", "G1"]);
+    expect(lerItens("item 5 e 6")).toEqual(["5", "6"]);
+    expect(lerItens("  ")).toEqual([]);
+    expect(lerItens("1),item.is.null")).toEqual(["1"]);
+  });
+
+  it("filtroAtivo: modo itens sem item e busca de uma letra não filtram", () => {
+    expect(filtroAtivo(SEM_FILTRO)).toBe(false);
+    expect(filtroAtivo({ ...SEM_FILTRO, modo: "itens" })).toBe(false);
+    expect(filtroAtivo({ ...SEM_FILTRO, busca: "a" })).toBe(false);
+    expect(filtroAtivo({ ...SEM_FILTRO, modo: "itens", itens: ["3"] })).toBe(true);
+    expect(filtroAtivo({ ...SEM_FILTRO, modo: "empresa" })).toBe(true);
+    expect(filtroAtivo({ ...SEM_FILTRO, semFornecedores: true })).toBe(true);
+    expect(filtroAtivo({ ...SEM_FILTRO, busca: "amostra" })).toBe(true);
+  });
+
+  it("por item: entram também as mensagens gerais e as dirigidas à empresa", () => {
+    expect(condicoesDoFiltro({ ...SEM_FILTRO, modo: "itens", itens: ["3", "G1"] }, "03.383.476/0001-47")).toEqual({
+      ou: ["item.in.(3,G1),item.is.null,destinatario.eq.03383476000147"],
+      destinatario: null,
+      busca: null,
+      vazio: false,
+    });
+    expect(condicoesDoFiltro({ ...SEM_FILTRO, modo: "itens", itens: ["3"] }, null).ou).toEqual(["item.in.(3),item.is.null"]);
+  });
+
+  it("por item: o que não é número nem letra nunca chega à consulta", () => {
+    const { ou } = condicoesDoFiltro({ ...SEM_FILTRO, modo: "itens", itens: ["1),id.gt.(0", "2"] }, null);
+    expect(ou).toEqual(["item.in.(1,0,2),item.is.null"]);
+  });
+
+  it("para a empresa: pelo CNPJ; sem CNPJ não mostra nada", () => {
+    expect(condicoesDoFiltro({ ...SEM_FILTRO, modo: "empresa" }, "03383476000147")).toMatchObject({ destinatario: "03383476000147", vazio: false, ou: [] });
+    expect(condicoesDoFiltro({ ...SEM_FILTRO, modo: "empresa" }, null).vazio).toBe(true);
+  });
+
+  it("sem fornecedores e busca no texto, com os curingas escapados", () => {
+    const condicoes = condicoesDoFiltro({ ...SEM_FILTRO, semFornecedores: true, busca: " 100%_ok " }, null);
+    expect(condicoes.ou).toEqual(["tipo_remetente.is.null,tipo_remetente.neq.1"]);
+    expect(condicoes.busca).toBe("%100\\%\\_ok%");
+  });
+
+  it("descreverFiltro", () => {
+    expect(descreverFiltro({ ...SEM_FILTRO, modo: "itens", itens: ["3", "7"], semFornecedores: true })).toBe(
+      "itens 3 e 7, as mensagens gerais e as dirigidas à sua empresa; sem as de fornecedores",
+    );
+    expect(descreverFiltro({ ...SEM_FILTRO, modo: "empresa", busca: "amostra" })).toBe("só as dirigidas à sua empresa; com o texto “amostra”");
+    expect(descreverFiltro({ ...SEM_FILTRO, modo: "itens", itens: ["5"] })).toBe("item 5, as mensagens gerais e as dirigidas à sua empresa");
+    expect(descreverFiltro(SEM_FILTRO)).toBe("");
   });
 });

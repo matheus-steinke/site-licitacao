@@ -1,23 +1,32 @@
 "use client";
 
+import { ListFilter } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { definirMonitoramento } from "@/app/(app)/monitoramento/actions";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   agruparPorDia,
+  condicoesDoFiltro,
+  descreverFiltro,
   descreverMonitoramento,
+  filtroAtivo,
   juntarMensagens,
+  lerItens,
   lerSituacao,
   MODOS,
   paraAEmpresa,
   periodoDoSerpro,
   rotuloDoItem,
   rotuloDoRemetente,
+  SEM_FILTRO,
+  type CondicoesDoFiltro,
   type ConsumoDoMes,
   type EstadoDoMonitoramento,
+  type FiltroDoChat,
   type MensagemNaTela,
   type ModoDeMonitorar,
   type SituacaoDoMonitoramento,
@@ -112,6 +121,204 @@ function Mensagem({ mensagem, daEmpresa }: { mensagem: MensagemNaTela & { hora: 
   );
 }
 
+type Cliente = ReturnType<typeof criarClienteNavegador>;
+
+/** A consulta às mensagens de uma licitação, já com o filtro. A contagem é a do filtro inteiro. */
+function consultarMensagens(supabase: Cliente, compraId: string, condicoes: CondicoesDoFiltro) {
+  let consulta = supabase.from("chat_mensagens").select(COLUNAS, { count: "exact" }).eq("compra_id", compraId);
+  for (const ou of condicoes.ou) consulta = consulta.or(ou);
+  if (condicoes.destinatario) consulta = consulta.eq("destinatario", condicoes.destinatario);
+  if (condicoes.busca) consulta = consulta.ilike("texto", condicoes.busca);
+  return consulta;
+}
+
+/** O filtro escolhido fica guardado no navegador, por licitação (menos a busca por texto). */
+function chaveDoFiltro(oportunidadeId: string): string {
+  return `licita:filtro-do-chat:${oportunidadeId}`;
+}
+
+function filtroGuardado(oportunidadeId: string): FiltroDoChat {
+  if (typeof window === "undefined") return SEM_FILTRO;
+  try {
+    const dados: unknown = JSON.parse(window.localStorage.getItem(chaveDoFiltro(oportunidadeId)) ?? "null");
+    if (!dados || typeof dados !== "object") return SEM_FILTRO;
+    const d = dados as Record<string, unknown>;
+    return {
+      modo: d.modo === "empresa" || d.modo === "itens" ? d.modo : "todas",
+      itens: Array.isArray(d.itens) ? lerItens(d.itens.filter((i) => typeof i === "string").join(",")) : [],
+      semFornecedores: d.semFornecedores === true,
+      busca: "",
+    };
+  } catch {
+    return SEM_FILTRO;
+  }
+}
+
+function guardarFiltro(oportunidadeId: string, filtro: FiltroDoChat) {
+  try {
+    const guardar = filtro.modo !== "todas" || filtro.itens.length > 0 || filtro.semFornecedores;
+    if (guardar) window.localStorage.setItem(chaveDoFiltro(oportunidadeId), JSON.stringify({ modo: filtro.modo, itens: filtro.itens, semFornecedores: filtro.semFornecedores }));
+    else window.localStorage.removeItem(chaveDoFiltro(oportunidadeId));
+  } catch {
+    // Navegador sem armazenamento: o filtro vale só enquanto a tela está aberta.
+  }
+}
+
+const MODOS_DO_FILTRO: { valor: FiltroDoChat["modo"]; rotulo: string }[] = [
+  { valor: "todas", rotulo: "Todas" },
+  { valor: "empresa", rotulo: "Para a minha empresa" },
+  { valor: "itens", rotulo: "Por item" },
+];
+
+/**
+ * Filtro do chat: por destinatário, por item, sem fornecedores e por texto. Fica recolhido atrás
+ * do botão "Filtrar"; com filtro valendo, a linha de resumo aparece sempre.
+ */
+function Filtros({
+  filtro,
+  aoMudar,
+  itensDoCatalogo,
+  mostrando,
+  total,
+}: {
+  filtro: FiltroDoChat;
+  aoMudar: (mudanca: Partial<FiltroDoChat>) => void;
+  itensDoCatalogo: string[];
+  mostrando: number | null;
+  total: number;
+}) {
+  const ativo = filtroAtivo(filtro);
+  const [aberto, setAberto] = useState(false);
+  const [itens, setItens] = useState(() => filtro.itens.join(", "));
+  const [busca, setBusca] = useState(filtro.busca);
+  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (espera.current) clearTimeout(espera.current);
+    },
+    [],
+  );
+
+  /** O que é digitado vale depois de uma pausa, para não consultar o banco a cada tecla. */
+  function depois(mudanca: Partial<FiltroDoChat>) {
+    if (espera.current) clearTimeout(espera.current);
+    espera.current = setTimeout(() => aoMudar(mudanca), 500);
+  }
+
+  function escolherModo(modo: FiltroDoChat["modo"]) {
+    if (espera.current) clearTimeout(espera.current);
+    if (modo !== "itens") {
+      aoMudar({ modo, busca });
+      return;
+    }
+    // Primeira vez no "Por item": começa pelos itens que casaram com o catálogo.
+    let lidos = lerItens(itens);
+    if (lidos.length === 0 && itensDoCatalogo.length > 0) {
+      lidos = itensDoCatalogo;
+      setItens(lidos.join(", "));
+    }
+    aoMudar({ modo, itens: lidos, busca });
+  }
+
+  function limpar() {
+    if (espera.current) clearTimeout(espera.current);
+    setItens("");
+    setBusca("");
+    aoMudar(SEM_FILTRO);
+  }
+
+  return (
+    <div className="grid gap-2" data-testid="filtros-do-chat">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Button type="button" variant={ativo ? "secondary" : "outline"} size="sm" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
+          <ListFilter aria-hidden />
+          {ativo ? "Filtro ligado" : "Filtrar"}
+        </Button>
+        {ativo ? (
+          <p className="min-w-0 flex-1 text-xs text-muted-foreground" data-testid="resumo-do-filtro" role="status">
+            {mostrando === null ? "Filtrando…" : `Mostrando ${mostrando} de ${total} ${total === 1 ? "mensagem" : "mensagens"}`}: {descreverFiltro(filtro)}.{" "}
+            <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={limpar}>
+              Limpar
+            </button>
+          </p>
+        ) : null}
+      </div>
+
+      {aberto ? (
+        <div className="grid gap-2 rounded-lg border p-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quais mensagens mostrar">
+            {MODOS_DO_FILTRO.map((modo) => (
+              <Button
+                key={modo.valor}
+                type="button"
+                size="sm"
+                variant={filtro.modo === modo.valor ? "default" : "outline"}
+                aria-pressed={filtro.modo === modo.valor}
+                onClick={() => escolherModo(modo.valor)}
+              >
+                {modo.rotulo}
+              </Button>
+            ))}
+          </div>
+
+          {filtro.modo === "itens" ? (
+            <div className="grid gap-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Input
+                  className="w-48"
+                  inputMode="text"
+                  aria-label="Itens do filtro"
+                  placeholder="Itens: 3, 7, 12 ou G1"
+                  value={itens}
+                  onChange={(evento) => {
+                    setItens(evento.target.value);
+                    depois({ modo: "itens", itens: lerItens(evento.target.value) });
+                  }}
+                />
+                {itensDoCatalogo.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      if (espera.current) clearTimeout(espera.current);
+                      setItens(itensDoCatalogo.join(", "));
+                      aoMudar({ modo: "itens", itens: itensDoCatalogo, busca });
+                    }}
+                  >
+                    Itens do meu catálogo ({itensDoCatalogo.length})
+                  </Button>
+                ) : null}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Junto com os itens aparecem as mensagens gerais (sem item) e as dirigidas à sua empresa. Em disputa por grupo, use o grupo (G1).
+              </p>
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <Input
+              type="search"
+              className="min-w-40 flex-1"
+              aria-label="Buscar no texto das mensagens"
+              placeholder="Buscar no texto"
+              value={busca}
+              onChange={(evento) => {
+                setBusca(evento.target.value);
+                depois({ busca: evento.target.value });
+              }}
+            />
+            <label className="flex items-center gap-1.5 text-sm">
+              <input type="checkbox" className="size-4 accent-primary" checked={filtro.semFornecedores} onChange={(evento) => aoMudar({ semFornecedores: evento.target.checked, busca })} />
+              Ocultar fornecedores
+            </label>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Chat do pregão de uma licitação aprovada: mostra o que o robô gravou, a hora da última
  * conferência e a chave do cartão (automático, ligado, desligado). Lê direto do banco, com a
@@ -128,18 +335,26 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   const [falha, setFalha] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [buscandoAntigas, setBuscandoAntigas] = useState(false);
+  const [filtro, setFiltro] = useState(() => filtroGuardado(oportunidadeId));
+  /** Quantas mensagens passam no filtro (ou quantas existem, sem filtro). */
+  const [doFiltro, setDoFiltro] = useState<number | null>(null);
+  const [itensDoCatalogo, setItensDoCatalogo] = useState<string[]>([]);
 
   const maiorId = useRef(0);
-  const ocupado = useRef(false);
+  /** Muda a cada troca de filtro: resposta de uma consulta com o filtro antigo é descartada. */
+  const geracao = useRef(0);
+  const ocupado = useRef<number | null>(null);
   const lista = useRef<HTMLDivElement>(null);
   const noFim = useRef(true);
 
   const atualizar = useCallback(async () => {
-    if (ocupado.current) return;
-    ocupado.current = true;
+    const minha = geracao.current;
+    if (ocupado.current === minha) return;
+    ocupado.current = minha;
     try {
       const { data: linha, error } = await supabase.from("monitoramento_situacao").select("*").eq("oportunidade_id", oportunidadeId).maybeSingle();
       if (error) throw new Error(error.message);
+      if (minha !== geracao.current) return;
       const nova = linha ? lerSituacao(linha) : null;
       setSituacao(nova);
       if (!nova) return;
@@ -157,13 +372,22 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
         if (!usadas.error && !empresa.error && empresa.data) setConsumo({ usadas: usadas.count ?? 0, limite: empresa.data.limite_monitoramento });
       }
 
-      if (nova.chaveCompra) {
-        const consulta = supabase.from("chat_mensagens").select(COLUNAS).eq("compra_id", nova.compraId);
-        const { data: linhas, error: erroDoChat } =
-          maiorId.current === 0
-            ? await consulta.order("enviada_em", { ascending: false }).order("id", { ascending: false }).limit(MENSAGENS_POR_VEZ)
-            : await consulta.gt("id", maiorId.current).order("id").limit(500);
+      const condicoes = condicoesDoFiltro(filtro, cnpjDaEmpresa);
+      if (nova.chaveCompra && condicoes.vazio) setDoFiltro(0);
+      if (nova.chaveCompra && !condicoes.vazio) {
+        const consulta = consultarMensagens(supabase, nova.compraId, condicoes);
+        const primeira = maiorId.current === 0;
+        const {
+          data: linhas,
+          error: erroDoChat,
+          count,
+        } = primeira
+          ? await consulta.order("enviada_em", { ascending: false }).order("id", { ascending: false }).limit(MENSAGENS_POR_VEZ)
+          : await consulta.gt("id", maiorId.current).order("id").limit(500);
         if (erroDoChat) throw new Error(erroDoChat.message);
+        if (minha !== geracao.current) return;
+        if (primeira) setDoFiltro(count ?? linhas.length);
+        else if (linhas.length > 0) setDoFiltro((atual) => (atual === null ? null : atual + (count ?? linhas.length)));
         if (linhas.length > 0) {
           maiorId.current = Math.max(maiorId.current, ...linhas.map((l) => l.id));
           setMensagens((atuais) => juntarMensagens(atuais, linhas.map(paraATela)));
@@ -172,11 +396,41 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
       setFalha(null);
     } catch (erro) {
       console.error("[chat do pregão]", erro);
-      setFalha("Não foi possível buscar o chat agora. A tela tenta de novo sozinha.");
+      if (minha === geracao.current) setFalha("Não foi possível buscar o chat agora. A tela tenta de novo sozinha.");
     } finally {
-      ocupado.current = false;
+      if (ocupado.current === minha) ocupado.current = null;
       setCarregado(true);
     }
+  }, [supabase, oportunidadeId, filtro, cnpjDaEmpresa]);
+
+  /** Troca o filtro: esvazia a lista e busca de novo no banco, já filtrado. */
+  function mudarFiltro(mudanca: Partial<FiltroDoChat>) {
+    const novo = { ...filtro, ...mudanca };
+    geracao.current += 1;
+    maiorId.current = 0;
+    noFim.current = true;
+    setMensagens([]);
+    setDoFiltro(null);
+    setFiltro(novo);
+    guardarFiltro(oportunidadeId, novo);
+  }
+
+  // Os itens da licitação que casaram com o catálogo da empresa: sugestão para o filtro por item.
+  useEffect(() => {
+    let vale = true;
+    void supabase
+      .from("oportunidade_itens")
+      .select("nivel, compra_itens(numero_item)")
+      .eq("oportunidade_id", oportunidadeId)
+      .eq("nivel", "compativel")
+      .then(({ data }) => {
+        if (!vale || !data) return;
+        const numeros = data.flatMap((linha) => (linha.compra_itens ? [linha.compra_itens.numero_item] : []));
+        setItensDoCatalogo(lerItens([...new Set(numeros)].sort((a, b) => a - b).join(",")));
+      });
+    return () => {
+      vale = false;
+    };
   }, [supabase, oportunidadeId]);
 
   useEffect(() => {
@@ -215,10 +469,8 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     if (!situacao || mensagens.length === 0) return;
     setBuscandoAntigas(true);
     noFim.current = false;
-    const { data: linhas, error } = await supabase
-      .from("chat_mensagens")
-      .select(COLUNAS)
-      .eq("compra_id", situacao.compraId)
+    const minha = geracao.current;
+    const { data: linhas, error } = await consultarMensagens(supabase, situacao.compraId, condicoesDoFiltro(filtro, cnpjDaEmpresa))
       .lte("enviada_em", mensagens[0].enviadaEm)
       .order("enviada_em", { ascending: false })
       .order("id", { ascending: false })
@@ -228,6 +480,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
       toast.error("Não foi possível buscar as mensagens anteriores.");
       return;
     }
+    if (minha !== geracao.current) return;
     setMensagens((atuais) => juntarMensagens(atuais, linhas.map(paraATela)));
   }
 
@@ -248,7 +501,8 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   }
 
   const dias = agruparPorDia(mensagens, new Date());
-  const faltam = Math.max(0, situacao.mensagens - mensagens.length);
+  const filtrando = filtroAtivo(filtro);
+  const faltam = Math.max(0, (doFiltro ?? (filtrando ? 0 : situacao.mensagens)) - mensagens.length);
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-3", className)} data-testid="chat-do-pregao">
@@ -275,12 +529,22 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
 
       {falha ? <p className="text-xs text-destructive">{falha}</p> : null}
 
+      {situacao.chaveCompra && (situacao.mensagens > 0 || filtrando) ? (
+        <Filtros filtro={filtro} aoMudar={mudarFiltro} itensDoCatalogo={itensDoCatalogo} mostrando={doFiltro} total={situacao.mensagens} />
+      ) : null}
+
       {situacao.chaveCompra ? (
         mensagens.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-            {situacao.conferidoEm
-              ? "Nenhuma mensagem recebida do chat até a última conferência."
-              : "As mensagens do chat aparecem aqui depois da primeira conferência."}
+          <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground" data-testid="chat-vazio">
+            {filtrando
+              ? doFiltro === null
+                ? "Filtrando…"
+                : situacao.mensagens === 1
+                  ? "A mensagem guardada não passa neste filtro."
+                  : `Nenhuma das ${situacao.mensagens} mensagens guardadas passa neste filtro.`
+              : situacao.conferidoEm
+                ? "Nenhuma mensagem recebida do chat até a última conferência."
+                : "As mensagens do chat aparecem aqui depois da primeira conferência."}
           </p>
         ) : (
           <div
