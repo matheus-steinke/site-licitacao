@@ -59,6 +59,27 @@ alter table storage.objects enable row level security;
 grant usage on schema storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects to authenticated, service_role;
 
+-- pg_net mínimo: em vez de fazer a chamada, guarda o pedido para o teste conferir.
+create schema if not exists net;
+create table if not exists net.pedidos (
+  id bigint generated always as identity primary key,
+  url text not null,
+  body jsonb,
+  headers jsonb
+);
+create or replace function net.http_post(
+  url text,
+  body jsonb default '{}'::jsonb,
+  params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb,
+  timeout_milliseconds integer default 5000
+)
+returns bigint
+language sql
+as $$
+  insert into net.pedidos (url, body, headers) values (url, body, headers) returning id;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Ajudantes dos testes (supabase/tests/rls_*.sql)
 -- ---------------------------------------------------------------------------

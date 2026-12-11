@@ -40,6 +40,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `compra_item_segmentos` | quais segmentos casaram com cada item | → `compra_itens`, `segmentos` |
 | `compra_alteracoes` | histórico de mudança de data e situação | → `compras` |
 | `segmentos` | nome, palavras-chave, sinônimos, exclusões | — |
+| `monitoramento_config`, `monitoramento_compras`, `chat_mensagens`, `serpro_consumo` | robô do monitoramento: chave geral e última rodada; licitações conferidas e hora da última conferência; mensagens do chat do pregão (lê quem tem a licitação no quadro); consultas feitas ao Serpro | → `compras` |
 | `coletor_rodadas`, `coletor_erros` | início, fim, fonte (busca ou plano B), contagens, erros por chamada | erros → rodadas |
 | `admins_plataforma` | quem é admin | → usuário |
 
@@ -61,6 +62,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `integracao_vinculos` | ID do evento ou da pasta já criados, para não duplicar e poder atualizar | → `oportunidades` |
 | `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão. As views `quadro_cartoes` e `quadro_status_uso` servem às telas | status → etapa |
 | `email_envios` | registro do e-mail diário: um por empresa e por dia, com o resultado | — |
+| `monitoramento_consumo` | licitações que contaram no limite mensal de monitoramento da empresa (mês de apuração do Serpro). A view `monitoramento_situacao` mostra cada cartão com a situação do monitoramento | → `compras` |
 
 As tabelas são criadas na etapa que as usa, não todas de uma vez.
 
@@ -69,13 +71,14 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Públicas:** entrar, cadastrar, recuperar senha, Termos de Uso, Política de Privacidade.
 - **Onboarding:** empresa, UFs, segmentos, tabela de preços.
 - **Oportunidades** (tela inicial): caixa de entrada e página de detalhe.
-- **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão.
+- **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão (com o chat do pregão).
+- **Monitoramento:** as licitações acompanhadas, a hora da última conferência e o chat de cada uma.
 - **Busca:** filtros e buscas salvas.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
 - **Integrações:** Google Agenda e Drive.
 - **Configurações:** empresa, UFs, segmentos, triagem (limites do score), quadro (colunas e status), notificações, usuários, excluir conta.
-- **Admin:** segmentos, rodadas do coletor, organizações.
+- **Admin:** segmentos, rodadas do coletor, organizações, monitoramento (robô, consumo do Serpro e limite de cada empresa).
 
 ## Plano em etapas
 
@@ -91,7 +94,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 8 | Integrações Google Agenda e Drive | Aprovar e ver evento e pastas criados |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
-| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; começa por uma validação, antes de construir | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 
 ## Decisões aprovadas
@@ -615,6 +618,42 @@ extraído com `pdftotext`. Nada foi gravado no banco.
     cobrada). O cliente da API fica em `src/lib/monitoramento/serpro.ts`. O que o contrato
     exige (guardar mensagens só quando indispensável e registrar as consultas) está em
     [`MONITORAMENTO.md`](MONITORAMENTO.md) e vale para o desenho das tabelas da etapa 11.1.
+
+## Decisões tomadas na etapa 11 (monitoramento)
+
+Plano, regras e desenho do robô estão em [`MONITORAMENTO.md`](MONITORAMENTO.md). Aqui ficam as
+decisões técnicas.
+
+134. **Construção antes da medição (10/12/2026):** o dono do projeto aprovou começar a parte
+    11.1 sem esperar a medição do atraso. O robô nasce desligado e só é ligado depois da
+    medição de 11/12/2026 e de as chaves do Serpro estarem guardadas no Supabase.
+135. **Regra do que é monitorado:** licitação aprovada do Compras.gov, do dia da disputa em
+    diante, enquanto o cartão está em andamento e por mais 28 dias depois; chave por cartão
+    (automático, ligado, desligado); limite de 100 por empresa a cada mês de apuração do
+    Serpro (dia 21 a dia 20), em `organizacoes.limite_monitoramento`, que só o admin muda;
+    chat guardado por 90 dias depois de o cartão ser encerrado. A regra mora no banco (view
+    `monitoramento_situacao`), não no robô.
+136. **O robô roda no Supabase:** `pg_cron` a cada 15 segundos chama, pelo `pg_net`, a Edge
+    Function `monitorar`. Sem servidor novo. O GitHub Actions não serve (intervalo mínimo de
+    5 minutos). A função usa a chave de serviço que o próprio Supabase injeta; ela não sai de
+    lá.
+137. **Quem chama a função é o banco:** a função é pública na rede (sem JWT), então confere um
+    passe aleatório que o agendador manda. O passe é criado dentro do banco
+    (`privado.monitoramento_passe`), fora do schema exposto, e nem a chave de serviço o lê:
+    a conferência é feita por `monitoramento_rodada_iniciar`.
+138. **As chaves do Serpro ficam em três lugares, todos guardados pelo dono do projeto:**
+    segredos do GitHub Actions (só para a ferramenta de medição) e segredos das Edge
+    Functions do Supabase (para o robô). Nunca na Vercel nem no navegador.
+139. **Cliente da API compartilhado:** `src/lib/monitoramento/serpro.ts` não usa nada que só
+    exista no Node, para rodar também na Edge Function (Deno). A função fica em
+    `supabase/functions/monitorar/`.
+140. **Dados pessoais:** CPF de destinatário de mensagem não é guardado, só CNPJ. O texto das
+    mensagens é público no portal, mas só o lê quem tem a licitação no quadro.
+141. **Registro das consultas:** `serpro_consumo` conta as consultas por licitação e mês de
+    apuração, para conferir a fatura e cumprir o contrato.
+142. **Tipos do banco:** a ferramenta do Supabase passou a gerar um formato diferente
+    (`ComputedFields`, `NonNullable<Json>`). `src/lib/supabase/tipos.ts` mantém o formato
+    anterior e os argumentos de função que aceitam nulo.
 
 ## Identidade visual (09/12/2026)
 

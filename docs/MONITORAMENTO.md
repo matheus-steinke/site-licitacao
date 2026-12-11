@@ -6,13 +6,14 @@ está participando: mensagens do pregoeiro no chat, convocações com prazo, dil
 suspensão ou remarcação e resultado. Portais iniciais: Compras.gov.br e Licitações-e (Banco do
 Brasil).
 
-Este documento separa o que foi **conferido na fonte** do que ainda é **hipótese**. Nada aqui
-foi implementado.
+Este documento separa o que foi **conferido na fonte** do que ainda é **hipótese**.
 
 **Situação:** plano aprovado pelo dono do projeto em 26/11/2026, com a etapa 9 (e-mail) feita
-antes. A etapa 11 começa pela validação (11.0). Em 10/12/2026 o Integra Compras foi contratado
-(pedido nº 649422) e a ferramenta da validação ficou pronta; falta guardar as chaves de acesso
-e medir numa sessão real. Veja "O que o contrato diz" e o passo 11.0.
+antes. Em 10/12/2026 o Integra Compras foi contratado (pedido nº 649422), as chaves de acesso
+foram conferidas e o primeiro teste real foi feito. No mesmo dia o dono do projeto aprovou
+**começar a construção (11.1) sem esperar a medição do atraso,** por se tratar da API oficial;
+a medição numa sessão real ficou para 11/12/2026 e o robô só é ligado depois dela. Veja "Plano
+de construção aprovado em 10/12/2026".
 
 ## Resumo
 
@@ -234,36 +235,75 @@ Como a validação roda (ferramenta pronta, sem gravar nada no banco):
   com a hora em que recebeu e mostra a mediana e o pior atraso, o tempo de resposta da API e se
   o Serpro limitou a frequência.
 
-### 11.1 Base do módulo
+## Plano de construção aprovado em 10/12/2026
 
-- Identificar o portal e a chave de cada licitação aprovada (a partir do link do PNCP).
-- Tabelas de monitoramento e de eventos, com RLS.
-- Tela "Monitoramento": linha do tempo por licitação e a hora da última conferência.
-- Eventos que já temos pelo PNCP, para todos os portais: situação, data, arquivos novos,
-  resultado.
+O plano abaixo substitui a divisão antiga (11.1 a 11.4). Cada parte termina com algo
+funcionando.
 
-### 11.2 Chat do Compras.gov pela API oficial
+| Parte | O que entrega |
+|---|---|
+| 11.1 Chat na tela | Banco, robô que consulta o Serpro, seção "Chat" no cartão do Quadro, tela "Monitoramento" e, no Admin, a saúde do robô e o consumo do Serpro |
+| 11.2 Alertas sem IA | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa |
+| 11.3 Avisos fora do sistema | Telegram, e-mail e preferências de cada pessoa |
+| 11.4 Eventos do PNCP | Mudança de data e situação, arquivos novos e resultado na mesma linha do tempo, para todos os portais |
+| 11.5 Licitações-e | Protótipo de extensão de navegador; tem plano e aprovação próprios |
 
-- Um processo que consulta, a cada 10 a 15 segundos, só as licitações aprovadas que estão em
-  sessão ou em fase de julgamento, usando o `desde` para trazer só o que é novo.
-- Regras de alerta sem IA: mensagem com o CNPJ da empresa como destinatário, categoria
-  (solicitação ao participante, fase recursal), palavras-chave ("convocado", "anexo",
-  "diligência", "proposta atualizada") e prazo lido do texto ("2 horas").
-- Onde roda: um agendador de segundos no próprio Supabase ou um servidor pequeno (cerca de
-  R$ 30 por mês). O GitHub Actions não serve aqui, porque o intervalo mínimo dele é de 5
-  minutos. A decidir na etapa, depois de testar.
+### O que é monitorado (decisões de 10/12/2026)
 
-### 11.3 Avisos na hora
+- **Toda licitação aprovada do Compras.gov.br,** sem o cliente precisar pedir. A chave da
+  compra (UASG, modalidade, número e ano, 17 dígitos) é lida do link que o PNCP guarda.
+- **Começa no dia da disputa** e segue enquanto o cartão estiver num status em andamento.
+- **Depois que o cartão vai para ganha, perdida ou sem resultado, segue por mais 28 dias**
+  (recursos, diligências e convocação do segundo colocado acontecem nesse período).
+- **A chave do cartão vale sempre:** "ligado" monitora mesmo antes da disputa ou depois dos 28
+  dias; "desligado" não monitora; "automático" segue a regra acima.
+- **Limite de 100 licitações por empresa em cada mês de apuração do Serpro** (do dia 21 ao dia
+  20), porque o Serpro cobra por licitação consultada no mês. O admin da plataforma muda o
+  limite de cada empresa. Quando o limite acaba, entram primeiro as de disputa mais antiga e
+  as demais aparecem como "fora do limite do mês".
+- **O chat fica guardado até 90 dias depois de o cartão ser encerrado** (ou até a licitação
+  sair do quadro). Depois disso é apagado: o contrato pede guardar só o indispensável.
+- Uma licitação acompanhada por duas empresas é consultada uma vez só.
+- A tela mostra sempre **a hora da última conferência,** nunca "sem novidades".
+- Não se guarda o CPF de destinatário de mensagem: só CNPJ. Quando a mensagem é dirigida a uma
+  pessoa física, fica registrado apenas que ela tinha destinatário.
 
-- No sistema aberto: som e notificação do navegador.
-- No celular: Telegram (gratuito). WhatsApp oficial é pago por mensagem e fica para depois.
-- E-mail, que depende do envio da etapa 9.
+### Como o robô funciona
 
-### 11.4 Licitações-e
+- **Onde roda:** dentro do próprio Supabase, sem servidor novo. Um agendador do banco
+  (`pg_cron`) dispara a cada 15 segundos e chama, pelo `pg_net`, a Edge Function `monitorar`.
+- **Horário:** em dia útil, das 7h30 às 19h30 (Brasília), a cada 15 segundos; fora disso, a
+  cada 5 minutos. Se não há nada a conferir ou o robô está desligado, o agendador nem chama.
+- **Rodada:** a função pede ao banco a lista do que conferir (`monitoramento_rodada_iniciar`),
+  consulta o Serpro em paralelo (chat da sessão em toda rodada; diligências cerca de uma vez
+  por minuto; só o que é novo, pelo parâmetro `desde`) e devolve tudo de uma vez
+  (`monitoramento_rodada_gravar`). O banco não deixa duas rodadas começarem em menos de 8
+  segundos e ignora mensagem repetida.
+- **Erros:** depois de 5 erros seguidos numa licitação, ela passa a ser tentada de 5 em 5
+  minutos, para não gastar consultas. O erro aparece na tela e no Admin.
+- **Segredos:** as chaves do Serpro ficam nos segredos das Edge Functions do Supabase
+  (`SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET`), guardadas pelo dono do projeto. O
+  agendador se identifica para a função com um passe aleatório criado dentro do banco, que
+  ninguém lê pela API. O token do Serpro fica só na memória da função.
+- **Chave geral:** o robô nasce desligado (`monitoramento_config.ligado`). Quem liga e
+  desliga é o admin da plataforma, na tela Admin.
+- **Registro das consultas:** `serpro_consumo` guarda, por licitação e mês de apuração,
+  quantas consultas foram feitas. Serve para conferir a fatura e atende à cláusula do contrato
+  que pede registro dos acessos.
 
-- Protótipo de extensão de navegador, testado na conta do dono do projeto, para medir a
-  rapidez e a estabilidade.
-- Com o resultado, decidir entre extensão, robô com chave e senha ou só o PNCP.
+### Tabelas
+
+| Tabela | Conteúdo |
+|---|---|
+| `monitoramento_config` | Uma linha: robô ligado ou não, endereço da função, hora e resumo da última rodada |
+| `monitoramento_compras` | Uma linha por licitação conferida: de onde continuar, última conferência, erro |
+| `chat_mensagens` | Mensagens do chat da sessão e das diligências (texto, hora, categoria, remetente, item, CNPJ destinatário) |
+| `monitoramento_consumo` | Licitações que contaram no limite mensal de cada empresa |
+| `serpro_consumo` | Consultas feitas ao Serpro, por licitação e mês de apuração |
+| `monitoramento_situacao` (view) | Cada cartão do quadro com a situação do monitoramento |
+
+Lê o chat quem é de uma empresa que tem a licitação no quadro. Só o robô (chave de serviço)
+grava.
 
 ### Fora desta etapa
 
@@ -271,9 +311,17 @@ Responder no chat, enviar documentos e dar lances continuam fora do MVP.
 
 ## Decisões que cabem ao dono do projeto
 
-As três foram aprovadas em 26/11/2026.
+As três primeiras foram aprovadas em 26/11/2026.
 
 1. Aprovar o caminho da API oficial para o Compras.gov (e contratar com o e-CNPJ).
 2. Licitações-e: aceitar começar pelo protótipo de extensão, sabendo que o Compras.gov sai
    primeiro.
 3. Ordem das etapas: a 11 depende em parte do envio de e-mail da etapa 9.
+
+Aprovadas em 10/12/2026, junto com o plano de construção:
+
+4. Monitorar por mais **28 dias** depois de o cartão ir para ganha, perdida ou sem resultado.
+5. Limite de **100 licitações por mês** por empresa, que o admin pode aumentar.
+6. Guardar o chat por **90 dias** depois de o cartão ser encerrado.
+7. Telegram fica para a parte 11.3; o bot é criado nessa hora.
+8. Começar a construir antes da medição do atraso; o robô só é ligado depois dela.

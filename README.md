@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Em validação: Integra Compras (Serpro) contratado em 10/12/2026 e ferramenta de medição pronta (`pnpm validar-serpro`); falta medir numa sessão real: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Em construção (parte 11.1, chat do Compras.gov na tela): banco pronto, robô desligado até a medição numa sessão real: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -95,7 +95,8 @@ e o `auth.uid()` do Supabase.
 - [`supabase/seed.sql`](supabase/seed.sql): 9 licitações **fictícias** (marcadas `exemplo = true`)
   para testar sem esperar o coletor. Pode ser aplicado mais de uma vez sem duplicar.
 - Tipos TypeScript em [`src/lib/supabase/tipos.ts`](src/lib/supabase/tipos.ts): gere de novo
-  depois de cada migration.
+  depois de cada migration e passe o resultado por `node scripts/juntar-tipos.mjs`, que mantém
+  o formato do arquivo.
 
 Aplicar num projeto Supabase novo: rode cada migration e depois o seed no SQL Editor do
 Supabase, ou use a CLI:

@@ -1,5 +1,5 @@
-// Gerado pelo Supabase (generate_typescript_types). Não editar à mão:
-// gere de novo depois de cada migration.
+// Gerado pelo Supabase (generate_typescript_types) e ajustado por scripts/juntar-tipos.mjs.
+// Não editar à mão: gere de novo depois de cada migration.
 export type Json =
   | string
   | number
@@ -62,6 +62,59 @@ export type Database = {
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_mensagens: {
+        Row: {
+          categoria: number | null
+          chave_mensagem: string
+          compra_id: string
+          destinatario: string | null
+          enviada_em: string
+          id: number
+          item: string | null
+          origem: string
+          recebida_em: string
+          tem_destinatario: boolean
+          texto: string
+          tipo_remetente: number | null
+        }
+        Insert: {
+          categoria?: number | null
+          chave_mensagem: string
+          compra_id: string
+          destinatario?: string | null
+          enviada_em: string
+          id?: never
+          item?: string | null
+          origem: string
+          recebida_em?: string
+          tem_destinatario?: boolean
+          texto: string
+          tipo_remetente?: number | null
+        }
+        Update: {
+          categoria?: number | null
+          chave_mensagem?: string
+          compra_id?: string
+          destinatario?: string | null
+          enviada_em?: string
+          id?: never
+          item?: string | null
+          origem?: string
+          recebida_em?: string
+          tem_destinatario?: boolean
+          texto?: string
+          tipo_remetente?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_mensagens_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
             referencedColumns: ["id"]
           },
         ]
@@ -193,6 +246,47 @@ export type Database = {
           },
         ]
       }
+      compra_arquivos: {
+        Row: {
+          compra_id: string
+          criado_em: string
+          id: string
+          publicado_em: string | null
+          sequencial_documento: number
+          tipo_documento: string | null
+          titulo: string | null
+          url: string
+        }
+        Insert: {
+          compra_id: string
+          criado_em?: string
+          id?: string
+          publicado_em?: string | null
+          sequencial_documento: number
+          tipo_documento?: string | null
+          titulo?: string | null
+          url: string
+        }
+        Update: {
+          compra_id?: string
+          criado_em?: string
+          id?: string
+          publicado_em?: string | null
+          sequencial_documento?: number
+          tipo_documento?: string | null
+          titulo?: string | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compra_arquivos_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       compra_editais: {
         Row: {
           alertas: Json
@@ -241,47 +335,6 @@ export type Database = {
             foreignKeyName: "compra_editais_compra_id_fkey"
             columns: ["compra_id"]
             isOneToOne: true
-            referencedRelation: "compras"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      compra_arquivos: {
-        Row: {
-          compra_id: string
-          criado_em: string
-          id: string
-          publicado_em: string | null
-          sequencial_documento: number
-          tipo_documento: string | null
-          titulo: string | null
-          url: string
-        }
-        Insert: {
-          compra_id: string
-          criado_em?: string
-          id?: string
-          publicado_em?: string | null
-          sequencial_documento: number
-          tipo_documento?: string | null
-          titulo?: string | null
-          url: string
-        }
-        Update: {
-          compra_id?: string
-          criado_em?: string
-          id?: string
-          publicado_em?: string | null
-          sequencial_documento?: number
-          tipo_documento?: string | null
-          titulo?: string | null
-          url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "compra_arquivos_compra_id_fkey"
-            columns: ["compra_id"]
-            isOneToOne: false
             referencedRelation: "compras"
             referencedColumns: ["id"]
           },
@@ -380,8 +433,8 @@ export type Database = {
         Row: {
           ano: number
           area_saude: boolean | null
-          classificacao_versao: string | null
           atualizado_em: string
+          classificacao_versao: string | null
           codigo_ibge: string | null
           coletado_em: string
           conteudo_alterado_em: string
@@ -417,8 +470,8 @@ export type Database = {
         Insert: {
           ano: number
           area_saude?: boolean | null
-          classificacao_versao?: string | null
           atualizado_em?: string
+          classificacao_versao?: string | null
           codigo_ibge?: string | null
           coletado_em?: string
           conteudo_alterado_em?: string
@@ -454,8 +507,8 @@ export type Database = {
         Update: {
           ano?: number
           area_saude?: boolean | null
-          classificacao_versao?: string | null
           atualizado_em?: string
+          classificacao_versao?: string | null
           codigo_ibge?: string | null
           coletado_em?: string
           conteudo_alterado_em?: string
@@ -684,17 +737,45 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["oportunidade_id", "org_id"]
+          },
+          {
+            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
             foreignKeyName: "integracao_vinculos_org_id_fkey"
             columns: ["org_id"]
             isOneToOne: false
             referencedRelation: "organizacoes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "integracao_vinculos_oportunidade_id_org_id_fkey"
-            columns: ["oportunidade_id"]
-            isOneToOne: false
-            referencedRelation: "oportunidades"
             referencedColumns: ["id"]
           },
         ]
@@ -802,6 +883,131 @@ export type Database = {
           },
         ]
       }
+      monitoramento_compras: {
+        Row: {
+          ativo_em: string
+          chave_compra: string
+          compra_id: string
+          conferido_em: string | null
+          criado_em: string
+          desde_chat: string | null
+          desde_diligencias: string | null
+          diligencias_em: string | null
+          erro: string | null
+          erros_seguidos: number
+          mensagens: number
+          tentado_em: string | null
+          ultima_mensagem_em: string | null
+        }
+        Insert: {
+          ativo_em?: string
+          chave_compra: string
+          compra_id: string
+          conferido_em?: string | null
+          criado_em?: string
+          desde_chat?: string | null
+          desde_diligencias?: string | null
+          diligencias_em?: string | null
+          erro?: string | null
+          erros_seguidos?: number
+          mensagens?: number
+          tentado_em?: string | null
+          ultima_mensagem_em?: string | null
+        }
+        Update: {
+          ativo_em?: string
+          chave_compra?: string
+          compra_id?: string
+          conferido_em?: string | null
+          criado_em?: string
+          desde_chat?: string | null
+          desde_diligencias?: string | null
+          diligencias_em?: string | null
+          erro?: string | null
+          erros_seguidos?: number
+          mensagens?: number
+          tentado_em?: string | null
+          ultima_mensagem_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitoramento_compras_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: true
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monitoramento_config: {
+        Row: {
+          atualizado_em: string
+          id: boolean
+          ligado: boolean
+          rodada_em: string | null
+          rodada_ok_em: string | null
+          rodada_resumo: Json | null
+          url_do_robo: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          id?: boolean
+          ligado?: boolean
+          rodada_em?: string | null
+          rodada_ok_em?: string | null
+          rodada_resumo?: Json | null
+          url_do_robo?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          id?: boolean
+          ligado?: boolean
+          rodada_em?: string | null
+          rodada_ok_em?: string | null
+          rodada_resumo?: Json | null
+          url_do_robo?: string | null
+        }
+        Relationships: []
+      }
+      monitoramento_consumo: {
+        Row: {
+          chave_compra: string
+          compra_id: string | null
+          org_id: string
+          periodo: string
+          primeira_em: string
+        }
+        Insert: {
+          chave_compra: string
+          compra_id?: string | null
+          org_id: string
+          periodo: string
+          primeira_em?: string
+        }
+        Update: {
+          chave_compra?: string
+          compra_id?: string | null
+          org_id?: string
+          periodo?: string
+          primeira_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monitoramento_consumo_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "monitoramento_consumo_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       oportunidade_itens: {
         Row: {
           alertas: string[]
@@ -848,7 +1054,35 @@ export type Database = {
             foreignKeyName: "oportunidade_itens_oportunidade_id_org_id_fkey"
             columns: ["oportunidade_id", "org_id"]
             isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["oportunidade_id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidade_itens_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
             referencedRelation: "oportunidades"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidade_itens_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidade_itens_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidade_itens_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
             referencedColumns: ["id", "org_id"]
           },
           {
@@ -883,12 +1117,14 @@ export type Database = {
           itens_compativeis: number
           itens_do_segmento: number
           itens_por_segmento: Json
+          monitorar: string
           motivo_descarte: string | null
           observacoes: string | null
           org_id: string
           prazo_acao: string | null
           prioridade: number
           proxima_acao: string | null
+          quadro_status_em: string | null
           quadro_status_id: string | null
           responsavel_id: string | null
           score: number
@@ -913,12 +1149,14 @@ export type Database = {
           itens_compativeis?: number
           itens_do_segmento?: number
           itens_por_segmento?: Json
+          monitorar?: string
           motivo_descarte?: string | null
           observacoes?: string | null
           org_id: string
           prazo_acao?: string | null
           prioridade: number
           proxima_acao?: string | null
+          quadro_status_em?: string | null
           quadro_status_id?: string | null
           responsavel_id?: string | null
           score?: number
@@ -943,12 +1181,14 @@ export type Database = {
           itens_compativeis?: number
           itens_do_segmento?: number
           itens_por_segmento?: Json
+          monitorar?: string
           motivo_descarte?: string | null
           observacoes?: string | null
           org_id?: string
           prazo_acao?: string | null
           prioridade?: number
           proxima_acao?: string | null
+          quadro_status_em?: string | null
           quadro_status_id?: string | null
           responsavel_id?: string | null
           score?: number
@@ -1059,6 +1299,7 @@ export type Database = {
           email_diario: boolean
           email_diario_hora: number
           id: string
+          limite_monitoramento: number
           onboarding_concluido_em: string | null
           plano: string
           porte: Database["public"]["Enums"]["porte_empresa"]
@@ -1079,6 +1320,7 @@ export type Database = {
           email_diario?: boolean
           email_diario_hora?: number
           id?: string
+          limite_monitoramento?: number
           onboarding_concluido_em?: string | null
           plano?: string
           porte: Database["public"]["Enums"]["porte_empresa"]
@@ -1099,6 +1341,7 @@ export type Database = {
           email_diario?: boolean
           email_diario_hora?: number
           id?: string
+          limite_monitoramento?: number
           onboarding_concluido_em?: string | null
           plano?: string
           porte?: Database["public"]["Enums"]["porte_empresa"]
@@ -1401,8 +1644,68 @@ export type Database = {
         }
         Relationships: []
       }
+      serpro_consumo: {
+        Row: {
+          chave_compra: string
+          consultas: number
+          periodo: string
+          primeira_em: string
+          ultima_em: string
+        }
+        Insert: {
+          chave_compra: string
+          consultas?: number
+          periodo: string
+          primeira_em?: string
+          ultima_em?: string
+        }
+        Update: {
+          chave_compra?: string
+          consultas?: number
+          periodo?: string
+          primeira_em?: string
+          ultima_em?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
+      monitoramento_situacao: {
+        Row: {
+          ativo: boolean | null
+          chave_compra: string | null
+          compra_id: string | null
+          conferido_em: string | null
+          data_disputa: string | null
+          erro: string | null
+          erros_seguidos: number | null
+          mensagens: number | null
+          monitorar: string | null
+          no_periodo: boolean | null
+          oportunidade_id: string | null
+          org_id: string | null
+          quadro_status_em: string | null
+          resultado: string | null
+          tentado_em: string | null
+          ultima_mensagem_em: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oportunidades_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       oportunidades_aprovadas: {
         Row: {
           compra_id: string | null
@@ -1424,11 +1727,27 @@ export type Database = {
           uf: string | null
           valor_lance_minimo: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "oportunidades_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       oportunidades_lista: {
         Row: {
           alertas: Json | null
+          alertas_do_edital: Json | null
           ano: number | null
           compra_id: string | null
           controle_pncp: string | null
@@ -1440,7 +1759,6 @@ export type Database = {
           itens_a_verificar: number | null
           itens_compativeis: number | null
           itens_do_segmento: number | null
-          alertas_do_edital: Json | null
           itens_por_segmento: Json | null
           modalidade_nome: string | null
           motivo_descarte: string | null
@@ -1462,7 +1780,29 @@ export type Database = {
           valor_estimado: number | null
           valor_total_estimado: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "compras_orgao_cnpj_fkey"
+            columns: ["orgao_cnpj"]
+            isOneToOne: false
+            referencedRelation: "orgaos"
+            referencedColumns: ["cnpj"]
+          },
+          {
+            foreignKeyName: "oportunidades_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quadro_cartoes: {
         Row: {
@@ -1504,7 +1844,43 @@ export type Database = {
           unidade_nome: string | null
           valor_ganho: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "compras_orgao_cnpj_fkey"
+            columns: ["orgao_cnpj"]
+            isOneToOne: false
+            referencedRelation: "orgaos"
+            referencedColumns: ["cnpj"]
+          },
+          {
+            foreignKeyName: "oportunidades_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_quadro_status_fkey"
+            columns: ["status_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_status"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "oportunidades_responsavel_fkey"
+            columns: ["org_id", "responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
       }
       quadro_status_uso: {
         Row: {
@@ -1512,11 +1888,31 @@ export type Database = {
           org_id: string | null
           status_id: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "oportunidades_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "oportunidades_quadro_status_fkey"
+            columns: ["status_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_status"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
       }
     }
     Functions: {
       aceitar_convite: { Args: { p_convite: string }; Returns: string }
+      admin_monitoramento_ligar: { Args: { p_ligado: boolean }; Returns: Json }
+      admin_monitoramento_limite: {
+        Args: { p_limite: number; p_org: string }
+        Returns: Json
+      }
       buscar_licitacoes: {
         Args: {
           p_ate?: string
@@ -1533,12 +1929,12 @@ export type Database = {
         }
         Returns: Json
       }
-      coletor_gravar_compra: {
-        Args: { p_arquivos?: Json; p_compra: Json; p_itens?: Json }
-        Returns: Json
-      }
       coletor_editais_pendentes: {
         Args: { p_limite?: number; p_versao: number }
+        Returns: Json
+      }
+      coletor_gravar_compra: {
+        Args: { p_arquivos?: Json; p_compra: Json; p_itens?: Json }
         Returns: Json
       }
       coletor_gravar_edital: {
@@ -1576,7 +1972,20 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["status_oportunidade"]
       }
+      definir_segmentos_organizacao: {
+        Args: { p_org: string; p_segmentos: string[] }
+        Returns: undefined
+      }
       excluir_conta: { Args: { p_confirmacao: string }; Returns: string }
+      importar_produtos: {
+        Args: {
+          p_linhas: Json
+          p_manter?: string[]
+          p_modo: string
+          p_org: string
+        }
+        Returns: Json
+      }
       integracao_conectar: {
         Args: { p_conta: string; p_credenciais: string; p_escopos: string[]; p_org: string; p_provedor: string }
         Returns: string
@@ -1594,18 +2003,67 @@ export type Database = {
         Returns: undefined
       }
       integracao_desconectar: { Args: { p_org: string; p_provedor: string }; Returns: boolean }
-      definir_segmentos_organizacao: {
-        Args: { p_org: string; p_segmentos: string[] }
+      meus_convites: {
+        Args: never
+        Returns: {
+          convite_id: string
+          criado_em: string
+          organizacao: string
+        }[]
+      }
+      monitoramento_definir: {
+        Args: { p_modo: string; p_oportunidade: string }
+        Returns: Json
+      }
+      monitoramento_rodada_gravar: {
+        Args: { p_resultados: Json }
+        Returns: Json
+      }
+      monitoramento_rodada_iniciar: {
+        Args: { p_maximo?: number; p_passe: string }
+        Returns: Json
+      }
+      quadro_atualizar_cartao: {
+        Args: { p_campos: Json; p_oportunidade: string }
+        Returns: Json
+      }
+      quadro_excluir_etapa: {
+        Args: { p_destino?: string; p_etapa: string }
         Returns: undefined
       }
-      importar_produtos: {
-        Args: {
-          p_linhas: Json
-          p_manter?: string[]
-          p_modo: string
-          p_org: string
-        }
+      quadro_excluir_status: {
+        Args: { p_destino?: string; p_status: string }
+        Returns: undefined
+      }
+      quadro_mover: {
+        Args: { p_oportunidade: string; p_restaurar?: Json; p_status: string }
         Returns: Json
+      }
+      quadro_ordenar_etapas: {
+        Args: { p_ids: string[]; p_org: string }
+        Returns: undefined
+      }
+      quadro_ordenar_status: {
+        Args: { p_etapa: string; p_ids: string[] }
+        Returns: undefined
+      }
+      quadro_salvar_etapa: {
+        Args: { p_id: string | null; p_nome: string; p_org: string }
+        Returns: string
+      }
+      quadro_salvar_status: {
+        Args: {
+          p_acao_padrao: string | null
+          p_etapa: string
+          p_id: string | null
+          p_inicial: boolean
+          p_nome: string
+          p_org: string
+          p_prazo_dias: number | null
+          p_prazo_tipo: string | null
+          p_resultado: string
+        }
+        Returns: string
       }
       triagem_gravar: {
         Args: {
@@ -1625,65 +2083,20 @@ export type Database = {
         }
         Returns: Json
       }
-      quadro_atualizar_cartao: {
-        Args: { p_campos: Json; p_oportunidade: string }
-        Returns: Json
-      }
-      quadro_mover: {
-        Args: { p_oportunidade: string; p_restaurar?: Json; p_status: string }
-        Returns: Json
-      }
-      quadro_salvar_etapa: {
-        Args: { p_id: string | null; p_nome: string; p_org: string }
-        Returns: string
-      }
-      quadro_ordenar_etapas: {
-        Args: { p_ids: string[]; p_org: string }
-        Returns: undefined
-      }
-      quadro_excluir_etapa: {
-        Args: { p_destino?: string; p_etapa: string }
-        Returns: undefined
-      }
-      quadro_salvar_status: {
-        Args: {
-          p_acao_padrao: string | null
-          p_etapa: string
-          p_id: string | null
-          p_inicial: boolean
-          p_nome: string
-          p_org: string
-          p_prazo_dias: number | null
-          p_prazo_tipo: string | null
-          p_resultado: string
-        }
-        Returns: string
-      }
-      quadro_ordenar_status: {
-        Args: { p_etapa: string; p_ids: string[] }
-        Returns: undefined
-      }
-      quadro_excluir_status: {
-        Args: { p_destino?: string; p_status: string }
-        Returns: undefined
-      }
       triagem_situacao: {
         Args: { p_motor: number; p_org: string }
         Returns: Json
-      }
-      meus_convites: {
-        Args: never
-        Returns: {
-          convite_id: string
-          criado_em: string
-          organizacao: string
-        }[]
       }
     }
     Enums: {
       papel_membro: "dono" | "membro"
       porte_empresa: "me_epp" | "demais"
-      status_oportunidade: "nova" | "aprovada" | "descartada" | "ganha" | "perdida"
+      status_oportunidade:
+        | "nova"
+        | "aprovada"
+        | "descartada"
+        | "ganha"
+        | "perdida"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1790,3 +2203,36 @@ export type Enums<
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      papel_membro: ["dono", "membro"],
+      porte_empresa: ["me_epp", "demais"],
+      status_oportunidade: [
+        "nova",
+        "aprovada",
+        "descartada",
+        "ganha",
+        "perdida",
+      ],
+    },
+  },
+} as const

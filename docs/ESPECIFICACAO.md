@@ -130,7 +130,9 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - O aviso precisa ser quase instantâneo: uma espera de minutos não atende. Meta de até 30 segundos no Compras.gov, a confirmar na validação.
 - Alertas sem IA: mensagem dirigida ao CNPJ da empresa, categoria da mensagem, palavras-chave e prazo lido do texto.
 - Avisos no sistema (som e notificação), no celular e por e-mail.
-- O caminho técnico, os custos e o que ainda precisa ser validado estão em [`MONITORAMENTO.md`](MONITORAMENTO.md). Nada é construído antes da validação descrita lá e da aprovação do caminho.
+- Compras.gov.br pela API oficial (Integra Compras, do Serpro), contratada em 10/12/2026. É monitorada toda licitação aprovada, a partir do dia da disputa, enquanto o cartão estiver em andamento e por mais 28 dias depois de ir para ganha, perdida ou sem resultado; cada cartão tem uma chave para ligar ou desligar à mão. Limite de 100 licitações por empresa a cada mês de apuração do Serpro, que o admin da plataforma pode mudar. O chat fica guardado até 90 dias depois de o cartão ser encerrado.
+- A tela mostra sempre a hora da última conferência; nunca afirma que não há novidades.
+- O caminho técnico, os custos, o plano em partes (11.1 a 11.5) e o que ainda precisa ser validado estão em [`MONITORAMENTO.md`](MONITORAMENTO.md). Em 10/12/2026 o dono do projeto aprovou começar a construção antes da medição do atraso numa sessão real; o robô só é ligado depois dessa medição.
 - Continua fora: responder no chat, enviar documentos e dar lances.
 
 ### 12. Quadro das licitações aprovadas (Kanban; incluído pelo dono do projeto em 09/12/2026)
