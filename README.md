@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Parte 11.1 construída (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin). O robô está desligado até a medição numa sessão real e até as chaves do Serpro estarem no Supabase: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Parte 11.1 construída (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin). As chaves do Serpro já estão no Supabase; o robô segue desligado até a medição numa sessão real: [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -582,7 +582,9 @@ Para o robô funcionar, três coisas precisam estar no lugar:
    só o banco conhece; por isso não usa JWT).
 2. **As chaves do Serpro nos segredos das Edge Functions.** No painel do Supabase: Edge
    Functions > Secrets > adicionar `SERPRO_CONSUMER_KEY` e `SERPRO_CONSUMER_SECRET`. Elas não
-   vão para o git, para a Vercel nem para o chat com ninguém.
+   vão para o git, para a Vercel nem para o chat com ninguém. Para conferir se foram aceitas sem
+   gastar consultas, veja "Conferir as chaves sem gastar consultas" em
+   [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
 3. **O endereço da função no banco e a chave geral ligada.** O endereço fica em
    `monitoramento_config.url_do_robo` (já configurado em produção). A chave geral é o botão
    "Ligar o robô" em Admin > Monitoramento. Sem as chaves do Serpro, o robô roda mas cada

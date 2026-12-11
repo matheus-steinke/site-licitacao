@@ -264,6 +264,19 @@ export function criarRobo(ler: (nome: string) => string | undefined, opcoes: Opc
     return resposta.json();
   }
 
+  /** As chaves do Serpro estão guardadas e o Serpro as aceita? Não consulta nenhuma licitação. */
+  async function conferirChaves(): Promise<{ situacao: "ok" | "faltando" | "recusadas" | "erro"; detalhe?: string }> {
+    const chaves = chavesDoSerpro({ SERPRO_CONSUMER_KEY: ler("SERPRO_CONSUMER_KEY"), SERPRO_CONSUMER_SECRET: ler("SERPRO_CONSUMER_SECRET") });
+    if (!chaves) return { situacao: "faltando" };
+    try {
+      await pedirToken(chaves, buscar);
+      return { situacao: "ok" };
+    } catch (erro) {
+      const recusadas = erro instanceof ErroDoSerpro && (erro.status === 400 || erro.status === 401);
+      return { situacao: recusadas ? "recusadas" : "erro", detalhe: mensagemDoErro(erro) };
+    }
+  }
+
   return async function atender(req: Request): Promise<Response> {
     if (req.method !== "POST") return responder(405, { erro: "Método não aceito." });
     // Quem chama é o agendador do banco, que manda o passe. O banco é quem confere.
@@ -278,7 +291,12 @@ export function criarRobo(ler: (nome: string) => string | undefined, opcoes: Opc
         compras?: unknown;
       };
       if (inicio?.rodar !== true) {
-        return responder(inicio?.motivo === "passe" ? 401 : 200, { rodar: false, motivo: inicio?.motivo ?? "desconhecido" });
+        const motivo = inicio?.motivo ?? "desconhecido";
+        if (motivo === "passe") return responder(401, { rodar: false, motivo });
+        // Com o passe certo e sem rodada (robô desligado), dá para conferir as chaves do Serpro:
+        // só pede o token, que não entra na cobrança.
+        if (req.headers.get("x-conferir") === "chaves") return responder(200, { rodar: false, motivo, chaves: await conferirChaves() });
+        return responder(200, { rodar: false, motivo });
       }
       const compras = lerCompras(inicio.compras);
 

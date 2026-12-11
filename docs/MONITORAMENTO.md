@@ -17,9 +17,9 @@ de construção aprovado em 10/12/2026".
 
 **Parte 11.1 construída em 10/12/2026:** banco, robô (Edge Function `monitorar` publicada e
 agendador de 15 segundos), seção "Chat do pregão" no cartão do Quadro, tela "Monitoramento" e
-Admin > Monitoramento. **O robô está desligado.** Falta, para ligar: a medição do atraso
-(11/12/2026) e o dono do projeto guardar as chaves do Serpro nos segredos das Edge Functions
-do Supabase. Veja "O que foi testado na 11.1".
+Admin > Monitoramento. **O robô está desligado.** As chaves do Serpro já estão nos segredos
+das Edge Functions do Supabase (conferidas em 11/12/2026). Falta, para ligar: a medição do
+atraso (11/12/2026). Veja "O que foi testado na 11.1".
 
 ## Resumo
 
@@ -341,8 +341,30 @@ grava.
   consulta mostrado com a hora; chave Automático/Ligado/Desligado; "fora do limite do mês" com
   o limite reduzido no Admin; ligar e desligar o robô pelo Admin. Durante o teste o endereço
   da função ficou vazio no banco, para o agendador não disparar nada. Tudo foi apagado depois.
-- **Ainda não testado:** uma rodada real contra o Serpro pelo robô (depende das chaves no
-  Supabase) e o atraso das mensagens numa sessão ao vivo (medição de 11/12/2026).
+- **Chaves do Serpro no Supabase (11/12/2026, de madrugada):** o dono do projeto guardou as
+  chaves nos segredos das Edge Functions. A conferência gratuita (abaixo) respondeu
+  `"chaves": {"situacao": "ok"}`: a função enxerga as chaves e o Serpro as aceita.
+- **Ainda não testado:** uma rodada real do robô consultando o chat de uma licitação e o atraso
+  das mensagens numa sessão ao vivo (medição de 11/12/2026).
+
+### Conferir as chaves sem gastar consultas
+
+Com o robô desligado, o banco pode pedir à função que só confira as chaves: ela pede o token
+ao Serpro (isso não entra na cobrança) e não consulta nenhuma licitação. No editor de SQL do
+Supabase:
+
+```sql
+select net.http_post(
+  url := (select url_do_robo from public.monitoramento_config),
+  headers := jsonb_build_object('Content-Type', 'application/json', 'x-conferir', 'chaves',
+    'x-passe', (select passe from privado.monitoramento_passe limit 1)),
+  body := '{}'::jsonb, timeout_milliseconds := 30000);
+-- alguns segundos depois, com o número devolvido acima:
+select status_code, content from net._http_response where id = <número>;
+```
+
+A resposta traz `chaves.situacao`: `ok`, `faltando` (segredos não guardados), `recusadas` (o
+Serpro não aceitou o par) ou `erro` (com o detalhe).
 
 ### Fora desta etapa
 

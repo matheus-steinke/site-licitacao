@@ -251,6 +251,29 @@ describe("criarRobo", () => {
     }
   });
 
+  it("conferência das chaves com o robô desligado: só pede o token e diz se o Serpro aceitou", async () => {
+    const conferir = () =>
+      new Request("https://abc.supabase.co/functions/v1/monitorar", { method: "POST", headers: { "x-passe": PASSE, "x-conferir": "chaves" }, body: "{}" });
+    const ok = cenario({ rodar: false, motivo: "desligado" });
+    const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: ok.buscar })(conferir());
+    expect(await resposta.json()).toEqual({ rodar: false, motivo: "desligado", chaves: { situacao: "ok" } });
+    expect(ok.pedidos.map((p) => p.url.pathname)).toEqual(["/rest/v1/rpc/monitoramento_rodada_iniciar", "/token"]);
+
+    const semChaves = cenario({ rodar: false, motivo: "desligado" });
+    const faltando = await criarRobo((nome) => (nome.startsWith("SERPRO") ? undefined : AMBIENTE[nome]), { buscar: semChaves.buscar })(conferir());
+    expect(await faltando.json()).toEqual({ rodar: false, motivo: "desligado", chaves: { situacao: "faltando" } });
+    expect(semChaves.pedidos).toHaveLength(1);
+
+    const recusa = mundo((pedido) => (pedido.url.pathname === "/token" ? { status: 401, corpo: {} } : { status: 200, corpo: { rodar: false, motivo: "desligado" } }));
+    const recusadas = await criarRobo((nome) => AMBIENTE[nome], { buscar: recusa.buscar })(conferir());
+    expect((await recusadas.json()).chaves.situacao).toBe("recusadas");
+
+    // Passe errado não confere nada.
+    const errado = cenario({ rodar: false, motivo: "passe" });
+    expect((await criarRobo((nome) => AMBIENTE[nome], { buscar: errado.buscar })(conferir())).status).toBe(401);
+    expect(errado.pedidos).toHaveLength(1);
+  });
+
   it("rodada completa: lista, consulta e grava", async () => {
     const m = cenario({ rodar: true, compras: [compra(CHAVE_A), { compra_id: "x", chave: "errada" }] }, () => ({ status: 200, corpo: [mensagem(1)] }));
     const robo = criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar });
