@@ -299,20 +299,6 @@ export function DetalheDaLicitacao({ op, integracoes }: { op: DetalheDaCompra; i
         ) : null}
       </section>
 
-      {op.alertas.length > 0 || op.edital?.status === "sem_texto" ? (
-        <section aria-labelledby="titulo-alertas" className="mb-6">
-          <h2 id="titulo-alertas" className="mb-2 font-medium">
-            Alertas
-          </h2>
-          {op.alertas.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              <ChipsDeAlerta alertas={op.alertas} />
-            </div>
-          ) : null}
-          {op.edital ? <TrechosDoEdital edital={op.edital} /> : null}
-        </section>
-      ) : null}
-
       {op.itensRemovidos ? (
         <section aria-labelledby="titulo-itens-removidos" className="mb-6" data-testid="itens-removidos">
           <h2 id="titulo-itens-removidos" className="font-medium">
@@ -474,6 +460,21 @@ export function DetalheDaLicitacao({ op, integracoes }: { op: DetalheDaCompra; i
           </section>
         </>
       )}
+
+      {/* Os alertas vêm depois das tabelas de itens e antes dos arquivos (pedido do dono em 11/12/2026). */}
+      {op.alertas.length > 0 || op.edital?.status === "sem_texto" ? (
+        <section aria-labelledby="titulo-alertas" className="mb-6">
+          <h2 id="titulo-alertas" className="mb-2 font-medium">
+            Alertas
+          </h2>
+          {op.alertas.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              <ChipsDeAlerta alertas={op.alertas} />
+            </div>
+          ) : null}
+          {op.edital ? <TrechosDoEdital edital={op.edital} /> : null}
+        </section>
+      ) : null}
 
       <section aria-labelledby="titulo-arquivos">
         <h2 id="titulo-arquivos" className="mb-3 font-medium">
