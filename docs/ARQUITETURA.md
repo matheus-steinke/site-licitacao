@@ -703,6 +703,11 @@ decisões técnicas.
     Saúde" com UF SC) = "Portal de Compras SC (e-LIC)", conferida em 29 licitações estaduais
     de SC sem link (11 da SES e 18 da SEA, do Fundo Estadual de Saúde e do FUMPOF). Regras
     novas entram na lista `REGRAS_POR_PUBLICADOR`, só com aprovação do dono do projeto.
+    Limite conhecido: a consulta de detalhe do PNCP recusa (429) boa parte das chamadas que
+    saem do GitHub Actions. Na primeira rodada o passo consultou 55 licitações em 8 minutos
+    (14 recusadas, que ficam na fila). Isso basta para o que chega de novo a cada rodada; a
+    carga inicial (cerca de 900 licitações) foi feita uma vez, em 11/12/2026, de fora do
+    GitHub Actions, gravando pelo mesmo `coletor_gravar_publicador`.
 
 ## Identidade visual (09/12/2026)
 

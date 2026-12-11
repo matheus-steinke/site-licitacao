@@ -523,6 +523,11 @@ só nas oportunidades da empresa.
 
   As regras ficam em `REGRAS_POR_PUBLICADOR`, no mesmo arquivo. O sistema nunca mostra uma
   dedução sem o aviso.
+
+  O passo "Quem publicou" usa até 8 minutos por rodada e começa pelas oportunidades com
+  disputa mais próxima. O PNCP recusa parte das consultas que saem do GitHub Actions; na
+  primeira rodada foram 55 licitações consultadas. O que não deu tempo fica na fila para a
+  rodada seguinte e, até lá, a tela mostra "Plataforma não informada".
 - **Só com itens do meu catálogo** usa a triagem, que é feita nas licitações dos estados da
   empresa com disputa futura. Em outros estados o filtro não encontra nada.
 - **Buscas salvas:** guardam a palavra-chave e os filtros com um nome, para todos os
