@@ -18,9 +18,11 @@ construção aprovado em 10/12/2026".
 
 **Parte 11.1 construída em 10/12/2026:** banco, robô (Edge Function `monitorar` publicada e
 agendador de 15 segundos), seção "Chat do pregão" no cartão do Quadro, tela "Monitoramento" e
-Admin > Monitoramento. **O robô está desligado.** As chaves do Serpro já estão nos segredos
-das Edge Functions do Supabase (conferidas em 11/12/2026) e a medição do atraso ficou dentro
-da meta. Falta, para ligar: a decisão do dono do projeto (Admin > Monitoramento); o extrato
+Admin > Monitoramento. As chaves do Serpro estão nos segredos das Edge Functions do Supabase
+(conferidas em 11/12/2026) e a medição do atraso ficou dentro da meta. **O robô foi ligado em
+11/12/2026, às 10:12,** a pedido do dono do projeto. Nesse momento nenhum cartão estava em
+monitoramento, então o robô ainda não consultou o Serpro; a primeira consulta real acontece
+quando um cartão do Compras.gov chegar ao dia da disputa (ou for posto em "Ligado"). O extrato
 do Serpro ainda não confirmou a cobrança por licitação. Veja "O que foi testado na 11.1".
 
 ## Resumo
@@ -394,7 +396,9 @@ grava.
 - **Atraso numa sessão ao vivo (11/12/2026):** medido com a ferramenta de validação, não com
   o robô: mediana 8,7 s, máximo 14,8 s (veja "Medição do atraso").
 - **Ainda não testado:** uma rodada real do robô (Edge Function) consultando o chat de uma
-  licitação. Acontece na primeira vez que o robô for ligado com um cartão em monitoramento.
+  licitação. O robô está ligado desde 11/12/2026, mas sem cartão em monitoramento; a primeira
+  rodada real acontece quando houver um. Conferir nesse dia a hora da última conferência na
+  tela Monitoramento e a rodada em Admin > Monitoramento.
 
 ### Conferir as chaves sem gastar consultas
 
