@@ -675,6 +675,10 @@ decisões técnicas.
 147. **Conferência das chaves do Serpro sem custo:** com o passe do agendador, o cabeçalho
     `x-conferir: chaves` e o robô desligado, a função só pede o token ao Serpro e responde se
     as chaves estão guardadas e foram aceitas.
+148. **Medição do atraso (11/12/2026):** numa sessão real, com consultas a cada 15 segundos,
+    as mensagens chegaram com atraso mediano de 8,7 s e máximo de 14,8 s (486 consultas, sem
+    erro). A API entrega quase na hora; o atraso é o intervalo entre consultas. O intervalo de
+    15 segundos do robô fica mantido. Ligar o robô é decisão do dono do projeto.
 
 ## Identidade visual (09/12/2026)
 

@@ -12,14 +12,16 @@ Este documento separa o que foi **conferido na fonte** do que ainda é **hipóte
 antes. Em 10/12/2026 o Integra Compras foi contratado (pedido nº 649422), as chaves de acesso
 foram conferidas e o primeiro teste real foi feito. No mesmo dia o dono do projeto aprovou
 **começar a construção (11.1) sem esperar a medição do atraso,** por se tratar da API oficial;
-a medição numa sessão real ficou para 11/12/2026 e o robô só é ligado depois dela. Veja "Plano
-de construção aprovado em 10/12/2026".
+a medição numa sessão real foi feita em 11/12/2026 (atraso mediano de 8,7 segundos, máximo de
+14,8, consultando a cada 15 segundos; veja "Medição do atraso"). Veja também "Plano de
+construção aprovado em 10/12/2026".
 
 **Parte 11.1 construída em 10/12/2026:** banco, robô (Edge Function `monitorar` publicada e
 agendador de 15 segundos), seção "Chat do pregão" no cartão do Quadro, tela "Monitoramento" e
 Admin > Monitoramento. **O robô está desligado.** As chaves do Serpro já estão nos segredos
-das Edge Functions do Supabase (conferidas em 11/12/2026). Falta, para ligar: a medição do
-atraso (11/12/2026). Veja "O que foi testado na 11.1".
+das Edge Functions do Supabase (conferidas em 11/12/2026) e a medição do atraso ficou dentro
+da meta. Falta, para ligar: a decisão do dono do projeto (Admin > Monitoramento); o extrato
+do Serpro ainda não confirmou a cobrança por licitação. Veja "O que foi testado na 11.1".
 
 ## Resumo
 
@@ -159,7 +161,33 @@ Com o token temporário que a Área do Cliente gera ao criar as chaves, quatro c
 - **Para conferir no extrato:** foram 4 respostas cobráveis (duas 206, uma 200, uma 404) para
   **uma** licitação. Se o extrato mostrar 1 unidade, a cobrança por licitação está confirmada.
 
-Falta medir o atraso numa sessão em andamento, com as chaves definitivas guardadas nos segredos.
+### Medição do atraso (11/12/2026)
+
+Fluxo "Validar Serpro" com as chaves definitivas, das 08:51 às 09:51, em dois pregões com
+sessão marcada para as 09:00 (155180-05-00092/2026 e 155012-05-00084/2026), uma consulta a
+cada 15 segundos em cada um.
+
+- **Atraso entre a hora da mensagem no portal e a chegada pela API** (142 mensagens): mediana
+  **8,7 s**, 90% até **14,1 s**, máximo **14,8 s**, mínimo 0,3 s. Nenhuma mensagem demorou mais
+  que o intervalo de 15 segundos entre as consultas, e 29 chegaram em menos de 2 segundos. Ou
+  seja: a API entrega a mensagem praticamente na hora, e o atraso medido é a espera pela
+  próxima consulta. Fica bem abaixo do limite de 1 minuto.
+- **Consultas feitas: 486.** Por resposta: 200 = 203; 206 = 5; 404 = 278. **Erros: 0.** Nenhum
+  bloqueio por frequência.
+- **Tempo de resposta da API:** mediana 0,44 s, máximo 3,63 s.
+- **Limites desta medição:**
+  - Só o pregão 155180-05-00092/2026 teve mensagens (a primeira, "A sessão pública está
+    aberta", às 09:00:10, chegou em 0,4 s). O outro respondeu 404 a hora inteira: o chat não
+    tinha mensagens (sessão não aberta nesse horário).
+  - As 142 mensagens eram todas do sistema (abertura e encerramento de itens). Não houve
+    mensagem de pregoeiro nem de fornecedor na hora medida; no teste de 10/12 elas vieram pela
+    mesma consulta, mas o atraso delas não foi cronometrado.
+  - Mede a API. O robô do site (Edge Function + agendador) ainda não rodou contra o Serpro;
+    na tela soma-se a releitura do navegador, a cada 10 segundos.
+- **Para conferir no extrato do Serpro:** hoje foram 486 consultas para **2** licitações (uma
+  delas só com respostas 404). Somando o teste de 10/12 (4 consultas, 1 licitação), o período
+  deve mostrar 2 ou 3 unidades se a cobrança for por licitação, e cerca de 490 se for por
+  consulta.
 
 ### Custo estimado
 
@@ -224,7 +252,8 @@ Meta: **aviso em até 30 segundos** para mensagens do Compras.gov, a confirmar n
    frequência: não há, na prática (veja "Primeiro teste real").**
 2. Contratar o Integra Compras com o e-CNPJ. **Feito em 10/12/2026.**
 3. Acompanhar uma sessão real e medir o atraso entre a mensagem aparecer no portal e chegar
-   pela API. Custo do teste: R$ 1,56 por licitação acompanhada.
+   pela API. Custo do teste: R$ 1,56 por licitação acompanhada. **Feito em 11/12/2026: atraso
+   mediano de 8,7 s e máximo de 14,8 s, com consultas a cada 15 s (veja "Medição do atraso").**
 
 Se o atraso passar de 1 minuto ou a cobrança for por consulta, o plano volta para a mesa.
 
@@ -362,8 +391,10 @@ grava.
 - **Chaves do Serpro no Supabase (11/12/2026, de madrugada):** o dono do projeto guardou as
   chaves nos segredos das Edge Functions. A conferência gratuita (abaixo) respondeu
   `"chaves": {"situacao": "ok"}`: a função enxerga as chaves e o Serpro as aceita.
-- **Ainda não testado:** uma rodada real do robô consultando o chat de uma licitação e o atraso
-  das mensagens numa sessão ao vivo (medição de 11/12/2026).
+- **Atraso numa sessão ao vivo (11/12/2026):** medido com a ferramenta de validação, não com
+  o robô: mediana 8,7 s, máximo 14,8 s (veja "Medição do atraso").
+- **Ainda não testado:** uma rodada real do robô (Edge Function) consultando o chat de uma
+  licitação. Acontece na primeira vez que o robô for ligado com um cartão em monitoramento.
 
 ### Conferir as chaves sem gastar consultas
 
