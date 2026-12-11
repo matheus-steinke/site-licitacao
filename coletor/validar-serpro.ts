@@ -130,8 +130,10 @@ async function principal() {
       const voltaEm = Date.now() + espera;
       for (const compra of compras) {
         try {
+          // O "desde" fica o mesmo enquanto as páginas são lidas; só muda para a próxima volta.
+          const desdeDaVolta = desde.get(compra);
           for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
-            const resposta = await consultar(compra, { ordem: "asc", desde: desde.get(compra), tamanho: 100, pagina });
+            const resposta = await consultar(compra, { ordem: "asc", desde: desdeDaVolta, tamanho: 100, pagina });
             const recebidaEm = new Date();
             for (const mensagem of resposta.mensagens) {
               if (vistas.has(mensagem.chaveMensagem)) continue;

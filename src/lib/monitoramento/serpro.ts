@@ -1,5 +1,7 @@
 // Integra Compras (Serpro): API oficial do chat do Compras.gov.br. Estudo e plano em
-// docs/MONITORAMENTO.md. Por enquanto só é usada pela validação (pnpm validar-serpro).
+// docs/MONITORAMENTO.md. Usada pela validação (pnpm validar-serpro) e pelo robô do monitoramento
+// (robo.ts, que roda numa Edge Function do Supabase). Por isso este arquivo não usa nada que só
+// exista no Node.
 //
 // O acesso usa o par de chaves do contrato (Consumer Key e Consumer Secret), trocado por um token
 // que vale 1 hora. As chaves são segredo: só em variável de ambiente, nunca no código, no git ou
@@ -11,7 +13,7 @@ const URL_DA_API = "https://gateway.apiserpro.serpro.gov.br/integra-compras/v1";
 export type ChavesDoSerpro = { consumerKey: string; consumerSecret: string };
 
 /** SERPRO_CONSUMER_KEY e SERPRO_CONSUMER_SECRET. null = Serpro não configurado. */
-export function chavesDoSerpro(ambiente: Record<string, string | undefined> = process.env): ChavesDoSerpro | null {
+export function chavesDoSerpro(ambiente: Record<string, string | undefined> = typeof process === "undefined" ? {} : process.env): ChavesDoSerpro | null {
   const consumerKey = (ambiente.SERPRO_CONSUMER_KEY ?? "").trim();
   const consumerSecret = (ambiente.SERPRO_CONSUMER_SECRET ?? "").trim();
   if (!consumerKey || !consumerSecret) return null;
@@ -54,7 +56,7 @@ export async function pedirToken(chaves: ChavesDoSerpro, buscar: typeof fetch = 
     resposta = await buscar(URL_DO_TOKEN, {
       method: "POST",
       headers: {
-        Authorization: `Basic ${Buffer.from(`${chaves.consumerKey}:${chaves.consumerSecret}`).toString("base64")}`,
+        Authorization: `Basic ${btoa(`${chaves.consumerKey}:${chaves.consumerSecret}`)}`,
         "Content-Type": "application/x-www-form-urlencoded",
       },
       body: "grant_type=client_credentials",
@@ -149,6 +151,8 @@ export type ConsultaDoChat = {
   tamanho?: number;
   /** Consulta o chat de diligências em vez do chat da sessão. */
   diligencias?: boolean;
+  /** Quanto esperar pela resposta, em milissegundos (padrão: 20 segundos). */
+  prazoMs?: number;
 };
 
 export type RespostaDoChat = {
@@ -173,7 +177,7 @@ export async function consultarChat(token: string, chave: string, consulta: Cons
   try {
     resposta = await buscar(endereco, {
       headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(consulta.prazoMs ?? 20_000),
     });
   } catch (erro) {
     throw new ErroDoSerpro(`Não foi possível falar com o Serpro: ${erro instanceof Error ? erro.message : String(erro)}`);
