@@ -16,8 +16,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { emailConfigurado } from "@/lib/email/app";
 import { formatarData, formatarDataHora } from "@/lib/formato";
+import { MAXIMO_DE_PALAVRAS, TAMANHO_DA_PALAVRA } from "@/lib/monitoramento/alertas-tela";
 import {
   exigirOrganizacao,
   listarSegmentosAtivos,
@@ -28,6 +30,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import {
   atualizarEmpresa,
   atualizarLimitesDaTriagem,
+  atualizarPalavrasDeAlerta,
   atualizarSegmentos,
   atualizarUfs,
   cancelarConvite,
@@ -325,6 +328,37 @@ export default async function PaginaConfiguracoes() {
                   />
                   <p className="text-xs text-muted-foreground">Padrão: 50. Abaixo disso o item não aparece.</p>
                 </div>
+              </div>
+            </FormularioAcao>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Alertas do chat</CardTitle>
+            <CardDescription>
+              O sino avisa quando uma mensagem do chat do pregão é com a sua empresa (urgente) ou vale saber (importante: aviso do pregoeiro, sessão, recurso,
+              suspensão, item do seu catálogo). Aqui você acrescenta palavras suas: mensagem com uma delas vira alerta importante.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormularioAcao acao={atualizarPalavrasDeAlerta} rotulo="Salvar palavras-chave" somenteLeitura={!ehDono}>
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="alerta-palavras">Palavras-chave</Label>
+                <Textarea
+                  id="alerta-palavras"
+                  name="palavras"
+                  rows={4}
+                  maxLength={2000}
+                  defaultValue={org.alerta_palavras.join("\n")}
+                  disabled={!ehDono}
+                  placeholder={"Uma por linha. Exemplos:\namostra\ncatálogo\nmarca da sua empresa"}
+                  data-testid="alerta-palavras"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Uma palavra ou expressão por linha (ou separadas por vírgula), com {TAMANHO_DA_PALAVRA.minimo} letras ou mais, até {MAXIMO_DE_PALAVRAS}. Maiúsculas e
+                  acentos não fazem diferença. O som e a notificação são escolhidos no sino, em cada navegador.
+                </p>
               </div>
             </FormularioAcao>
           </CardContent>

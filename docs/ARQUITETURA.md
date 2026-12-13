@@ -41,6 +41,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `compra_alteracoes` | histórico de mudança de data e situação | → `compras` |
 | `segmentos` | nome, palavras-chave, sinônimos, exclusões | — |
 | `monitoramento_config`, `monitoramento_compras`, `chat_mensagens`, `serpro_consumo` | robô do monitoramento: chave geral e última rodada; licitações conferidas e hora da última conferência; mensagens do chat do pregão (lê quem tem a licitação no quadro); consultas feitas ao Serpro | → `compras` |
+| `chat_alertas` (por organização, com RLS) | alertas do chat: um por mensagem e por empresa, com nível, motivos, prazo lido e visto | → `oportunidades`, `chat_mensagens` |
 | `coletor_rodadas`, `coletor_erros` | início, fim, fonte (busca ou plano B), contagens, erros por chamada | erros → rodadas |
 | `admins_plataforma` | quem é admin | → usuário |
 
@@ -73,11 +74,12 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Oportunidades** (tela inicial): caixa de entrada e página de detalhe.
 - **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão (com o chat do pregão).
 - **Monitoramento:** as licitações acompanhadas, a hora da última conferência e o chat de cada uma.
+- **Sino dos alertas** (menu lateral e topo do celular, em toda a área logada): alertas do chat ainda não vistos, com som e notificação do navegador.
 - **Busca:** filtros e buscas salvas.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
 - **Integrações:** Google Agenda e Drive.
-- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), quadro (colunas e status), notificações, usuários, excluir conta.
+- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), alertas do chat (palavras-chave), quadro (colunas e status), notificações, usuários, excluir conta.
 - **Admin:** segmentos, rodadas do coletor, organizações, monitoramento (robô, consumo do Serpro e limite de cada empresa).
 
 ## Plano em etapas
@@ -94,7 +96,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 8 | Integrações Google Agenda e Drive | Aprovar e ver evento e pastas criados |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
-| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1 e 11.2 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 
 ## Decisões aprovadas
@@ -708,6 +710,23 @@ decisões técnicas.
     (14 recusadas, que ficam na fila). Isso basta para o que chega de novo a cada rodada; a
     carga inicial (cerca de 900 licitações) foi feita uma vez, em 11/12/2026, de fora do
     GitHub Actions, gravando pelo mesmo `coletor_gravar_publicador`.
+151. **Alertas do chat, sem IA (11.2, 13/12/2026):** as regras são TypeScript puro
+    (`src/lib/monitoramento/alertas.ts`), rodam dentro do robô logo depois de gravar as
+    mensagens e ficam gravadas em `chat_alertas` (um alerta por mensagem e por empresa, com a
+    versão das regras). Classificar no robô, e não na tela, deixa o alerta pronto para os
+    avisos fora do sistema (11.3) e igual para todas as pessoas da empresa. O banco entrega a
+    fila (`monitoramento_alertas_pendentes`) e grava o resultado
+    (`monitoramento_alertas_gravar`), os dois só para a chave de serviço; a falha dos alertas
+    não derruba a rodada do chat. Dois níveis: urgente (é com a empresa e veio do pregoeiro
+    ou do sistema) e importante (pregoeiro a todos, sessão, recurso, suspensão, item do
+    catálogo, palavra-chave). O prazo só é lido quando está escrito e vai sempre com o
+    trecho; prazo em dias fica sem instante. "Visto" é da empresa (`alertas_marcar_vistos`);
+    som e notificação são preferência do navegador (`localStorage`), porque dependem da
+    permissão de cada navegador. Na tela, um componente só (`AlertasAoVivo`, no layout da
+    área logada) busca os alertas abertos a cada 10 segundos e abastece uma central
+    (`central-de-alertas.ts`, com `useSyncExternalStore`) de onde leem o sino, os selos e o
+    chat. As palavras-chave ficam em `organizacoes.alerta_palavras` (até 30), editadas pelo
+    responsável. Detalhes, limites e testes em `docs/MONITORAMENTO.md`.
 
 ## Identidade visual (09/12/2026)
 

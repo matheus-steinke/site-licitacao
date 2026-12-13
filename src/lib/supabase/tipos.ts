@@ -66,8 +66,117 @@ export type Database = {
           },
         ]
       }
+      chat_alertas: {
+        Row: {
+          compra_id: string
+          criado_em: string
+          id: number
+          mensagem_id: number
+          motivos: string[]
+          nivel: string
+          org_id: string
+          palavras: string[]
+          prazo_em: string | null
+          prazo_tipo: string | null
+          prazo_trecho: string | null
+          regras: number
+          visto_em: string | null
+          visto_por: string | null
+        }
+        Insert: {
+          compra_id: string
+          criado_em?: string
+          id?: never
+          mensagem_id: number
+          motivos?: string[]
+          nivel: string
+          org_id: string
+          palavras?: string[]
+          prazo_em?: string | null
+          prazo_tipo?: string | null
+          prazo_trecho?: string | null
+          regras?: number
+          visto_em?: string | null
+          visto_por?: string | null
+        }
+        Update: {
+          compra_id?: string
+          criado_em?: string
+          id?: never
+          mensagem_id?: number
+          motivos?: string[]
+          nivel?: string
+          org_id?: string
+          palavras?: string[]
+          prazo_em?: string | null
+          prazo_tipo?: string | null
+          prazo_trecho?: string | null
+          regras?: number
+          visto_em?: string | null
+          visto_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_alertas_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_mensagem_id_fkey"
+            columns: ["mensagem_id"]
+            isOneToOne: false
+            referencedRelation: "chat_mensagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_mensagens: {
         Row: {
+          alertas_em: string | null
           categoria: number | null
           chave_mensagem: string
           compra_id: string
@@ -82,6 +191,7 @@ export type Database = {
           tipo_remetente: number | null
         }
         Insert: {
+          alertas_em?: string | null
           categoria?: number | null
           chave_mensagem: string
           compra_id: string
@@ -96,6 +206,7 @@ export type Database = {
           tipo_remetente?: number | null
         }
         Update: {
+          alertas_em?: string | null
           categoria?: number | null
           chave_mensagem?: string
           compra_id?: string
@@ -1299,6 +1410,7 @@ export type Database = {
       }
       organizacoes: {
         Row: {
+          alerta_palavras: string[]
           atualizado_em: string
           cnpj: string
           criado_em: string
@@ -1320,6 +1432,7 @@ export type Database = {
           ufs: string[]
         }
         Insert: {
+          alerta_palavras?: string[]
           atualizado_em?: string
           cnpj: string
           criado_em?: string
@@ -1341,6 +1454,7 @@ export type Database = {
           ufs?: string[]
         }
         Update: {
+          alerta_palavras?: string[]
           atualizado_em?: string
           cnpj?: string
           criado_em?: string
@@ -1676,6 +1790,93 @@ export type Database = {
       }
     }
     Views: {
+      chat_alertas_lista: {
+        Row: {
+          ano: number | null
+          categoria: number | null
+          compra_id: string | null
+          criado_em: string | null
+          enviada_em: string | null
+          id: number | null
+          item: string | null
+          mensagem_id: number | null
+          modalidade_nome: string | null
+          motivos: string[] | null
+          municipio: string | null
+          nivel: string | null
+          numero_compra: string | null
+          oportunidade_id: string | null
+          org_id: string | null
+          orgao_razao_social: string | null
+          origem: string | null
+          palavras: string[] | null
+          prazo_em: string | null
+          prazo_tipo: string | null
+          prazo_trecho: string | null
+          texto: string | null
+          tipo_remetente: number | null
+          uf: string | null
+          visto_em: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_alertas_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_mensagem_id_fkey"
+            columns: ["mensagem_id"]
+            isOneToOne: false
+            referencedRelation: "chat_mensagens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_compra_id_fkey"
+            columns: ["org_id", "compra_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
+            referencedColumns: ["org_id", "compra_id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       monitoramento_situacao: {
         Row: {
           ativo: boolean | null
@@ -1921,6 +2122,7 @@ export type Database = {
         Args: { p_limite: number; p_org: string }
         Returns: Json
       }
+      alertas_marcar_vistos: { Args: { p_ids?: number[] }; Returns: number }
       buscar_licitacoes: {
         Args: {
           p_ate?: string
@@ -2026,6 +2228,14 @@ export type Database = {
           criado_em: string
           organizacao: string
         }[]
+      }
+      monitoramento_alertas_gravar: {
+        Args: { p_classificadas: Json }
+        Returns: Json
+      }
+      monitoramento_alertas_pendentes: {
+        Args: { p_maximo?: number }
+        Returns: Json
       }
       monitoramento_definir: {
         Args: { p_modo: string; p_oportunidade: string }

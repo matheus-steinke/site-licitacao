@@ -6,11 +6,14 @@
 //   1. pede ao banco a lista do que conferir (monitoramento_rodada_iniciar), que confere o passe
 //      do agendador, se o robô está ligado e o limite de cada empresa;
 //   2. consulta o Serpro, várias licitações ao mesmo tempo, só o que é novo;
-//   3. devolve tudo de uma vez (monitoramento_rodada_gravar).
+//   3. devolve tudo de uma vez (monitoramento_rodada_gravar);
+//   4. passa as mensagens novas pelas regras de alerta de cada empresa que acompanha a licitação
+//      (monitoramento_alertas_pendentes e monitoramento_alertas_gravar; regras em alertas.ts).
 //
 // Este arquivo não usa nada que só exista no Node nem no Deno: recebe o ambiente e o "fetch" de
 // quem chama, para rodar na Edge Function e nos testes.
 
+import { classificarFila } from "./alertas.ts";
 import {
   chavesDoSerpro,
   consultarChat,
@@ -241,6 +244,28 @@ export type OpcoesDoRobo = OpcoesDaRodada & {
   maximo?: number;
 };
 
+const MENSAGENS_POR_LOTE_DE_ALERTAS = 200;
+const LOTES_DE_ALERTAS_POR_RODADA = 3;
+
+export type ResumoDosAlertas = { mensagens: number; alertas: number } | { erro: string };
+
+/**
+ * Passa pelas regras as mensagens que ainda estão na fila e grava os alertas. O que não couber
+ * nesta rodada fica para a próxima: a mensagem só sai da fila depois de gravada.
+ */
+export async function gerarAlertas(banco: (funcao: string, corpo: unknown) => Promise<unknown>): Promise<ResumoDosAlertas> {
+  const resumo = { mensagens: 0, alertas: 0 };
+  for (let lote = 0; lote < LOTES_DE_ALERTAS_POR_RODADA; lote++) {
+    const fila = classificarFila(await banco("monitoramento_alertas_pendentes", { p_maximo: MENSAGENS_POR_LOTE_DE_ALERTAS }));
+    if (fila.mensagens.length === 0) break;
+    const gravado = (await banco("monitoramento_alertas_gravar", { p_classificadas: fila })) as { mensagens?: unknown; alertas?: unknown } | null;
+    resumo.mensagens += typeof gravado?.mensagens === "number" ? gravado.mensagens : 0;
+    resumo.alertas += typeof gravado?.alertas === "number" ? gravado.alertas : 0;
+    if (fila.mensagens.length < MENSAGENS_POR_LOTE_DE_ALERTAS) break;
+  }
+  return resumo;
+}
+
 /**
  * Monta o atendimento da Edge Function. `ler` devolve uma variável de ambiente:
  * SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY (o Supabase põe sozinho) e SERPRO_CONSUMER_KEY e
@@ -314,7 +339,16 @@ export function criarRobo(ler: (nome: string) => string | undefined, opcoes: Opc
         }
       }
       const resumo = await banco("monitoramento_rodada_gravar", { p_resultados: resultados });
-      return responder(200, { rodar: true, resumo });
+      // Os alertas vêm depois de o chat estar guardado: se esta parte falhar, a rodada vale e as
+      // mensagens continuam na fila para a próxima.
+      let alertas: ResumoDosAlertas;
+      try {
+        alertas = await gerarAlertas(banco);
+      } catch (erro) {
+        console.error(`Alertas da rodada falharam: ${mensagemDoErro(erro)}`);
+        alertas = { erro: "Os alertas falharam." };
+      }
+      return responder(200, { rodar: true, resumo, alertas });
     } catch (erro) {
       console.error(`Rodada do monitoramento falhou: ${mensagemDoErro(erro)}`);
       return responder(500, { erro: "A rodada falhou." });

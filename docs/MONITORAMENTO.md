@@ -25,6 +25,10 @@ monitoramento, então o robô ainda não consultou o Serpro; a primeira consulta
 quando um cartão do Compras.gov chegar ao dia da disputa (ou for posto em "Ligado"). O extrato
 do Serpro ainda não confirmou a cobrança por licitação. Veja "O que foi testado na 11.1".
 
+**Parte 11.2 construída em 13/12/2026:** alertas sem IA (urgente e importante), prazo lido da
+mensagem, sino com som e notificação do navegador, selo no cartão e palavras-chave da empresa.
+Veja "Alertas do chat (11.2)".
+
 ## Resumo
 
 - **Compras.gov.br tem API oficial para o chat desde julho de 2026:** o Integra Compras, do
@@ -280,7 +284,7 @@ funcionando.
 | Parte | O que entrega |
 |---|---|
 | 11.1 Chat na tela | Banco, robô que consulta o Serpro, seção "Chat" no cartão do Quadro, tela "Monitoramento" e, no Admin, a saúde do robô e o consumo do Serpro |
-| 11.2 Alertas sem IA | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa |
+| 11.2 Alertas sem IA (construída em 13/12/2026) | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa. Veja "Alertas do chat (11.2)" |
 | 11.3 Avisos fora do sistema | Telegram, e-mail e preferências de cada pessoa |
 | 11.4 Eventos do PNCP | Mudança de data e situação, arquivos novos e resultado na mesma linha do tempo, para todos os portais |
 | 11.5 Licitações-e | Protótipo de extensão de navegador; tem plano e aprovação próprios |
@@ -334,7 +338,9 @@ funcionando.
 |---|---|
 | `monitoramento_config` | Uma linha: robô ligado ou não, endereço da função, hora e resumo da última rodada |
 | `monitoramento_compras` | Uma linha por licitação conferida: de onde continuar, última conferência, erro |
-| `chat_mensagens` | Mensagens do chat da sessão e das diligências (texto, hora, categoria, remetente, item, CNPJ destinatário) |
+| `chat_mensagens` | Mensagens do chat da sessão e das diligências (texto, hora, categoria, remetente, item, CNPJ destinatário). `alertas_em` marca as que já passaram pelas regras de alerta |
+| `chat_alertas` | Um alerta por mensagem e por empresa: nível, motivos, palavras-chave que casaram, prazo lido (tipo, instante e trecho), versão das regras e quem marcou como visto |
+| `chat_alertas_lista` (view) | O alerta com a mensagem e a licitação, para o sino. Só mostra o que está no quadro |
 | `monitoramento_consumo` | Licitações que contaram no limite mensal de cada empresa |
 | `serpro_consumo` | Consultas feitas ao Serpro, por licitação e mês de apuração |
 | `monitoramento_situacao` (view) | Cada cartão do quadro com a situação do monitoramento |
@@ -373,7 +379,7 @@ grava.
   - Limites: o PNCP não informa o grupo dos itens do Compras.gov, então em disputa por grupo a
     pessoa digita o grupo; e a API não diz qual fornecedor escreveu cada mensagem.
 - **Atualização:** o navegador relê a situação e as mensagens novas a cada 10 segundos (20 na
-  lista), só com a aba visível. O aviso sonoro e a notificação ficam para a 11.2.
+  lista), só com a aba visível. O aviso sonoro e a notificação vieram na 11.2 (abaixo).
 
 ### O que foi testado na 11.1 (10/12/2026)
 
@@ -418,6 +424,83 @@ select status_code, content from net._http_response where id = <número>;
 
 A resposta traz `chaves.situacao`: `ok`, `faltando` (segredos não guardados), `recusadas` (o
 Serpro não aceitou o par) ou `erro` (com o detalhe).
+
+### Alertas do chat (11.2, construída em 13/12/2026)
+
+Sem IA. As regras ficam em [`src/lib/monitoramento/alertas.ts`](../src/lib/monitoramento/alertas.ts)
+(com testes), usadas pelo robô. `VERSAO_DOS_ALERTAS` (hoje 1) fica gravada em cada alerta.
+
+**Níveis**
+
+| Nível | Quando |
+|---|---|
+| Urgente | A mensagem é com a empresa (o destinatário é o CNPJ dela, ou o texto cita o CNPJ ou a razão social) e quem escreveu foi o pregoeiro ou o sistema. A confirmação de uma resposta já enviada (categoria 13) não conta |
+| Importante | Aviso do pregoeiro a todos (sem destinatário); abertura ou alteração da sessão (categorias 1 e 11); fase recursal (12); palavras de suspensão, reabertura, retomada, adiamento, revogação ou anulação; julgamento, solicitação ou recurso em item que casou com o catálogo da empresa; palavra-chave da empresa; ou mensagem de outro fornecedor que cita a empresa |
+| Sem alerta | O resto (lances, conversa de outros fornecedores, mensagens dirigidas a outros participantes). Continua no chat |
+
+**Prazo lido do texto.** Só quando está escrito, e sempre com o trecho de onde saiu. A tela
+mostra o rótulo ("Prazo lido na mensagem", "Retorno lido na mensagem" ou "Data citada na
+mensagem"), a contagem ("faltam 1 h 52 min") e "Confira na mensagem". O que é lido:
+
+- data e hora ("11:40:00 do dia 10/12/2026", "11/12/2026 às 12:10");
+- hora com "até" ("até às 14h30"), no dia da mensagem e só se ainda não passou;
+- retorno com hora, quando há palavra de retorno antes ("retornaremos às 14h", "retomada
+  amanhã às 09:00"), no dia da mensagem ou no seguinte com "amanhã" escrito. Hora que já
+  passou no dia não é lida (pode ser relato, ou outro dia que a mensagem não diz);
+- prazo em minutos ou horas ("no prazo de 2 (duas) horas"), contado da hora da mensagem;
+- prazo em dias ("3 dias úteis") e data sem hora ("até o dia 15/12"): fica só o trecho, sem
+  instante, porque a contagem depende do órgão.
+
+**Como roda.** Depois de gravar as mensagens da rodada, o robô pede a fila
+(`monitoramento_alertas_pendentes`: mensagens com `alertas_em` vazio e, para cada licitação,
+as empresas com monitoramento ativo e dentro do mês, com CNPJ, razão social, palavras-chave e
+itens compatíveis), classifica e grava (`monitoramento_alertas_gravar`). Até 3 lotes de 200
+mensagens por rodada. Se os alertas falharem, a rodada do chat vale do mesmo jeito e as
+mensagens ficam na fila para a rodada seguinte. Mensagem recebida antes de 13/12/2026 não
+gera alerta.
+
+**Telas**
+
+- **Sino** (menu lateral; no celular, no topo): contagem dos alertas abertos (vermelho com
+  urgente, âmbar só com importantes), lista com o porquê de cada um, o prazo lido, "Abrir o
+  chat" e "Marcar como visto". O título da aba mostra os urgentes: "(1) Quadro".
+- **Som, aviso na tela e notificação do navegador** quando chega alerta novo. Cada alerta
+  avisa uma vez por navegador; alerta com mais de 12 horas não toca. A preferência (urgentes
+  e importantes, só urgentes, sem som) fica no navegador, no painel do sino, junto com
+  "Testar o som" e "Ativar notificações do navegador".
+- **Selo** com a contagem no cartão do Quadro e na lista da tela Monitoramento.
+- **No chat,** a mensagem com alerta ganha a etiqueta do nível, o motivo, o prazo e o botão
+  "Marcar como visto".
+- **Configurações > Alertas do chat:** palavras-chave da empresa (até 30, com 3 a 40 letras;
+  maiúsculas e acentos não fazem diferença), só o responsável edita.
+
+O navegador busca os alertas abertos a cada 10 segundos (`chat_alertas_lista`), também com a
+aba em segundo plano. "Visto" vale para a empresa toda (`alertas_marcar_vistos`).
+
+**Limites conhecidos**
+
+- Para ouvir, o site precisa estar aberto em uma aba. O navegador só libera o som depois do
+  primeiro clique na página, e pode espaçar as buscas de uma aba em segundo plano (até cerca
+  de 1 minuto). Aviso com o site fechado é a parte 11.3 (Telegram e e-mail).
+- Navegador de celular pode não mostrar a notificação; ficam o som e o aviso na tela.
+- Em disputa por grupo ("G1"), a mensagem não casa com os itens do catálogo.
+- O prazo é lido por padrões de texto: uma redação diferente pode ficar sem prazo (o alerta
+  aparece do mesmo jeito). Por isso a tela sempre manda conferir na mensagem.
+
+**O que foi testado (13/12/2026)**
+
+- Regras: 125 testes em `src/lib/monitoramento` (classificação, prazo, fila, robô, textos).
+- Banco: `supabase/tests/rls_g_alertas_do_chat.sql` (quem lê, quem grava, visto, palavras).
+- Navegador, com uma empresa temporária em produção e cinco mensagens de teste em uma
+  licitação com o monitoramento desligado (sem consulta ao Serpro), classificadas pelas
+  regras de verdade e gravadas por `monitoramento_alertas_gravar`: sino com contagem, selo no
+  cartão, aviso na tela, notificação, som (teste e alerta novo com a página aberta), título da
+  aba, "Abrir o chat", destaque no chat, marcar um e marcar todos como vistos, não tocar de
+  novo ao recarregar, palavras-chave em Configurações e sino no celular. Tudo apagado depois.
+- Robô: Edge Function `monitorar` versão 6 publicada, conferida linha a linha com o código
+  local; responde e recusa passe errado.
+- **Ainda não testado:** o passo de alertas dentro de uma rodada real do robô (com mensagens
+  vindas do Serpro). Acontece na primeira licitação monitorada.
 
 ### Fora desta etapa
 

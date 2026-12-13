@@ -5,9 +5,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { definirMonitoramento } from "@/app/(app)/monitoramento/actions";
+import { marcarAlertasComoVistos } from "@/components/monitoramento/alertas-ao-vivo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { descreverMotivos, ROTULO_DO_NIVEL, type NivelDoAlerta } from "@/lib/monitoramento/alertas";
+import { lerPrazoDoAlerta, textoDoPrazoDoAlerta, type PrazoNaTela } from "@/lib/monitoramento/alertas-tela";
 import {
   agruparPorDia,
   condicoesDoFiltro,
@@ -93,14 +96,40 @@ function Situacao({ situacao, consumo }: { situacao: SituacaoDoMonitoramento; co
   );
 }
 
-function Mensagem({ mensagem, daEmpresa }: { mensagem: MensagemNaTela & { hora: string }; daEmpresa: boolean }) {
+/** O alerta que o robô gerou para uma mensagem (etapa 11.2). */
+type AlertaDoChat = { id: number; nivel: NivelDoAlerta; motivos: string[]; palavras: string[]; prazo: PrazoNaTela | null; visto: boolean };
+
+const COLUNAS_DO_ALERTA = "id, mensagem_id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, visto_em";
+
+function Mensagem({
+  mensagem,
+  daEmpresa,
+  alerta,
+  agora,
+  aoMarcarVisto,
+}: {
+  mensagem: MensagemNaTela & { hora: string };
+  daEmpresa: boolean;
+  alerta: AlertaDoChat | null;
+  agora: Date;
+  aoMarcarVisto: (id: number) => void;
+}) {
   const item = rotuloDoItem(mensagem.item);
+  const urgente = alerta?.nivel === "urgente";
+  const prazo = alerta ? textoDoPrazoDoAlerta(alerta.prazo, agora) : null;
   return (
     <li
       data-testid="mensagem-do-chat"
+      data-alerta={alerta ? alerta.nivel : undefined}
       className={cn(
         "rounded-lg border px-2.5 py-2 text-sm",
-        daEmpresa ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40" : mensagem.tipoRemetente === 1 ? "bg-muted/50" : "bg-card",
+        urgente
+          ? "border-destructive bg-red-50 dark:bg-red-950/40"
+          : daEmpresa || alerta
+            ? "border-amber-500 bg-amber-50 dark:bg-amber-950/40"
+            : mensagem.tipoRemetente === 1
+              ? "bg-muted/50"
+              : "bg-card",
       )}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -110,6 +139,9 @@ function Mensagem({ mensagem, daEmpresa }: { mensagem: MensagemNaTela & { hora: 
         </time>
         {item ? <span>{item}</span> : null}
         {mensagem.origem === "diligencia" ? <span className="rounded-full bg-secondary px-1.5 text-secondary-foreground">Diligência</span> : null}
+        {alerta ? (
+          <span className={cn("rounded-full px-1.5 font-semibold text-white", urgente ? "bg-destructive" : "bg-amber-500")}>{ROTULO_DO_NIVEL[alerta.nivel]}</span>
+        ) : null}
         {daEmpresa ? (
           <span className="rounded-full bg-amber-500 px-1.5 font-semibold text-white">Para a sua empresa</span>
         ) : mensagem.temDestinatario ? (
@@ -117,6 +149,23 @@ function Mensagem({ mensagem, daEmpresa }: { mensagem: MensagemNaTela & { hora: 
         ) : null}
       </div>
       <p className="mt-1 break-words whitespace-pre-wrap">{mensagem.texto}</p>
+      {alerta ? (
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-current/10 pt-1.5 text-xs text-muted-foreground" data-testid="alerta-da-mensagem">
+          <p className="min-w-0 flex-1">
+            Alerta: {descreverMotivos(alerta.motivos, alerta.palavras) || "regra de alerta"}.
+            {prazo ? (
+              <span className={cn("font-medium", prazo.passou ? "" : prazo.perto ? "text-destructive" : "text-foreground")}> {prazo.texto}. Confira na mensagem.</span>
+            ) : null}
+          </p>
+          {alerta.visto ? (
+            <span>Visto</span>
+          ) : (
+            <Button type="button" variant="outline" size="xs" onClick={() => aoMarcarVisto(alerta.id)}>
+              Marcar como visto
+            </Button>
+          )}
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -339,6 +388,8 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   /** Quantas mensagens passam no filtro (ou quantas existem, sem filtro). */
   const [doFiltro, setDoFiltro] = useState<number | null>(null);
   const [itensDoCatalogo, setItensDoCatalogo] = useState<string[]>([]);
+  /** Os alertas desta licitação, pela mensagem que gerou cada um. */
+  const [alertas, setAlertas] = useState<ReadonlyMap<number, AlertaDoChat>>(new Map());
 
   const maiorId = useRef(0);
   /** Muda a cada troca de filtro: resposta de uma consulta com o filtro antigo é descartada. */
@@ -370,6 +421,33 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
           supabase.from("organizacoes").select("limite_monitoramento").eq("id", nova.orgId).maybeSingle(),
         ]);
         if (!usadas.error && !empresa.error && empresa.data) setConsumo({ usadas: usadas.count ?? 0, limite: empresa.data.limite_monitoramento });
+      }
+
+      // Os alertas da licitação (os vistos também: a marca fica na mensagem). Se falhar, o chat segue sem eles.
+      if (nova.chaveCompra && nova.mensagens > 0) {
+        const { data: doBanco, error: erroDosAlertas } = await supabase
+          .from("chat_alertas")
+          .select(COLUNAS_DO_ALERTA)
+          .eq("compra_id", nova.compraId)
+          .order("id", { ascending: false })
+          .limit(500);
+        if (minha !== geracao.current) return;
+        if (erroDosAlertas) console.error("[chat do pregão] alertas:", erroDosAlertas.message);
+        else {
+          const mapa = new Map<number, AlertaDoChat>();
+          for (const a of doBanco) {
+            if (a.nivel !== "urgente" && a.nivel !== "importante") continue;
+            mapa.set(a.mensagem_id, {
+              id: a.id,
+              nivel: a.nivel,
+              motivos: a.motivos,
+              palavras: a.palavras,
+              prazo: lerPrazoDoAlerta(a.prazo_tipo, a.prazo_em, a.prazo_trecho),
+              visto: a.visto_em !== null,
+            });
+          }
+          setAlertas(mapa);
+        }
       }
 
       const condicoes = condicoesDoFiltro(filtro, cnpjDaEmpresa);
@@ -465,6 +543,15 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     void atualizar();
   }
 
+  async function marcarVisto(id: number) {
+    const ok = await marcarAlertasComoVistos(supabase, [id]);
+    if (!ok) {
+      toast.error("Não foi possível marcar como visto. Tente de novo.");
+      return;
+    }
+    setAlertas((atuais) => new Map([...atuais].map(([mensagemId, alerta]) => [mensagemId, alerta.id === id ? { ...alerta, visto: true } : alerta])));
+  }
+
   async function buscarAntigas() {
     if (!situacao || mensagens.length === 0) return;
     setBuscandoAntigas(true);
@@ -500,7 +587,8 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     );
   }
 
-  const dias = agruparPorDia(mensagens, new Date());
+  const agora = new Date();
+  const dias = agruparPorDia(mensagens, agora);
   const filtrando = filtroAtivo(filtro);
   const faltam = Math.max(0, (doFiltro ?? (filtrando ? 0 : situacao.mensagens)) - mensagens.length);
 
@@ -570,7 +658,14 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
                 <h4 className="sticky top-0 z-10 mx-auto my-1.5 w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs text-muted-foreground">{dia.rotulo}</h4>
                 <ol className="grid gap-1.5">
                   {dia.mensagens.map((mensagem) => (
-                    <Mensagem key={mensagem.id} mensagem={mensagem} daEmpresa={paraAEmpresa(mensagem, cnpjDaEmpresa)} />
+                    <Mensagem
+                      key={mensagem.id}
+                      mensagem={mensagem}
+                      daEmpresa={paraAEmpresa(mensagem, cnpjDaEmpresa)}
+                      alerta={alertas.get(mensagem.id) ?? null}
+                      agora={agora}
+                      aoMarcarVisto={(id) => void marcarVisto(id)}
+                    />
                   ))}
                 </ol>
               </section>

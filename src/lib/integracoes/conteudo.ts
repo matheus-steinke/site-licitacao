@@ -4,6 +4,7 @@
 import { createHash } from "node:crypto";
 
 import { FUSO } from "../app";
+import { numeroComAno, siglaDaModalidade } from "../codigo-da-licitacao";
 
 export type ItemParaIntegrar = {
   numero: number;
@@ -59,24 +60,7 @@ function diaEmBrasilia(iso: string): { ano: string; mes: string; dia: string } {
   return { ano, mes, dia };
 }
 
-/** "PE" para pregão (como na especificação); as outras modalidades vão pelo nome. */
-export function siglaDaModalidade(modalidade: string): string {
-  if (/preg[aã]o/i.test(modalidade)) return "PE";
-  if (/dispensa/i.test(modalidade)) return "Dispensa";
-  return modalidade.trim() || "Licitação";
-}
-
-/**
- * "780" + 2026 vira "780/2026". Quando o número do PNCP já traz o ano ("0975/26",
- * "90001/2026"), fica como está. O separador muda para "." nos nomes de pasta.
- */
-export function numeroComAno(numeroCompra: string | null, ano: number, separador: "/" | "."): string {
-  const limpo = (numeroCompra ?? "").trim();
-  if (!limpo) return `s/nº${separador}${ano}`;
-  const jaTemAno = /[/.\-](\d{2}|\d{4})$/.test(limpo);
-  const comAno = jaTemAno ? limpo : `${limpo}/${ano}`;
-  return separador === "/" ? comAno : comAno.replace(/\//g, ".");
-}
+export { numeroComAno, siglaDaModalidade };
 
 /** "PE 780/2026 - SECRETARIA DE ESTADO DA ADMINISTRACAO" */
 export function tituloDoEvento(l: LicitacaoParaIntegrar): string {

@@ -8,6 +8,7 @@ import type { EstadoFormulario } from "@/lib/estado-formulario";
 import { obterUsuario } from "@/lib/auth";
 import { enviarConvite, enviarEmailDeTeste } from "@/lib/email/app";
 import { origemDoApp, prepararRevogacaoDoGoogle } from "@/lib/integracoes/app";
+import { lerPalavras } from "@/lib/monitoramento/alertas-tela";
 import { obterOrganizacao } from "@/lib/organizacao";
 import {
   salvarEmpresa,
@@ -90,6 +91,32 @@ export async function atualizarLimitesDaTriagem(
   }
   refresh();
   return { mensagem: "Limites salvos. As oportunidades são recalculadas na próxima vez que você abrir a tela." };
+}
+
+/** Palavras-chave que geram alerta "importante" no chat do pregão (só o responsável). */
+export async function atualizarPalavrasDeAlerta(
+  _anterior: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const valores = { palavras: String(formData.get("palavras") ?? "").slice(0, 5000) };
+  const lido = lerPalavras(valores.palavras);
+  if (lido.erro) return { erro: lido.erro, valores };
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { erro: SEM_PERMISSAO, valores };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.from("organizacoes").update({ alerta_palavras: lido.palavras }).eq("id", atual.org.id);
+  if (error) {
+    console.error("[configuracoes] palavras de alerta:", error.message);
+    return { erro: FALHA, valores };
+  }
+  refresh();
+  return {
+    mensagem:
+      lido.palavras.length === 0
+        ? "Lista salva, sem palavras-chave. Valem só os alertas padrão."
+        : `${lido.palavras.length === 1 ? "1 palavra-chave salva" : `${lido.palavras.length} palavras-chave salvas`}. Vale para as mensagens que chegarem a partir de agora.`,
+  };
 }
 
 export async function convidar(

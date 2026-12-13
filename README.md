@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Parte 11.1 construída (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin). As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin) e 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -574,7 +574,7 @@ e a consulta, na view `oportunidades_aprovadas`.
 ## Monitoramento do chat (Compras.gov.br)
 
 O plano, as regras e o contrato estão em [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
-Resumo do que existe (parte 11.1):
+Resumo do que existe (partes 11.1 e 11.2):
 
 - **No cartão do Quadro,** a seção "Chat do pregão" mostra as mensagens da sessão e das
   diligências, destaca as dirigidas ao CNPJ da empresa e traz a chave "Monitorar"
@@ -586,6 +586,15 @@ Resumo do que existe (parte 11.1):
   conferência de cada uma e quanto do limite do mês já foi usado.
 - **Admin > Monitoramento:** liga e desliga o robô, mostra a última rodada, o consumo do
   Serpro no mês de apuração (dia 21 a dia 20), o limite de cada empresa e os erros.
+
+- **Alertas (sino no menu):** o robô classifica cada mensagem nova, sem IA. Urgente quando é
+  com a empresa (dirigida ao CNPJ, ou cita o CNPJ ou a razão social); importante quando é
+  aviso do pregoeiro, sessão, recurso, suspensão, item do catálogo ou palavra-chave da
+  empresa. O sino mostra a contagem, o porquê e o prazo lido da mensagem (com "confira na
+  mensagem"); alerta novo toca um som, abre um aviso na tela e a notificação do navegador. O
+  cartão do Quadro e a lista do Monitoramento ganham um selo. As palavras-chave ficam em
+  Configurações > Alertas do chat; o som e a notificação são escolhidos no painel do sino,
+  em cada navegador. Para ouvir, o site precisa estar aberto em uma aba.
 
 A tela nunca diz "sem novidades": mostra a hora da última conferência. Com a página aberta, o
 chat se atualiza sozinho a cada 10 segundos e a lista, a cada 20.
@@ -893,7 +902,7 @@ src/lib/triagem/       motor da triagem (medidas, pontuação, alertas) e execu�
 src/lib/busca/         filtros da tela de Busca (leitura do endereço, buscas salvas)
 src/lib/integracoes/   Google Agenda e Drive (OAuth, cifra, sincronização)
 src/lib/email/         Resend, e-mail diário e convite
-src/lib/monitoramento/ cliente do Serpro, robô do chat e textos da situação do monitoramento
+src/lib/monitoramento/ cliente do Serpro, robô do chat, regras de alerta e textos da situação do monitoramento
 coletor/               coletor do PNCP, triagem, integrações e e-mail diário (rodam no GitHub Actions)
 .github/workflows/     agendamento do coletor (a cada 2 horas) e do e-mail diário (toda hora)
 src/proxy.ts           renova a sessão e redireciona visitantes para o login

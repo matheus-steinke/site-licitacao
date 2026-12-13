@@ -347,6 +347,8 @@ select teste.espera(
   'mensagem repetida não duplica; a diligência entra com a própria origem; as consultas somam');
 
 update public.monitoramento_config set rodada_em = now() - interval '1 minute';
+-- No teste tudo acontece no mesmo instante: D fica como a que espera há mais tempo.
+update public.monitoramento_compras set tentado_em = now() - interval '30 seconds' where compra_id = :'compra_d';
 set local role service_role;
 select public.monitoramento_rodada_iniciar(:'passe') as rodada \gset
 select teste.espera(

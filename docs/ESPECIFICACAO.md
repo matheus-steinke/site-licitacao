@@ -131,6 +131,10 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Portais iniciais: Compras.gov.br e Licitações-e (Banco do Brasil).
 - O aviso precisa ser quase instantâneo: uma espera de minutos não atende. Meta de até 30 segundos no Compras.gov, a confirmar na validação.
 - Alertas sem IA: mensagem dirigida ao CNPJ da empresa, categoria da mensagem, palavras-chave e prazo lido do texto.
+  - Dois níveis (construído em 13/12/2026). **Urgente:** a mensagem é com a empresa (dirigida ao CNPJ, ou cita o CNPJ ou a razão social) e foi escrita pelo pregoeiro ou pelo sistema. **Importante:** aviso do pregoeiro a todos, abertura ou mudança da sessão, fase recursal, suspensão ou retomada, movimento em item que casou com o catálogo, ou palavra-chave da empresa. As demais mensagens ficam só no chat.
+  - As palavras-chave são da empresa (até 30), cadastradas pelo responsável em Configurações.
+  - O prazo só aparece quando está escrito na mensagem, sempre com o trecho de onde saiu e o aviso "confira na mensagem". O sistema não calcula prazo em dias (úteis ou corridos).
+  - "Visto" vale para a empresa toda. O som e a notificação do navegador são escolhidos por navegador (tudo, só urgentes, nada).
 - Avisos no sistema (som e notificação), no celular e por e-mail.
 - Compras.gov.br pela API oficial (Integra Compras, do Serpro), contratada em 10/12/2026. É monitorada toda licitação aprovada, a partir do dia da disputa, enquanto o cartão estiver em andamento e por mais 28 dias depois de ir para ganha, perdida ou sem resultado; cada cartão tem uma chave para ligar ou desligar à mão. Limite de 100 licitações por empresa a cada mês de apuração do Serpro, que o admin da plataforma pode mudar. O chat fica guardado até 90 dias depois de o cartão ser encerrado.
 - A tela mostra sempre a hora da última conferência; nunca afirma que não há novidades.

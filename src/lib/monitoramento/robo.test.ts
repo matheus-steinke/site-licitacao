@@ -210,10 +210,17 @@ describe("criarRobo", () => {
   const pedir = (passe: string | null = PASSE, method = "POST") =>
     new Request("https://abc.supabase.co/functions/v1/monitorar", { method, headers: passe ? { "x-passe": passe } : {}, body: method === "POST" ? "{}" : undefined });
 
-  function cenario(inicio: unknown, chat: (pedido: Pedido) => Resposta = () => ({ status: 404, corpo: [] })) {
+  const FILA_VAZIA = { mensagens: [], empresas: [] };
+  function cenario(inicio: unknown, chat: (pedido: Pedido) => Resposta = () => ({ status: 404, corpo: [] }), filas: unknown[] = []) {
+    let lote = 0;
     return mundo((pedido) => {
       if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_iniciar")) return { status: 200, corpo: inicio };
       if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_gravar")) return { status: 200, corpo: { compras: 1, novas: 1, erros: 0 } };
+      if (pedido.url.pathname.endsWith("/rpc/monitoramento_alertas_pendentes")) return { status: 200, corpo: filas[lote++] ?? FILA_VAZIA };
+      if (pedido.url.pathname.endsWith("/rpc/monitoramento_alertas_gravar")) {
+        const corpo = JSON.parse(String(pedido.init?.body)).p_classificadas;
+        return { status: 200, corpo: { mensagens: corpo.mensagens.length, alertas: corpo.alertas.length } };
+      }
       if (pedido.url.pathname === "/token") return { status: 200, corpo: { access_token: "tk", expires_in: 3600 } };
       return chat(pedido);
     });
@@ -279,7 +286,7 @@ describe("criarRobo", () => {
     const robo = criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar });
     const resposta = await robo(pedir());
     expect(resposta.status).toBe(200);
-    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 } });
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 0, alertas: 0 } });
     const gravado = corpoDe(rpc(m.pedidos, "monitoramento_rodada_gravar")[0]);
     expect(gravado.p_resultados).toHaveLength(1);
     expect(gravado.p_resultados[0]).toMatchObject({ compra_id: `id-${CHAVE_A}`, consultas: 1, chat: { ok: true, desde: "2026-12-11T09:00:01.000" } });
@@ -288,6 +295,71 @@ describe("criarRobo", () => {
     // Na chamada seguinte o token é o mesmo: não pede outro.
     await robo(pedir());
     expect(m.pedidos.filter((p) => p.url.pathname === "/token")).toHaveLength(1);
+  });
+
+  it("depois de gravar o chat, passa as mensagens novas pelas regras e grava os alertas de cada empresa", async () => {
+    const fila = {
+      mensagens: [
+        { id: 7, compra_id: "c1", texto: "Senhor fornecedor, envie a proposta até as 16:00.", enviada_em: "2026-12-14T17:00:00+00:00", categoria: 8, tipo_remetente: 3, item: "1", destinatario: "11222333000181", tem_destinatario: true },
+        { id: 8, compra_id: "c1", texto: "Item 2 aberto para lances.", enviada_em: "2026-12-14T17:01:00+00:00", categoria: 2, tipo_remetente: 0, item: "2", destinatario: null, tem_destinatario: false },
+      ],
+      empresas: [
+        { compra_id: "c1", org_id: "org-a", cnpj: "11222333000181", razao_social: "Empresa A Ltda", palavras: [], itens: ["1"] },
+        { compra_id: "c1", org_id: "org-b", cnpj: "44555666000199", razao_social: "Empresa B Ltda", palavras: ["proposta"], itens: [] },
+      ],
+    };
+    const m = cenario({ rodar: true, compras: [] }, undefined, [fila]);
+    const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 2, alertas: 2 } });
+    expect(m.pedidos.map((p) => p.url.pathname.replace("/rest/v1/rpc/", ""))).toEqual([
+      "monitoramento_rodada_iniciar",
+      "monitoramento_rodada_gravar",
+      "monitoramento_alertas_pendentes",
+      "monitoramento_alertas_gravar",
+    ]);
+    expect(corpoDe(rpc(m.pedidos, "monitoramento_alertas_pendentes")[0])).toEqual({ p_maximo: 200 });
+    const gravado = corpoDe(rpc(m.pedidos, "monitoramento_alertas_gravar")[0]).p_classificadas;
+    expect(gravado.mensagens).toEqual([7, 8]);
+    expect(gravado.alertas).toHaveLength(2);
+    expect(gravado.alertas[0]).toMatchObject({
+      mensagem_id: 7,
+      org_id: "org-a",
+      nivel: "urgente",
+      motivos: ["dirigida", "item_do_catalogo"],
+      prazo_tipo: "prazo",
+      prazo_em: "2026-12-14T19:00:00.000Z",
+      regras: 1,
+    });
+    // Para a outra empresa a mensagem é dirigida a um concorrente: só a palavra-chave conta.
+    expect(gravado.alertas[1]).toMatchObject({ mensagem_id: 7, org_id: "org-b", nivel: "importante", motivos: ["palavra_chave"], palavras: ["proposta"] });
+  });
+
+  it("fila grande: no máximo 3 lotes de alertas por rodada, e para quando o lote vem incompleto", async () => {
+    const lote = (de: number, quantas: number) => ({
+      mensagens: Array.from({ length: quantas }, (_, i) => ({ id: de + i, compra_id: "c1", texto: "Item aberto.", enviada_em: "2026-12-14T17:00:00+00:00", categoria: 2, tipo_remetente: 0, item: null, destinatario: null, tem_destinatario: false })),
+      empresas: [],
+    });
+    const cheia = cenario({ rodar: true, compras: [] }, undefined, [lote(1, 200), lote(201, 200), lote(401, 200), lote(601, 200)]);
+    const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: cheia.buscar })(pedir());
+    expect((await resposta.json()).alertas).toEqual({ mensagens: 600, alertas: 0 });
+    expect(rpc(cheia.pedidos, "monitoramento_alertas_pendentes")).toHaveLength(3);
+
+    const parcial = cenario({ rodar: true, compras: [] }, undefined, [lote(1, 200), lote(201, 5), lote(206, 200)]);
+    await criarRobo((nome) => AMBIENTE[nome], { buscar: parcial.buscar })(pedir());
+    expect(rpc(parcial.pedidos, "monitoramento_alertas_pendentes")).toHaveLength(2);
+    expect(rpc(parcial.pedidos, "monitoramento_alertas_gravar")).toHaveLength(2);
+  });
+
+  it("se os alertas falham, a rodada vale e as mensagens ficam na fila para a próxima", async () => {
+    const m = mundo((pedido) => {
+      if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_iniciar")) return { status: 200, corpo: { rodar: true, compras: [] } };
+      if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_gravar")) return { status: 200, corpo: { compras: 0, novas: 0, erros: 0 } };
+      return { status: 500, corpo: { message: "fora" } };
+    });
+    const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+    expect(resposta.status).toBe(200);
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 0, novas: 0, erros: 0 }, alertas: { erro: "Os alertas falharam." } });
+    expect(rpc(m.pedidos, "monitoramento_alertas_gravar")).toHaveLength(0);
   });
 
   it("nada a conferir: grava a rodada vazia, para a saúde do robô, sem pedir token", async () => {

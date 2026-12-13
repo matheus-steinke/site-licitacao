@@ -6,6 +6,7 @@ import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } fr
 import { toast } from "sonner";
 
 import { moverCartao, atualizarCartao } from "@/app/(app)/quadro/actions";
+import { SeloDeAlertas } from "@/components/monitoramento/sino-dos-alertas";
 import { PainelDoCartao } from "@/components/quadro/painel-do-cartao";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -94,6 +95,7 @@ function Cartao({
       <p className="mt-1.5 inline-block rounded-full bg-secondary px-2 py-px text-xs text-secondary-foreground">
         {salvando ? `Salvando: ${cartao.statusNome}` : cartao.statusNome}
       </p>
+      <SeloDeAlertas oportunidadeId={cartao.id} className="mt-1.5 ml-1" />
       {cartao.proximaAcao ? (
         <p className="mt-1.5 truncate text-[0.8rem] text-muted-foreground" title={cartao.proximaAcao}>
           {cartao.proximaAcao}

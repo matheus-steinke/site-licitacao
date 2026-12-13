@@ -2,9 +2,11 @@
 
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { ChatDoPregao } from "@/components/monitoramento/chat-do-pregao";
+import { SeloDeAlertas } from "@/components/monitoramento/sino-dos-alertas";
 import { buttonVariants } from "@/components/ui/button";
 import type { LicitacaoMonitorada } from "@/lib/dados/monitoramento";
 import {
@@ -55,6 +57,7 @@ function Item({ licitacao, agora, consumo, ativa, aoAbrir }: { licitacao: Licita
           {s.mensagens > 0 ? <span>{s.mensagens === 1 ? "1 mensagem" : `${s.mensagens} mensagens`}</span> : null}
         </div>
         <p className="mt-1 text-sm leading-snug font-semibold break-words">{licitacao.orgao}</p>
+        <SeloDeAlertas oportunidadeId={licitacao.id} className="mt-1.5" />
         <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
           <span className={cn("size-2 shrink-0 rounded-full", COR_DO_TOM[estado.tom])} aria-hidden />
           <span className="min-w-0 truncate">
@@ -87,6 +90,19 @@ export function PainelDoMonitoramento({
   const [agora, setAgora] = useState(() => new Date());
   const [recentes, setRecentes] = useState<ReadonlyMap<string, SituacaoDoMonitoramento>>(new Map());
   const [escolhida, setEscolhida] = useState<string | null>(inicial);
+  // O endereço acompanha a licitação aberta. Quando ele muda com a tela aberta (o sino e o aviso
+  // levam para ?id=...), a licitação pedida abre.
+  const pedido = useSearchParams().get("id");
+  const [doEndereco, setDoEndereco] = useState(pedido);
+  if (pedido !== doEndereco) {
+    setDoEndereco(pedido);
+    if (pedido && licitacoes.some((licitacao) => licitacao.id === pedido)) setEscolhida(pedido);
+  }
+
+  function escolher(id: string | null) {
+    setEscolhida(id);
+    window.history.replaceState(null, "", id ? `/monitoramento?id=${id}` : "/monitoramento");
+  }
 
   // A situação muda sem a pessoa mexer (o robô confere a cada 15 segundos): busca de novo de tempos em tempos.
   useEffect(() => {
@@ -158,7 +174,7 @@ export function PainelDoMonitoramento({
                       agora={agora}
                       consumo={consumo}
                       ativa={licitacao.id === escolhida}
-                      aoAbrir={() => setEscolhida(licitacao.id)}
+                      aoAbrir={() => escolher(licitacao.id)}
                     />
                   ))}
                 </ul>
@@ -168,7 +184,7 @@ export function PainelDoMonitoramento({
 
           {aberta ? (
             <section className="min-w-0 rounded-xl border p-3 lg:sticky lg:top-4" aria-label={`Chat de ${aberta.orgao}`}>
-              <button type="button" onClick={() => setEscolhida(null)} className="mb-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden">
+              <button type="button" onClick={() => escolher(null)} className="mb-2 flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden">
                 <ArrowLeft className="size-4" aria-hidden />
                 Voltar para a lista
               </button>
