@@ -8,12 +8,17 @@
 //   2. consulta o Serpro, várias licitações ao mesmo tempo, só o que é novo;
 //   3. devolve tudo de uma vez (monitoramento_rodada_gravar);
 //   4. passa as mensagens novas pelas regras de alerta de cada empresa que acompanha a licitação
-//      (monitoramento_alertas_pendentes e monitoramento_alertas_gravar; regras em alertas.ts).
+//      (monitoramento_alertas_pendentes e monitoramento_alertas_gravar; regras em alertas.ts);
+//   5. dispara a tarefa do Claude das empresas que têm alerta urgente novo (claude.ts).
+//
+// Com o cabeçalho "x-so: envios" (teste pedido pelo dono, ou envio que ficou esperando) a função
+// só faz o passo 5: nenhuma licitação é consultada.
 //
 // Este arquivo não usa nada que só exista no Node nem no Deno: recebe o ambiente e o "fetch" de
 // quem chama, para rodar na Edge Function e nos testes.
 
 import { classificarFila } from "./alertas.ts";
+import { enviarAoClaude, type ResumoDoClaude } from "./claude.ts";
 import {
   chavesDoSerpro,
   consultarChat,
@@ -309,6 +314,23 @@ export function criarRobo(ler: (nome: string) => string | undefined, opcoes: Opc
     if (passe.length < 32 || passe.length > 200) return responder(401, { erro: "Sem passe." });
     if (!ler("SUPABASE_URL") || !ler("SUPABASE_SERVICE_ROLE_KEY")) return responder(500, { erro: "A função está sem acesso ao banco." });
 
+    // Os envios ao Claude. Uma falha aqui não derruba a rodada: o envio continua na fila.
+    async function cuidarDosEnvios(): Promise<ResumoDoClaude> {
+      try {
+        return await enviarAoClaude(banco, passe, buscar, opcoes.agora);
+      } catch (erro) {
+        console.error(`Envios ao Claude falharam: ${mensagemDoErro(erro)}`);
+        return { erro: "Os envios ao Claude falharam." };
+      }
+    }
+
+    // Só os envios: quem confere o passe é claude_envios_pendentes.
+    if (req.headers.get("x-so") === "envios") {
+      const claude = await cuidarDosEnvios();
+      if ("motivo" in claude) return responder(401, { rodar: false, motivo: "passe" });
+      return responder(200, { rodar: false, motivo: "envios", claude });
+    }
+
     try {
       const inicio = (await banco("monitoramento_rodada_iniciar", { p_passe: passe, p_maximo: opcoes.maximo ?? 60 })) as {
         rodar?: boolean;
@@ -348,7 +370,9 @@ export function criarRobo(ler: (nome: string) => string | undefined, opcoes: Opc
         console.error(`Alertas da rodada falharam: ${mensagemDoErro(erro)}`);
         alertas = { erro: "Os alertas falharam." };
       }
-      return responder(200, { rodar: true, resumo, alertas });
+      // Por último, os alertas urgentes novos disparam a tarefa do Claude de cada empresa.
+      const claude = await cuidarDosEnvios();
+      return responder(200, { rodar: true, resumo, alertas, claude });
     } catch (erro) {
       console.error(`Rodada do monitoramento falhou: ${mensagemDoErro(erro)}`);
       return responder(500, { erro: "A rodada falhou." });

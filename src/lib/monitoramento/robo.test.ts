@@ -221,6 +221,7 @@ describe("criarRobo", () => {
         const corpo = JSON.parse(String(pedido.init?.body)).p_classificadas;
         return { status: 200, corpo: { mensagens: corpo.mensagens.length, alertas: corpo.alertas.length } };
       }
+      if (pedido.url.pathname.endsWith("/rpc/claude_envios_pendentes")) return { status: 200, corpo: { ok: true, site: null, envios: [] } };
       if (pedido.url.pathname === "/token") return { status: 200, corpo: { access_token: "tk", expires_in: 3600 } };
       return chat(pedido);
     });
@@ -286,7 +287,7 @@ describe("criarRobo", () => {
     const robo = criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar });
     const resposta = await robo(pedir());
     expect(resposta.status).toBe(200);
-    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 0, alertas: 0 } });
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 0, alertas: 0 }, claude: { enviados: 0, falhas: 0 } });
     const gravado = corpoDe(rpc(m.pedidos, "monitoramento_rodada_gravar")[0]);
     expect(gravado.p_resultados).toHaveLength(1);
     expect(gravado.p_resultados[0]).toMatchObject({ compra_id: `id-${CHAVE_A}`, consultas: 1, chat: { ok: true, desde: "2026-12-11T09:00:01.000" } });
@@ -310,12 +311,13 @@ describe("criarRobo", () => {
     };
     const m = cenario({ rodar: true, compras: [] }, undefined, [fila]);
     const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
-    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 2, alertas: 2 } });
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 1, novas: 1, erros: 0 }, alertas: { mensagens: 2, alertas: 2 }, claude: { enviados: 0, falhas: 0 } });
     expect(m.pedidos.map((p) => p.url.pathname.replace("/rest/v1/rpc/", ""))).toEqual([
       "monitoramento_rodada_iniciar",
       "monitoramento_rodada_gravar",
       "monitoramento_alertas_pendentes",
       "monitoramento_alertas_gravar",
+      "claude_envios_pendentes",
     ]);
     expect(corpoDe(rpc(m.pedidos, "monitoramento_alertas_pendentes")[0])).toEqual({ p_maximo: 200 });
     const gravado = corpoDe(rpc(m.pedidos, "monitoramento_alertas_gravar")[0]).p_classificadas;
@@ -358,8 +360,108 @@ describe("criarRobo", () => {
     });
     const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
     expect(resposta.status).toBe(200);
-    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 0, novas: 0, erros: 0 }, alertas: { erro: "Os alertas falharam." } });
+    expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 0, novas: 0, erros: 0 }, alertas: { erro: "Os alertas falharam." }, claude: { erro: "Os envios ao Claude falharam." } });
     expect(rpc(m.pedidos, "monitoramento_alertas_gravar")).toHaveLength(0);
+  });
+
+  describe("envios ao Claude", () => {
+    const TAREFA = "https://api.anthropic.com/v1/claude_code/routines/trig_01ABCDEFGHJKLMNOP/fire";
+    const CHAVE = "chave-da-tarefa-com-mais-de-vinte-letras";
+    const ENVIO = {
+      id: 31,
+      tipo: "alerta",
+      endereco: TAREFA,
+      chave: CHAVE,
+      empresa: "Empresa A Ltda",
+      oportunidade_id: "op-1",
+      licitacao: { modalidade_nome: "Pregão - Eletrônico", numero_compra: "71", ano: 2026, orgao: "HOSPITAL X", municipio: "Blumenau", uf: "SC", link: "https://portal.exemplo/compra=1" },
+      mensagens: [{ id: 7, origem: "sessao", enviada_em: "2026-12-14T17:00:00+00:00", texto: "Senhor fornecedor, envie a proposta até as 16:00.", item: "1", tipo_remetente: 3, motivos: ["dirigida"], palavras: [], prazo_tipo: null, prazo_em: null, prazo_trecho: null }],
+      outras: 0,
+    };
+    function comEnvios(envios: unknown[], claude: (pedido: Pedido) => Resposta, inicio: unknown = { rodar: true, compras: [] }) {
+      return mundo((pedido) => {
+        if (pedido.url.hostname === "api.anthropic.com") return claude(pedido);
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_iniciar")) return { status: 200, corpo: inicio };
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_gravar")) return { status: 200, corpo: { compras: 0, novas: 0, erros: 0 } };
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_alertas_pendentes")) return { status: 200, corpo: FILA_VAZIA };
+        if (pedido.url.pathname.endsWith("/rpc/claude_envios_pendentes")) return { status: 200, corpo: { ok: true, site: "https://licita.exemplo", envios } };
+        if (pedido.url.pathname.endsWith("/rpc/claude_envios_gravar")) return { status: 200, corpo: { gravados: envios.length } };
+        return { status: 404, corpo: [] };
+      });
+    }
+    const soEnvios = (passe = PASSE) =>
+      new Request("https://abc.supabase.co/functions/v1/monitorar", { method: "POST", headers: { "x-passe": passe, "x-so": "envios" }, body: "{}" });
+
+    it("no fim da rodada, dispara a tarefa de cada envio e grava o resultado", async () => {
+      const m = comEnvios([ENVIO], () => ({ status: 200, corpo: { type: "routine_fire", claude_code_session_id: "session_01X", claude_code_session_url: "https://claude.ai/code/session_01X" } }));
+      const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+      expect(await resposta.json()).toMatchObject({ rodar: true, claude: { enviados: 1, falhas: 0 } });
+      expect(corpoDe(rpc(m.pedidos, "claude_envios_pendentes")[0])).toEqual({ p_passe: PASSE, p_maximo: 10 });
+
+      const disparo = m.pedidos.find((p) => p.url.hostname === "api.anthropic.com");
+      expect(String(disparo?.url)).toBe(TAREFA);
+      expect(disparo?.init?.method).toBe("POST");
+      expect(disparo?.init?.headers).toMatchObject({ Authorization: `Bearer ${CHAVE}`, "anthropic-version": "2023-06-01", "anthropic-beta": "experimental-cc-routine-2026-04-01" });
+      const texto = corpoDe(disparo as Pedido).text as string;
+      expect(texto).toContain("PE 71/2026");
+      expect(texto).toContain("Senhor fornecedor, envie a proposta até as 16:00.");
+      expect(texto).toContain("https://licita.exemplo/monitoramento?id=op-1");
+
+      expect(corpoDe(rpc(m.pedidos, "claude_envios_gravar")[0])).toEqual({ p_resultados: [{ id: 31, ok: true, sessao_url: "https://claude.ai/code/session_01X" }] });
+      // A chave só vai para o Claude: não aparece em nada que volta para o banco nem na resposta.
+      expect(JSON.stringify(corpoDe(rpc(m.pedidos, "claude_envios_gravar")[0]))).not.toContain(CHAVE);
+    });
+
+    it("com 'x-so: envios' cuida só dos envios: não começa rodada nem consulta o Serpro", async () => {
+      const m = comEnvios([{ ...ENVIO, id: 40, tipo: "teste", licitacao: null, mensagens: [], oportunidade_id: null }], () => ({ status: 200, corpo: { claude_code_session_url: "https://claude.ai/code/session_01T" } }));
+      const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(soEnvios());
+      expect(resposta.status).toBe(200);
+      expect(await resposta.json()).toEqual({ rodar: false, motivo: "envios", claude: { enviados: 1, falhas: 0 } });
+      expect(m.pedidos.map((p) => p.url.pathname.split("/").pop())).toEqual(["claude_envios_pendentes", "fire", "claude_envios_gravar"]);
+      const texto = corpoDe(m.pedidos[1]).text as string;
+      expect(texto).toContain("Teste do Licita Saúde");
+      expect(texto).not.toContain("Licitação:");
+    });
+
+    it("com o passe errado, 'x-so: envios' responde 401 e não dispara nada", async () => {
+      const m = mundo((pedido) => (pedido.url.pathname.endsWith("/rpc/claude_envios_pendentes") ? { status: 200, corpo: { ok: false, motivo: "passe" } } : { status: 500 }));
+      const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(soEnvios("x".repeat(40)));
+      expect(resposta.status).toBe(401);
+      expect(m.pedidos).toHaveLength(1);
+    });
+
+    it("chave recusada é falha definitiva; erro do servidor volta para a fila; um não atrapalha o outro", async () => {
+      const m = comEnvios([ENVIO, { ...ENVIO, id: 32, endereco: TAREFA.replace("trig_01ABCDEFGHJKLMNOP", "trig_02ABCDEFGHJKLMNOP") }, { ...ENVIO, id: 33, endereco: "https://exemplo.com/roubo" }], (pedido) =>
+        pedido.url.pathname.includes("trig_02") ? { status: 503 } : { status: 401, corpo: { error: "nope" } },
+      );
+      const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+      expect(await resposta.json()).toMatchObject({ rodar: true, claude: { enviados: 0, falhas: 3 } });
+      const gravados = corpoDe(rpc(m.pedidos, "claude_envios_gravar")[0]).p_resultados;
+      expect(gravados[0]).toMatchObject({ id: 31, ok: false, definitivo: true });
+      expect(gravados[0].erro).toContain("recusou a chave");
+      expect(gravados[1]).toEqual({ id: 32, ok: false, erro: "O Claude respondeu com erro (503).", definitivo: false });
+      // Endereço que não é do Claude nem é chamado: a chave nunca vai para outro lugar.
+      expect(gravados[2]).toMatchObject({ id: 33, ok: false, definitivo: true });
+      expect(m.pedidos.filter((p) => p.url.hostname === "exemplo.com")).toHaveLength(0);
+    });
+
+    it("se o Claude ou o banco falham nos envios, a rodada vale do mesmo jeito", async () => {
+      const m = mundo((pedido) => {
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_iniciar")) return { status: 200, corpo: { rodar: true, compras: [] } };
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_rodada_gravar")) return { status: 200, corpo: { compras: 0, novas: 0, erros: 0 } };
+        if (pedido.url.pathname.endsWith("/rpc/monitoramento_alertas_pendentes")) return { status: 200, corpo: FILA_VAZIA };
+        return { status: 500, corpo: { message: "fora" } };
+      });
+      const resposta = await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+      expect(resposta.status).toBe(200);
+      expect(await resposta.json()).toEqual({ rodar: true, resumo: { compras: 0, novas: 0, erros: 0 }, alertas: { mensagens: 0, alertas: 0 }, claude: { erro: "Os envios ao Claude falharam." } });
+    });
+
+    it("robô desligado não dispara nada na chamada normal", async () => {
+      const m = comEnvios([ENVIO], () => ({ status: 200, corpo: {} }), { rodar: false, motivo: "desligado" });
+      await criarRobo((nome) => AMBIENTE[nome], { buscar: m.buscar })(pedir());
+      expect(rpc(m.pedidos, "claude_envios_pendentes")).toHaveLength(0);
+    });
   });
 
   it("nada a conferir: grava a rodada vazia, para a saúde do robô, sem pedir token", async () => {

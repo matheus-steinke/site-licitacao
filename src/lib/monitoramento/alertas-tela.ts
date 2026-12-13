@@ -3,6 +3,7 @@
 
 import { codigoDaLicitacao } from "../codigo-da-licitacao";
 import { quandoEOPrazo, quantoFalta, ROTULO_DO_PRAZO, type NivelDoAlerta, type TipoDoPrazo } from "./alertas";
+import { lerEnvio, type EnvioNaTela } from "./claude-tela";
 
 export type PrazoNaTela = { tipo: TipoDoPrazo; em: string | null; trecho: string };
 
@@ -23,11 +24,13 @@ export type AlertaNaTela = {
   codigo: string;
   orgao: string;
   uf: string | null;
+  /** O envio à tarefa do Claude (etapa 11.3). null = não foi enviado. */
+  envio: EnvioNaTela | null;
 };
 
 /** Colunas pedidas à view chat_alertas_lista. */
 export const COLUNAS_DO_ALERTA =
-  "id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, criado_em, mensagem_id, enviada_em, texto, item, oportunidade_id, modalidade_nome, numero_compra, ano, uf, orgao_razao_social";
+  "id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, criado_em, mensagem_id, enviada_em, texto, item, oportunidade_id, modalidade_nome, numero_compra, ano, uf, orgao_razao_social, envio_situacao, envio_em, envio_sessao_url, envio_erro";
 
 /** Uma linha da view chat_alertas_lista (numa view, todas as colunas vêm como opcionais). */
 export type LinhaDoAlerta = {
@@ -49,6 +52,10 @@ export type LinhaDoAlerta = {
   ano: number | null;
   uf: string | null;
   orgao_razao_social: string | null;
+  envio_situacao?: string | null;
+  envio_em?: string | null;
+  envio_sessao_url?: string | null;
+  envio_erro?: string | null;
 };
 
 function ehTipoDoPrazo(valor: string | null): valor is TipoDoPrazo {
@@ -79,6 +86,7 @@ export function lerAlerta(linha: LinhaDoAlerta): AlertaNaTela | null {
     codigo: codigoDaLicitacao(linha.modalidade_nome, linha.numero_compra, linha.ano),
     orgao: linha.orgao_razao_social ?? "Órgão não informado",
     uf: linha.uf,
+    envio: lerEnvio(linha.envio_situacao, linha.envio_em, linha.envio_sessao_url, linha.envio_erro),
   };
 }
 

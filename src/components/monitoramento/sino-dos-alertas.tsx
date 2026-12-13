@@ -6,6 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 
 import { CHAVE_DA_PREFERENCIA, marcarAlertasComoVistos } from "@/components/monitoramento/alertas-ao-vivo";
+import { EnvioAoClaude } from "@/components/monitoramento/envio-ao-claude";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { descreverMotivos, ROTULO_DO_NIVEL } from "@/lib/monitoramento/alertas";
@@ -84,6 +85,7 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
           {prazo.texto}. Confira na mensagem.
         </p>
       ) : null}
+      {alerta.envio ? <EnvioAoClaude envio={alerta.envio} agora={agora} className="mt-1" /> : null}
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Link href={`/monitoramento?id=${alerta.oportunidadeId}`} onClick={aoAbrir} className={buttonVariants({ variant: "outline", size: "sm" })}>
           Abrir o chat
@@ -93,6 +95,39 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
         </Button>
       </div>
     </li>
+  );
+}
+
+type Cliente = ReturnType<typeof criarClienteNavegador>;
+
+/** Diz se o alerta urgente dispara a tarefa do Claude da empresa (etapa 11.3). Busca uma vez, ao abrir o painel. */
+function TarefaDoClaude({ supabase, aoAbrir }: { supabase: Cliente; aoAbrir: () => void }) {
+  const [situacao, setSituacao] = useState<"buscando" | "ligada" | "desligada" | "sem-tarefa" | "falha">("buscando");
+  useEffect(() => {
+    let vale = true;
+    void supabase
+      .from("claude_tarefas")
+      .select("ligado")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (vale) setSituacao(error ? "falha" : !data ? "sem-tarefa" : data.ligado ? "ligada" : "desligada");
+      });
+    return () => {
+      vale = false;
+    };
+  }, [supabase]);
+  if (situacao === "buscando" || situacao === "falha") return null;
+  return (
+    <p className="text-xs text-muted-foreground" data-testid="tarefa-do-claude-no-sino" data-situacao={situacao}>
+      {situacao === "ligada"
+        ? "Alerta urgente dispara a tarefa do Claude da empresa."
+        : situacao === "desligada"
+          ? "O disparo da tarefa do Claude está desligado."
+          : "A tarefa do Claude não está configurada: o alerta urgente avisa só aqui no site."}{" "}
+      <Link href="/configuracoes#tarefa-do-claude" onClick={aoAbrir} className="font-medium text-foreground underline underline-offset-2">
+        {situacao === "sem-tarefa" ? "Configurar" : "Ver em Configurações"}
+      </Link>
+    </p>
   );
 }
 
@@ -247,6 +282,7 @@ export function SinoDosAlertas({ className }: { className?: string }) {
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
           <Preferencias />
+          <TarefaDoClaude supabase={supabase} aoAbrir={() => setAberto(false)} />
 
           {estado.falha ? <p className="text-xs text-destructive">Não foi possível buscar os alertas agora. A tela tenta de novo sozinha.</p> : null}
 

@@ -64,6 +64,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão. As views `quadro_cartoes` e `quadro_status_uso` servem às telas | status → etapa |
 | `email_envios` | registro do e-mail diário: um por empresa e por dia, com o resultado | — |
 | `monitoramento_consumo` | licitações que contaram no limite mensal de monitoramento da empresa (mês de apuração do Serpro). A view `monitoramento_situacao` mostra cada cartão com a situação do monitoramento | → `compras` |
+| `claude_tarefas`, `claude_envios` | tarefa agendada do Claude que a empresa ligou ao site (endereço de disparo, ligada ou não) e o registro de cada disparo (alerta ou teste, licitação, mensagens, motivos, situação, link da sessão, erro). A chave de disparo fica em `privado.claude_chaves`, sem acesso pela API | → `compras`, `chat_alertas` |
 
 As tabelas são criadas na etapa que as usa, não todas de uma vez.
 
@@ -79,7 +80,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
 - **Integrações:** Google Agenda e Drive.
-- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), alertas do chat (palavras-chave), quadro (colunas e status), notificações, usuários, excluir conta.
+- **Configurações:** empresa, UFs, segmentos, triagem (limites do score), alertas do chat (palavras-chave), tarefa do Claude (disparo no alerta urgente e registro dos envios), quadro (colunas e status), notificações, usuários, excluir conta.
 - **Admin:** segmentos, rodadas do coletor, organizações, monitoramento (robô, consumo do Serpro e limite de cada empresa).
 
 ## Plano em etapas
@@ -96,7 +97,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 8 | Integrações Google Agenda e Drive | Aprovar e ver evento e pastas criados |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
-| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1 e 11.2 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2 e 11.3 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 
 ## Decisões aprovadas
@@ -727,6 +728,26 @@ decisões técnicas.
     (`central-de-alertas.ts`, com `useSyncExternalStore`) de onde leem o sino, os selos e o
     chat. As palavras-chave ficam em `organizacoes.alerta_palavras` (até 30), editadas pelo
     responsável. Detalhes, limites e testes em `docs/MONITORAMENTO.md`.
+152. **Alerta urgente dispara a tarefa do Claude (11.3, 13/12/2026):** o dono do projeto trocou
+    o aviso por Telegram e e-mail pelo disparo de uma tarefa agendada na conta do Claude da
+    empresa, e assumiu a responsabilidade de mandar o texto da mensagem (caminho C da releitura
+    do contrato do Serpro), com as salvaguardas: só a mensagem do alerta, nunca o chat inteiro;
+    CPF mascarado; cada envio registrado. O disparo é o gatilho por API das tarefas do Claude
+    (`POST https://api.anthropic.com/v1/claude_code/routines/{id}/fire`, com a chave da tarefa
+    e o texto em `text`); o recurso está em prévia e pode mudar. Cada empresa guarda a sua
+    tarefa: o endereço em `claude_tarefas` e a chave em `privado.claude_chaves`, tabela sem
+    permissão para nenhum papel da API (nem a chave de serviço): só funções `security definer`
+    gravam, e só `claude_envios_pendentes` a entrega, ao robô que apresentar o passe do
+    agendador. O robô (`src/lib/monitoramento/claude.ts`, passo 5 da rodada) pede a fila, monta
+    o texto e grava o resultado (`claude_envios_gravar`); a falha do envio não derruba a rodada.
+    O banco decide o que enviar: alertas urgentes, ainda não vistos, criados depois de a tarefa
+    ser ligada, de mensagem com até 24 horas, juntando os da mesma licitação em um envio (até 5
+    mensagens); um alerta nunca é enviado duas vezes; até 3 tentativas em falha passageira e 20
+    disparos por hora por empresa (acima disso o envio fica registrado como não enviado).
+    Quando há envio pendente e nenhuma rodada a fazer, o agendador chama o robô só para os
+    envios (cabeçalho `x-so: envios`), sem consulta ao Serpro. Só o endereço oficial é aceito
+    (conferido no banco e de novo no robô, sem seguir redirecionamento). O site continua sem
+    IA: ele só entrega o alerta. Detalhes em `docs/MONITORAMENTO.md`.
 
 ## Identidade visual (09/12/2026)
 

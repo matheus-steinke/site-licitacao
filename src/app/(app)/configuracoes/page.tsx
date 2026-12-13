@@ -5,8 +5,10 @@ import Link from "next/link";
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { ExcluirConta } from "@/components/configuracoes/excluir-conta";
 import { BotaoEmailDeTeste, FormularioNotificacoes } from "@/components/configuracoes/notificacoes";
+import { TarefaDoClaude } from "@/components/configuracoes/tarefa-do-claude";
 import { BotaoEnviar } from "@/components/formulario/botao-enviar";
 import { FormularioAcao } from "@/components/formulario/formulario-acao";
+import { EnvioAoClaude } from "@/components/monitoramento/envio-ao-claude";
 import { CamposEmpresa } from "@/components/organizacao/campos-empresa";
 import { SeletorSegmentos } from "@/components/organizacao/seletor-segmentos";
 import { SeletorUfs } from "@/components/organizacao/seletor-ufs";
@@ -17,9 +19,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { codigoDaLicitacao } from "@/lib/codigo-da-licitacao";
 import { emailConfigurado } from "@/lib/email/app";
 import { formatarData, formatarDataHora } from "@/lib/formato";
 import { MAXIMO_DE_PALAVRAS, TAMANHO_DA_PALAVRA } from "@/lib/monitoramento/alertas-tela";
+import { lerEnvio } from "@/lib/monitoramento/claude-tela";
 import {
   exigirOrganizacao,
   listarSegmentosAtivos,
@@ -198,6 +202,79 @@ async function Notificacoes({
   );
 }
 
+/** A tarefa agendada do Claude que os alertas urgentes disparam (etapa 11.3) e os últimos envios. */
+async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono: boolean }) {
+  const supabase = await criarClienteServidor();
+  const [{ data: tarefa }, { data: envios }] = await Promise.all([
+    supabase.from("claude_tarefas").select("endereco, ligado, chave_em").eq("org_id", orgId).maybeSingle(),
+    supabase
+      .from("claude_envios")
+      .select("id, tipo, situacao, criado_em, concluido_em, sessao_url, erro, compra:compras(modalidade_nome, numero_compra, ano)")
+      .eq("org_id", orgId)
+      .order("id", { ascending: false })
+      .limit(8),
+  ]);
+  const agora = new Date();
+  return (
+    <Card id="tarefa-do-claude" className="scroll-mt-20">
+      <CardHeader>
+        <CardTitle>Tarefa do Claude</CardTitle>
+        <CardDescription>
+          Quando chega um alerta urgente do chat, o site dispara uma tarefa agendada na sua conta do Claude, que abre uma sessão e começa a preparar a resposta. Vai
+          só a mensagem do alerta (nunca o chat inteiro, nem CPF), e cada envio fica registrado aqui. O Claude não envia nada no portal: a resposta continua sendo
+          sua.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        {ehDono ? (
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+            <li>
+              No Claude, abra a tarefa em{" "}
+              <a href="https://claude.ai/code/routines" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">
+                claude.ai/code/routines
+              </a>{" "}
+              e escolha editar.
+            </li>
+            <li>Na linha do gatilho, clique em + e escolha API. Aparecem o endereço de disparo e o botão para gerar a chave.</li>
+            <li>Gere a chave e copie na hora: ela aparece uma vez só.</li>
+            <li>Cole o endereço e a chave abaixo, salve e clique em Enviar teste.</li>
+          </ol>
+        ) : null}
+        <TarefaDoClaude ehDono={ehDono} tarefa={tarefa ? { endereco: tarefa.endereco, ligado: tarefa.ligado, chaveEm: tarefa.chave_em } : null} />
+        {tarefa && ehDono ? <p className="text-xs text-muted-foreground">Chave guardada em {formatarDataHora(tarefa.chave_em)}.</p> : null}
+        <div className="flex flex-col gap-2 border-t pt-4">
+          <h3 className="text-sm font-medium">Últimos envios</h3>
+          {envios && envios.length > 0 ? (
+            <ul className="grid gap-2" data-testid="envios-ao-claude">
+              {envios.map((e) => {
+                const envio = lerEnvio(e.situacao, e.concluido_em ?? e.criado_em, e.sessao_url, e.erro);
+                return (
+                  <li key={e.id} className="rounded-lg border p-2.5 text-sm" data-testid="envio-registrado" data-tipo={e.tipo}>
+                    <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">
+                        {e.tipo === "teste" ? "Teste" : e.compra ? codigoDaLicitacao(e.compra.modalidade_nome, e.compra.numero_compra, e.compra.ano) : "Alerta urgente"}
+                      </span>
+                      <time dateTime={e.criado_em} className="tabular-nums">
+                        {formatarDataHora(e.criado_em)}
+                      </time>
+                    </p>
+                    {envio ? <EnvioAoClaude envio={envio} agora={agora} className="mt-1" /> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nenhum envio até agora.</p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Só os alertas urgentes disparam a tarefa, uma vez cada, com até 20 disparos por hora. O link da sessão abre para quem é dono da conta do Claude.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 async function CartaoExcluirConta({ orgId, empresa, ehDono }: { orgId: string; empresa: string; ehDono: boolean }) {
   const supabase = await criarClienteServidor();
   const { count } = await supabase.from("membros").select("user_id", { count: "exact", head: true }).eq("org_id", orgId);
@@ -363,6 +440,8 @@ export default async function PaginaConfiguracoes() {
             </FormularioAcao>
           </CardContent>
         </Card>
+
+        <CartaoDaTarefaDoClaude orgId={org.id} ehDono={ehDono} />
 
         <Card>
           <CardHeader>

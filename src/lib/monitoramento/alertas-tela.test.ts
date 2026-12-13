@@ -62,7 +62,16 @@ describe("lerAlerta", () => {
       codigo: "PE 90012/2026",
       orgao: "HOSPITAL UNIVERSITÁRIO",
       uf: "SC",
+      envio: null,
     });
+  });
+
+  it("traz a situação do envio ao Claude, com o link só quando é do Claude", () => {
+    const enviado = { ...LINHA, envio_situacao: "enviado", envio_em: "2026-12-14T17:00:05+00:00", envio_sessao_url: "https://claude.ai/code/session_01ABC", envio_erro: null };
+    expect(lerAlerta(enviado)?.envio).toEqual({ situacao: "enviado", em: "2026-12-14T17:00:05+00:00", sessaoUrl: "https://claude.ai/code/session_01ABC", erro: null });
+    expect(lerAlerta({ ...enviado, envio_sessao_url: "https://exemplo.com/sessao" })?.envio?.sessaoUrl).toBeNull();
+    expect(lerAlerta({ ...LINHA, envio_situacao: "falhou", envio_erro: " O Claude recusou a chave de disparo. " })?.envio).toEqual({ situacao: "falhou", em: null, sessaoUrl: null, erro: "O Claude recusou a chave de disparo." });
+    expect(lerAlerta({ ...LINHA, envio_situacao: "outra" })?.envio).toBeNull();
   });
 
   it("sem prazo escrito, não inventa prazo", () => {

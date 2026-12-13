@@ -6,11 +6,13 @@ import { toast } from "sonner";
 
 import { definirMonitoramento } from "@/app/(app)/monitoramento/actions";
 import { marcarAlertasComoVistos } from "@/components/monitoramento/alertas-ao-vivo";
+import { EnvioAoClaude } from "@/components/monitoramento/envio-ao-claude";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { descreverMotivos, ROTULO_DO_NIVEL, type NivelDoAlerta } from "@/lib/monitoramento/alertas";
 import { lerPrazoDoAlerta, textoDoPrazoDoAlerta, type PrazoNaTela } from "@/lib/monitoramento/alertas-tela";
+import { lerEnvio, type EnvioNaTela } from "@/lib/monitoramento/claude-tela";
 import {
   agruparPorDia,
   condicoesDoFiltro,
@@ -97,9 +99,11 @@ function Situacao({ situacao, consumo }: { situacao: SituacaoDoMonitoramento; co
 }
 
 /** O alerta que o robô gerou para uma mensagem (etapa 11.2). */
-type AlertaDoChat = { id: number; nivel: NivelDoAlerta; motivos: string[]; palavras: string[]; prazo: PrazoNaTela | null; visto: boolean };
+type AlertaDoChat = { id: number; nivel: NivelDoAlerta; motivos: string[]; palavras: string[]; prazo: PrazoNaTela | null; visto: boolean; envio: EnvioNaTela | null };
 
-const COLUNAS_DO_ALERTA = "id, mensagem_id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, visto_em";
+// "envio" é o disparo da tarefa do Claude que levou o alerta (etapa 11.3), quando houve.
+const COLUNAS_DO_ALERTA =
+  "id, mensagem_id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, visto_em, envio:claude_envios(situacao, criado_em, concluido_em, sessao_url, erro)";
 
 function Mensagem({
   mensagem,
@@ -164,6 +168,7 @@ function Mensagem({
               Marcar como visto
             </Button>
           )}
+          {alerta.envio ? <EnvioAoClaude envio={alerta.envio} agora={agora} className="basis-full" /> : null}
         </div>
       ) : null}
     </li>
@@ -444,6 +449,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
               palavras: a.palavras,
               prazo: lerPrazoDoAlerta(a.prazo_tipo, a.prazo_em, a.prazo_trecho),
               visto: a.visto_em !== null,
+              envio: a.envio ? lerEnvio(a.envio.situacao, a.envio.concluido_em ?? a.envio.criado_em, a.envio.sessao_url, a.envio.erro) : null,
             });
           }
           setAlertas(mapa);

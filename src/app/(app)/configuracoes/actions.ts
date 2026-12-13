@@ -9,6 +9,7 @@ import { obterUsuario } from "@/lib/auth";
 import { enviarConvite, enviarEmailDeTeste } from "@/lib/email/app";
 import { origemDoApp, prepararRevogacaoDoGoogle } from "@/lib/integracoes/app";
 import { lerPalavras } from "@/lib/monitoramento/alertas-tela";
+import { lerTarefa } from "@/lib/monitoramento/claude-tela";
 import { obterOrganizacao } from "@/lib/organizacao";
 import {
   salvarEmpresa,
@@ -117,6 +118,77 @@ export async function atualizarPalavrasDeAlerta(
         ? "Lista salva, sem palavras-chave. Valem só os alertas padrão."
         : `${lido.palavras.length === 1 ? "1 palavra-chave salva" : `${lido.palavras.length} palavras-chave salvas`}. Vale para as mensagens que chegarem a partir de agora.`,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Tarefa do Claude (etapa 11.3): o alerta urgente dispara a tarefa agendada da empresa
+// ---------------------------------------------------------------------------
+
+/** As funções claude_* do banco recusam com um texto para a pessoa; outros erros viram a mensagem geral. */
+function mensagemDoBanco(erro: { code?: string; message: string }): string {
+  return erro.code === "P0001" || erro.code === "42501" ? erro.message : FALHA;
+}
+
+/**
+ * Guarda o endereço e a chave de disparo da tarefa (só o responsável). A chave vai direto para a
+ * área fechada do banco: não volta para a tela, nem em caso de erro.
+ */
+export async function salvarTarefaDoClaude(_anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const endereco = String(formData.get("endereco") ?? "").slice(0, 300);
+  const chave = String(formData.get("chave") ?? "").slice(0, 600);
+  const ligado = formData.get("ligado") === "on";
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { erro: SEM_PERMISSAO };
+
+  const supabase = await criarClienteServidor();
+  const { data: guardada, error: erroDaLeitura } = await supabase.from("claude_tarefas").select("endereco").eq("org_id", atual.org.id).maybeSingle();
+  if (erroDaLeitura) {
+    console.error("[configuracoes] tarefa do Claude:", erroDaLeitura.message);
+    return { erro: FALHA };
+  }
+  const lido = lerTarefa(endereco, chave, guardada);
+  if ("erro" in lido) return { erro: lido.erro };
+
+  const { error } = await supabase.rpc("claude_tarefa_salvar", { p_endereco: lido.endereco, p_chave: lido.chave ?? undefined, p_ligado: ligado });
+  if (error) {
+    console.error("[configuracoes] salvar tarefa do Claude:", error.code, error.message);
+    return { erro: mensagemDoBanco(error) };
+  }
+  refresh();
+  return {
+    mensagem: ligado
+      ? "Tarefa salva. Os alertas urgentes que chegarem a partir de agora disparam o Claude. Use \"Enviar teste\" para conferir."
+      : "Tarefa salva, com o disparo desligado. Os alertas urgentes avisam só no site.",
+  };
+}
+
+/** Apaga o endereço e a chave da tarefa. O registro dos envios continua. */
+export async function removerTarefaDoClaude(): Promise<ResultadoSimples> {
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { ok: false, erro: SEM_PERMISSAO };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("claude_tarefa_remover");
+  if (error) {
+    console.error("[configuracoes] remover tarefa do Claude:", error.code, error.message);
+    return { ok: false, erro: mensagemDoBanco(error) };
+  }
+  refresh();
+  return { ok: true, mensagem: "Tarefa removida. Os alertas urgentes voltam a avisar só no site." };
+}
+
+export type TesteDoClaude = { ok: true; envioId: number } | { ok: false; erro: string };
+
+/** Pede um disparo de teste, que não leva mensagem de nenhum pregão. A tela acompanha o resultado. */
+export async function pedirTesteDoClaude(): Promise<TesteDoClaude> {
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { ok: false, erro: SEM_PERMISSAO };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("claude_teste_pedir");
+  if (error || typeof data !== "number") {
+    if (error) console.error("[configuracoes] teste da tarefa do Claude:", error.code, error.message);
+    return { ok: false, erro: error ? mensagemDoBanco(error) : FALHA };
+  }
+  return { ok: true, envioId: data };
 }
 
 export async function convidar(

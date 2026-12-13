@@ -70,6 +70,7 @@ export type Database = {
         Row: {
           compra_id: string
           criado_em: string
+          envio_id: number | null
           id: number
           mensagem_id: number
           motivos: string[]
@@ -86,6 +87,7 @@ export type Database = {
         Insert: {
           compra_id: string
           criado_em?: string
+          envio_id?: number | null
           id?: never
           mensagem_id: number
           motivos?: string[]
@@ -102,6 +104,7 @@ export type Database = {
         Update: {
           compra_id?: string
           criado_em?: string
+          envio_id?: number | null
           id?: never
           mensagem_id?: number
           motivos?: string[]
@@ -121,6 +124,13 @@ export type Database = {
             columns: ["compra_id"]
             isOneToOne: false
             referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_envio_id_fkey"
+            columns: ["envio_id"]
+            isOneToOne: false
+            referencedRelation: "claude_envios"
             referencedColumns: ["id"]
           },
           {
@@ -226,6 +236,110 @@ export type Database = {
             columns: ["compra_id"]
             isOneToOne: false
             referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      claude_envios: {
+        Row: {
+          compra_id: string | null
+          concluido_em: string | null
+          criado_em: string
+          erro: string | null
+          id: number
+          mensagens: number[]
+          motivos: string[]
+          org_id: string
+          pedido_por: string | null
+          sessao_url: string | null
+          situacao: string
+          tentado_em: string | null
+          tentativas: number
+          tipo: string
+        }
+        Insert: {
+          compra_id?: string | null
+          concluido_em?: string | null
+          criado_em?: string
+          erro?: string | null
+          id?: never
+          mensagens?: number[]
+          motivos?: string[]
+          org_id: string
+          pedido_por?: string | null
+          sessao_url?: string | null
+          situacao?: string
+          tentado_em?: string | null
+          tentativas?: number
+          tipo: string
+        }
+        Update: {
+          compra_id?: string | null
+          concluido_em?: string | null
+          criado_em?: string
+          erro?: string | null
+          id?: never
+          mensagens?: number[]
+          motivos?: string[]
+          org_id?: string
+          pedido_por?: string | null
+          sessao_url?: string | null
+          situacao?: string
+          tentado_em?: string | null
+          tentativas?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claude_envios_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "claude_envios_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      claude_tarefas: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          chave_em: string
+          endereco: string
+          ligado: boolean
+          ligado_em: string
+          org_id: string
+        }
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave_em?: string
+          endereco: string
+          ligado?: boolean
+          ligado_em?: string
+          org_id: string
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          chave_em?: string
+          endereco?: string
+          ligado?: boolean
+          ligado_em?: string
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claude_tarefas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -1065,6 +1179,7 @@ export type Database = {
           rodada_ok_em: string | null
           rodada_resumo: Json | null
           url_do_robo: string | null
+          url_do_site: string | null
         }
         Insert: {
           atualizado_em?: string
@@ -1074,6 +1189,7 @@ export type Database = {
           rodada_ok_em?: string | null
           rodada_resumo?: Json | null
           url_do_robo?: string | null
+          url_do_site?: string | null
         }
         Update: {
           atualizado_em?: string
@@ -1083,6 +1199,7 @@ export type Database = {
           rodada_ok_em?: string | null
           rodada_resumo?: Json | null
           url_do_robo?: string | null
+          url_do_site?: string | null
         }
         Relationships: []
       }
@@ -1797,6 +1914,10 @@ export type Database = {
           compra_id: string | null
           criado_em: string | null
           enviada_em: string | null
+          envio_em: string | null
+          envio_erro: string | null
+          envio_sessao_url: string | null
+          envio_situacao: string | null
           id: number | null
           item: string | null
           mensagem_id: number | null
@@ -2139,6 +2260,20 @@ export type Database = {
         }
         Returns: Json
       }
+      claude_envios_gravar: { Args: { p_resultados: Json }; Returns: Json }
+      claude_envios_pendentes: {
+        Args: { p_maximo?: number; p_passe: string }
+        Returns: Json
+      }
+      claude_tarefa_remover: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      claude_tarefa_salvar: {
+        Args: { p_chave?: string; p_endereco: string; p_ligado?: boolean }
+        Returns: undefined
+      }
+      claude_teste_pedir: { Args: Record<PropertyKey, never>; Returns: number }
       coletor_editais_pendentes: {
         Args: { p_limite?: number; p_versao: number }
         Returns: Json

@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin) e 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave) e 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -574,7 +574,7 @@ e a consulta, na view `oportunidades_aprovadas`.
 ## Monitoramento do chat (Compras.gov.br)
 
 O plano, as regras e o contrato estão em [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
-Resumo do que existe (partes 11.1 e 11.2):
+Resumo do que existe (partes 11.1 a 11.3):
 
 - **No cartão do Quadro,** a seção "Chat do pregão" mostra as mensagens da sessão e das
   diligências, destaca as dirigidas ao CNPJ da empresa e traz a chave "Monitorar"
@@ -595,22 +595,47 @@ Resumo do que existe (partes 11.1 e 11.2):
   cartão do Quadro e a lista do Monitoramento ganham um selo. As palavras-chave ficam em
   Configurações > Alertas do chat; o som e a notificação são escolhidos no painel do sino,
   em cada navegador. Para ouvir, o site precisa estar aberto em uma aba.
+- **Tarefa do Claude (alerta urgente):** o alerta urgente dispara uma tarefa agendada na conta
+  do Claude da empresa, que abre uma sessão e começa a preparar a resposta. O alerta, a
+  mensagem do chat e Configurações mostram se o envio saiu e o link da sessão. Veja
+  "Ligar a tarefa do Claude", abaixo.
 
 A tela nunca diz "sem novidades": mostra a hora da última conferência. Com a página aberta, o
 chat se atualiza sozinho a cada 10 segundos e a lista, a cada 20.
+
+### Ligar a tarefa do Claude
+
+Cada empresa liga a sua, em **Configurações > Tarefa do Claude** (só o responsável):
+
+1. No Claude, abra a tarefa em [claude.ai/code/routines](https://claude.ai/code/routines) e
+   escolha editar. A instrução da tarefa precisa dizer que o texto do disparo é o alerta a
+   tratar e que ela só prepara a resposta, sem enviar nada.
+2. Na linha do gatilho, clique em "+" e escolha "API". Aparecem o endereço de disparo e o
+   botão para gerar a chave. A chave aparece uma vez só.
+3. Cole o endereço e a chave em Configurações, salve e clique em **Enviar teste**. Em alguns
+   segundos a tela mostra "Enviado ao Claude" com o link da sessão, ou o motivo da falha.
+
+A chave fica em uma tabela fechada do banco (`privado.claude_chaves`) e não volta à tela; ela
+não vai para o git, para a Vercel nem para conversa com ninguém. Vai ao Claude só a mensagem
+do alerta (nunca o chat inteiro, nem CPF), uma vez por alerta, com até 20 disparos por hora
+por empresa, e cada envio fica registrado na mesma tela. O link "Chat no Licita Saúde" do
+texto usa `monitoramento_config.url_do_site` (já configurado em produção). O gatilho por API
+das tarefas do Claude está em prévia e pode mudar; os detalhes e o que foi testado estão em
+[`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
 
 ### Como o robô roda
 
 Dentro do Supabase, sem servidor novo: o agendador do banco (`pg_cron`, tarefa
 `monitoramento-tique`) dispara a cada 15 segundos e chama a Edge Function `monitorar`
 ([`supabase/functions/monitorar/`](supabase/functions/monitorar/index.ts)), que consulta o
-Serpro e grava as mensagens. A lógica está em
+Serpro, grava as mensagens, classifica os alertas e dispara a tarefa do Claude. A lógica está em
 [`src/lib/monitoramento/robo.ts`](src/lib/monitoramento/robo.ts) e o cliente da API, em
-[`src/lib/monitoramento/serpro.ts`](src/lib/monitoramento/serpro.ts) (os dois têm testes).
+[`src/lib/monitoramento/serpro.ts`](src/lib/monitoramento/serpro.ts); os alertas, em
+`alertas.ts`, e o disparo, em `claude.ts` (todos com testes).
 
 Para o robô funcionar, três coisas precisam estar no lugar:
 
-1. **A função publicada.** Depois de mudar `robo.ts`, `serpro.ts` ou a função, publique de
+1. **A função publicada.** Depois de mudar `robo.ts`, `serpro.ts`, `alertas.ts`, `claude.ts` ou a função, publique de
    novo: `supabase functions deploy monitorar --no-verify-jwt` (a função confere um passe que
    só o banco conhece; por isso não usa JWT).
 2. **As chaves do Serpro nos segredos das Edge Functions.** No painel do Supabase: Edge

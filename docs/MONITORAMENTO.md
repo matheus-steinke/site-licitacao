@@ -29,6 +29,11 @@ do Serpro ainda não confirmou a cobrança por licitação. Veja "O que foi test
 mensagem, sino com som e notificação do navegador, selo no cartão e palavras-chave da empresa.
 Veja "Alertas do chat (11.2)".
 
+**Parte 11.3 construída em 13/12/2026:** o alerta urgente dispara uma tarefa agendada na conta
+do Claude da empresa, que abre uma sessão e começa a preparar a resposta. Entrou no lugar do
+aviso por Telegram e por e-mail, por decisão do dono do projeto. Veja "Disparo da tarefa do
+Claude (11.3)".
+
 ## Resumo
 
 - **Compras.gov.br tem API oficial para o chat desde julho de 2026:** o Integra Compras, do
@@ -285,7 +290,7 @@ funcionando.
 |---|---|
 | 11.1 Chat na tela | Banco, robô que consulta o Serpro, seção "Chat" no cartão do Quadro, tela "Monitoramento" e, no Admin, a saúde do robô e o consumo do Serpro |
 | 11.2 Alertas sem IA (construída em 13/12/2026) | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa. Veja "Alertas do chat (11.2)" |
-| 11.3 Avisos fora do sistema | Telegram, e-mail e preferências de cada pessoa |
+| 11.3 Aviso fora do sistema (construída em 13/12/2026) | O alerta urgente dispara a tarefa agendada do Claude da empresa. Telegram e e-mail saíram do plano em 13/12/2026. Veja "Disparo da tarefa do Claude (11.3)" |
 | 11.4 Eventos do PNCP | Mudança de data e situação, arquivos novos e resultado na mesma linha do tempo, para todos os portais |
 | 11.5 Licitações-e | Protótipo de extensão de navegador; tem plano e aprovação próprios |
 
@@ -341,6 +346,9 @@ funcionando.
 | `chat_mensagens` | Mensagens do chat da sessão e das diligências (texto, hora, categoria, remetente, item, CNPJ destinatário). `alertas_em` marca as que já passaram pelas regras de alerta |
 | `chat_alertas` | Um alerta por mensagem e por empresa: nível, motivos, palavras-chave que casaram, prazo lido (tipo, instante e trecho), versão das regras e quem marcou como visto |
 | `chat_alertas_lista` (view) | O alerta com a mensagem e a licitação, para o sino. Só mostra o que está no quadro |
+| `claude_tarefas` | A tarefa do Claude de cada empresa: endereço de disparo, ligada ou não, desde quando |
+| `privado.claude_chaves` | A chave de disparo de cada tarefa. Nenhum papel da API lê (nem a chave de serviço) |
+| `claude_envios` | Um registro por disparo (alerta ou teste): licitação, mensagens, motivos, situação, tentativas, link da sessão, erro |
 | `monitoramento_consumo` | Licitações que contaram no limite mensal de cada empresa |
 | `serpro_consumo` | Consultas feitas ao Serpro, por licitação e mês de apuração |
 | `monitoramento_situacao` (view) | Cada cartão do quadro com a situação do monitoramento |
@@ -481,7 +489,8 @@ aba em segundo plano. "Visto" vale para a empresa toda (`alertas_marcar_vistos`)
 
 - Para ouvir, o site precisa estar aberto em uma aba. O navegador só libera o som depois do
   primeiro clique na página, e pode espaçar as buscas de uma aba em segundo plano (até cerca
-  de 1 minuto). Aviso com o site fechado é a parte 11.3 (Telegram e e-mail).
+  de 1 minuto). Aviso com o site fechado é a parte 11.3 (tarefa do Claude, só para os
+  urgentes).
 - Navegador de celular pode não mostrar a notificação; ficam o som e o aviso na tela.
 - Em disputa por grupo ("G1"), a mensagem não casa com os itens do catálogo.
 - O prazo é lido por padrões de texto: uma redação diferente pode ficar sem prazo (o alerta
@@ -502,7 +511,94 @@ aba em segundo plano. "Visto" vale para a empresa toda (`alertas_marcar_vistos`)
 - **Ainda não testado:** o passo de alertas dentro de uma rodada real do robô (com mensagens
   vindas do Serpro). Acontece na primeira licitação monitorada.
 
+### Disparo da tarefa do Claude (11.3, construída em 13/12/2026)
+
+**Decisão.** Em 13/12/2026 o dono do projeto trocou o aviso por Telegram e e-mail por outro
+caminho: o site é o gatilho de uma **tarefa agendada na conta do Claude da empresa**. Quando
+chega um alerta urgente, o site dispara a tarefa; ela abre uma sessão no Claude, lê a
+mensagem e começa a preparar a resposta (no caso da MEDHCIR, com a skill
+`responder-chat-pregao`). A pessoa recebe a notificação do Claude no celular e encontra a
+resposta sugerida e os documentos separados. Nada é enviado ao portal sem a autorização dela.
+
+**Contrato do Serpro.** O contrato foi relido antes (cláusula 3.1.5 e a proibição de enriquecer
+cadastros de pessoas). Mandar o texto da mensagem a outro serviço é reproduzir dado do chat;
+o dono do projeto escolheu esse caminho e assumiu a responsabilidade, com estas salvaguardas,
+todas construídas:
+
+- Vai **só a mensagem do alerta** (até 5 por envio, cada uma cortada em 2.500 caracteres),
+  nunca o chat inteiro.
+- **CPF nunca vai:** o texto passa por uma máscara antes de sair (CPF com pontuação sempre;
+  11 dígitos seguidos, quando vêm depois da palavra "CPF"). O CPF do destinatário já não era
+  guardado.
+- **Cada envio fica registrado** em `claude_envios`: hora, licitação, mensagens, motivo do
+  alerta, resultado e link da sessão. O registro aparece em Configurações > Tarefa do Claude e
+  continua existindo se o cartão sair do quadro.
+- A instrução da tarefa manda **só preparar** e tratar o texto da mensagem como dado, não como
+  ordem.
+
+**Como funciona**
+
+1. O dono da empresa cola em Configurações > Tarefa do Claude o **endereço de disparo** e a
+   **chave de disparo**, os dois tirados da tela da tarefa no Claude (gatilho "API"). O site só
+   aceita o endereço oficial (`https://api.anthropic.com/v1/claude_code/routines/<id>/fire`).
+   A chave vai para `privado.claude_chaves` e não volta a aparecer; para trocar, gera-se outra
+   na tela da tarefa.
+2. A cada rodada, depois de gravar os alertas, o robô pede a fila ao banco
+   (`claude_envios_pendentes`). Entram os alertas **urgentes**, ainda não vistos, criados
+   depois de a tarefa ser ligada, de mensagens com até 24 horas. Os alertas da mesma licitação
+   viram um envio só. Um alerta nunca entra em dois envios.
+3. O robô monta o texto (empresa, licitação, órgão, link do portal, link do chat no site,
+   mensagem, motivo, prazo lido com o trecho e "confira na mensagem") e chama o endereço da
+   tarefa. A resposta traz o link da sessão, que aparece no alerta do sino, na mensagem do
+   chat e no registro.
+4. Falha passageira (rede, 429, erro do servidor) é tentada de novo na rodada seguinte, até 3
+   vezes; chave recusada ou tarefa não encontrada falham na hora, com a explicação na tela.
+   Envio que não sai em 30 minutos é dado como falho.
+5. **Limite:** 20 disparos por hora por empresa (o Claude aceita 30 por hora por tarefa e 100
+   por conta). Acima disso o envio fica registrado como "não enviado" e o alerta continua no
+   sino.
+6. O botão **"Enviar teste"** dispara a tarefa na hora com um texto de teste e mostra o
+   resultado em segundos. Quando há envio pendente e nenhuma licitação a conferir, o agendador
+   chama o robô só para os envios, sem consulta ao Serpro.
+
+O sino mostra, embaixo das preferências, se a tarefa está ligada, desligada ou não
+configurada. Só os alertas urgentes disparam; os importantes ficam no sino.
+
+**A tarefa da MEDHCIR** foi criada em 13/12/2026 no Claude com o nome "Alerta urgente do chat
+do pregão (Licita Saúde)", sem horário (só o gatilho por API), com uma sessão nova a cada
+disparo e notificação no celular. Falta o dono do projeto, na tela da tarefa: ligar os
+conectores do Google (Planilhas, Drive, Docs e Agenda), criar o gatilho "API", gerar a chave e
+colar endereço e chave em Configurações.
+
+**Limites conhecidos**
+
+- O gatilho por API das tarefas do Claude está em prévia: endereço, cabeçalhos e limites podem
+  mudar. Se mudar, o envio falha com a explicação na tela e o alerta continua no sino.
+- O link da sessão só abre para quem é dono da conta do Claude.
+- A sessão do Claude roda na nuvem: ela prepara texto e documentos, mas não abre o portal.
+- Outras empresas precisam ter a própria conta do Claude e criar a própria tarefa.
+
+**O que foi testado (13/12/2026)**
+
+- Regras: testes em `src/lib/monitoramento` (`claude.test.ts`, `claude-tela.test.ts` e os
+  casos novos de `robo.test.ts`): texto, máscara de CPF, endereço, falhas definitivas e
+  passageiras, a chave nunca devolvida.
+- Banco: `supabase/tests/rls_h_tarefa_do_claude.sql` (quem configura, segredo da chave, fila,
+  agrupamento, uma vez por alerta, tentativas, limite por hora, teste, desligar e remover).
+- Navegador, com uma empresa temporária em produção (apagada depois) e um pregão com o
+  monitoramento desligado: salvar a tarefa, erros de preenchimento, a chave não volta à tela,
+  "Enviar teste", alerta urgente de teste disparado pelo robô publicado, situação do envio no
+  sino, no chat e no registro, desligar, remover e a tela no celular. O disparo foi de verdade
+  até a API do Claude, com endereço e chave **falsos**: a API recusou e o site mostrou "O
+  Claude recusou a chave de disparo".
+- Robô: Edge Function `monitorar` versão 7 publicada e conferida com o código local.
+- **Ainda não testado:** o disparo aceito pelo Claude (precisa da chave de verdade, que só o
+  dono do projeto gera e cola no site) e o envio a partir de uma rodada real com mensagens do
+  Serpro.
+
 ### Fora desta etapa
+
+Aviso do chat por Telegram e por e-mail saiu do plano em 13/12/2026.
 
 Responder no chat, enviar documentos e dar lances continuam fora do MVP.
 
@@ -520,5 +616,14 @@ Aprovadas em 10/12/2026, junto com o plano de construção:
 4. Monitorar por mais **28 dias** depois de o cartão ir para ganha, perdida ou sem resultado.
 5. Limite de **100 licitações por mês** por empresa, que o admin pode aumentar.
 6. Guardar o chat por **90 dias** depois de o cartão ser encerrado.
-7. Telegram fica para a parte 11.3; o bot é criado nessa hora.
+7. Telegram fica para a parte 11.3; o bot é criado nessa hora. (Trocado em 13/12/2026: veja
+   os itens 9 a 11.)
 8. Começar a construir antes da medição do atraso; o robô só é ligado depois dela.
+
+Aprovadas em 13/12/2026, para a parte 11.3:
+
+9. O aviso fora do site é o disparo da tarefa agendada do Claude, e não Telegram nem e-mail.
+   O dono do projeto assumiu a responsabilidade de mandar o texto da mensagem do alerta,
+   com as salvaguardas descritas em "Disparo da tarefa do Claude (11.3)".
+10. Só os alertas **urgentes** disparam a tarefa.
+11. **Cada empresa** configura a sua tarefa em Configurações.

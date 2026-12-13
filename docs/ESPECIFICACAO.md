@@ -135,7 +135,11 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
   - As palavras-chave são da empresa (até 30), cadastradas pelo responsável em Configurações.
   - O prazo só aparece quando está escrito na mensagem, sempre com o trecho de onde saiu e o aviso "confira na mensagem". O sistema não calcula prazo em dias (úteis ou corridos).
   - "Visto" vale para a empresa toda. O som e a notificação do navegador são escolhidos por navegador (tudo, só urgentes, nada).
-- Avisos no sistema (som e notificação), no celular e por e-mail.
+- Avisos no sistema (som e notificação) e, para os alertas urgentes, disparo de uma tarefa agendada na conta do Claude da empresa (decisão do dono do projeto em 13/12/2026, no lugar do aviso no celular e por e-mail; construído em 13/12/2026).
+  - O site é o gatilho: quando chega um alerta urgente, ele dispara a tarefa, que abre uma sessão no Claude da empresa e começa a preparar a resposta. Os alertas importantes ficam só no sino.
+  - Cada empresa configura a sua tarefa em Configurações (endereço e chave de disparo). A chave fica guardada no banco, fora do alcance das telas, e não volta a aparecer.
+  - Vai só a mensagem do alerta, nunca o chat inteiro, e nunca CPF. Cada envio fica registrado (hora, licitação, motivo e resultado). Cada alerta é enviado uma vez, com até 20 disparos por hora por empresa.
+  - A tarefa só prepara: nada é enviado ao portal sem a autorização da pessoa. A classificação dos alertas continua sem IA; a IA fica na conta do Claude da empresa, fora do site.
 - Compras.gov.br pela API oficial (Integra Compras, do Serpro), contratada em 10/12/2026. É monitorada toda licitação aprovada, a partir do dia da disputa, enquanto o cartão estiver em andamento e por mais 28 dias depois de ir para ganha, perdida ou sem resultado; cada cartão tem uma chave para ligar ou desligar à mão. Limite de 100 licitações por empresa a cada mês de apuração do Serpro, que o admin da plataforma pode mudar. O chat fica guardado até 90 dias depois de o cartão ser encerrado.
 - A tela mostra sempre a hora da última conferência; nunca afirma que não há novidades.
 - O chat pode ser filtrado (pedido pelo dono do projeto em 11/12/2026, para pregões com muitos itens): só as mensagens dirigidas à empresa; por item ou grupo, com sugestão dos itens que casaram com o catálogo; sem as mensagens de fornecedores; e por texto. No filtro por item continuam aparecendo as mensagens gerais e as dirigidas à empresa.
@@ -156,7 +160,7 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Fora deste item: sincronização com planilhas externas, resumo da próxima ação por IA e histórico de quem moveu cada cartão.
 
 ## Fora do MVP (não fazer agora; deixe pontos de extensão)
-IA/LLM, montagem de proposta, cadastro em portais de disputa, robô de lances, gestão de atas e empenhos (saldo, consumo, pedidos), cobrança/assinatura (só deixe o campo "plano" na organização). O acompanhamento do pós-disputa pelo quadro (item 12) e pelo monitoramento (item 11) deixou de estar fora.
+IA/LLM, montagem de proposta, cadastro em portais de disputa, robô de lances, gestão de atas e empenhos (saldo, consumo, pedidos), cobrança/assinatura (só deixe o campo "plano" na organização). O acompanhamento do pós-disputa pelo quadro (item 12) e pelo monitoramento (item 11) deixou de estar fora. Aviso do chat por Telegram e por e-mail fica fora (13/12/2026): o aviso fora do site é o disparo da tarefa do Claude, que não põe IA dentro do site.
 
 ## Requisitos gerais
 - Interface responsiva (funcionar bem no celular), simples e rápida.
