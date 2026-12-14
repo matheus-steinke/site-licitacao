@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ChatDoPregao } from "@/components/monitoramento/chat-do-pregao";
+import { LinhaDoTempoDoCartao } from "@/components/quadro/linha-do-tempo";
 import type { CamposEditaveis } from "@/components/quadro/quadro";
 import { buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -281,6 +282,13 @@ export function PainelDoCartao({
                 Chat do pregão
               </h3>
               <ChatDoPregao key={cartao.id} oportunidadeId={cartao.id} cnpjDaEmpresa={cnpjDaEmpresa} className="max-h-112" />
+            </section>
+
+            <section className="border-t px-4 py-4" aria-labelledby="painel-linha-titulo">
+              <h3 id="painel-linha-titulo" className="mb-2 text-xs font-medium text-muted-foreground">
+                Linha do tempo no PNCP
+              </h3>
+              <LinhaDoTempoDoCartao key={cartao.id} oportunidadeId={cartao.id} cnpjDaEmpresa={cnpjDaEmpresa} />
             </section>
 
             <dl className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 border-t px-4 py-4 text-sm">

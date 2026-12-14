@@ -20,7 +20,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 8 | Integrações Google Agenda e Drive | Pronta |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS completos | Pronta |
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
-| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave) e 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
+| 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 
 ## Stack
@@ -81,6 +81,7 @@ como segredo do GitHub Actions.
 | `pnpm triagem` | Compara as licitações com o catálogo de cada organização (veja a seção Triagem) |
 | `pnpm editais` | Lê o edital das licitações abertas e guarda os alertas e os trechos (veja Leitura do edital) |
 | `pnpm publicadores` | Busca no PNCP quem publicou as licitações sem link do portal da disputa (veja a seção Busca) |
+| `pnpm eventos` | Confere no PNCP as licitações que estão no Quadro (data, situação, arquivos, resultado dos itens) e cria os alertas (veja Monitoramento) |
 | `pnpm integracoes` | Sincroniza Google Agenda e Drive de cada organização (veja a seção Integrações) |
 | `pnpm email-diario` | Envia o e-mail diário das empresas que estão na hora (veja a seção E-mails) |
 | `pnpm validar-serpro` | Confere as chaves do Integra Compras e mede o atraso do chat do Compras.gov (validação da etapa 11; veja `docs/MONITORAMENTO.md`) |
@@ -262,6 +263,11 @@ global: coleta uma vez e todos os clientes enxergam.
    fica marcada como **"Excluída do PNCP"** e não é mais conferida.
 4. **Registra a rodada** em `coletor_rodadas` e cada falha em `coletor_erros`. O painel
    Admin > Rodadas do coletor mostra tudo.
+
+Depois da coleta, o mesmo agendamento roda os outros passos: triagem, leitura dos editais,
+"Quem publicou", **eventos do PNCP** (`pnpm eventos`: confere as licitações que estão no
+Quadro de alguma empresa, também depois da disputa, e cria os alertas do sino; até 12 minutos
+por rodada) e integrações.
 
 Cuidados com o PNCP, que cai com frequência:
 
@@ -574,7 +580,7 @@ e a consulta, na view `oportunidades_aprovadas`.
 ## Monitoramento do chat (Compras.gov.br)
 
 O plano, as regras e o contrato estão em [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).
-Resumo do que existe (partes 11.1 a 11.3):
+Resumo do que existe (partes 11.1 a 11.4):
 
 - **No cartão do Quadro,** a seção "Chat do pregão" mostra as mensagens da sessão e das
   diligências, destaca as dirigidas ao CNPJ da empresa e traz a chave "Monitorar"
@@ -595,6 +601,15 @@ Resumo do que existe (partes 11.1 a 11.3):
   cartão do Quadro e a lista do Monitoramento ganham um selo. As palavras-chave ficam em
   Configurações > Alertas do chat; o som e a notificação são escolhidos no painel do sino,
   em cada navegador. Para ouvir, o site precisa estar aberto em uma aba.
+- **Linha do tempo no PNCP (cartão do Quadro, todos os portais):** depois da disputa, o
+  coletor continua conferindo no PNCP, a cada 2 horas, as licitações que estão no Quadro (em
+  andamento, ou encerradas há até 28 dias). O painel do cartão mostra, resumido: resultado
+  (uma linha por dia, que abre com os itens, o vencedor e o valor, com os itens do catálogo e
+  as vitórias da empresa em destaque), mudança de data e de situação (antes e depois),
+  arquivos e resultado corrigido pelo órgão, e a hora da última conferência. Mudança de data,
+  de situação, arquivo publicado depois da aprovação e resultado em item do catálogo viram
+  alerta "importante" no sino (não disparam a tarefa do Claude). O site não move o cartão
+  sozinho. É o passo "Eventos do PNCP" do coletor (`pnpm eventos`).
 - **Tarefa do Claude (alerta urgente):** o alerta urgente dispara uma tarefa agendada na conta
   do Claude da empresa, que abre uma sessão e começa a preparar a resposta. O alerta, a
   mensagem do chat e Configurações mostram se o envio saiu e o link da sessão. Veja

@@ -93,12 +93,12 @@ export function AlertasAoVivo() {
 
       tocarSom(aviso.som);
       const texto = textoDoAviso(aviso.novos, agora);
-      const destino = texto.oportunidadeId ? `/monitoramento?id=${texto.oportunidadeId}` : "/monitoramento";
+      const destino = texto.destino.href;
       const urgente = aviso.som === "urgente";
       (urgente ? toast.error : toast.warning)(texto.titulo, {
         description: texto.corpo,
         duration: urgente ? 60_000 : 15_000,
-        action: { label: "Abrir o chat", onClick: () => router.push(destino) },
+        action: { label: texto.destino.rotulo, onClick: () => router.push(destino) },
       });
       if (typeof Notification !== "undefined" && Notification.permission === "granted") {
         try {

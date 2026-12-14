@@ -71,8 +71,9 @@ export type Database = {
           compra_id: string
           criado_em: string
           envio_id: number | null
+          evento_id: number | null
           id: number
-          mensagem_id: number
+          mensagem_id: number | null
           motivos: string[]
           nivel: string
           org_id: string
@@ -80,6 +81,7 @@ export type Database = {
           prazo_em: string | null
           prazo_tipo: string | null
           prazo_trecho: string | null
+          quantidade: number
           regras: number
           visto_em: string | null
           visto_por: string | null
@@ -88,8 +90,9 @@ export type Database = {
           compra_id: string
           criado_em?: string
           envio_id?: number | null
+          evento_id?: number | null
           id?: never
-          mensagem_id: number
+          mensagem_id?: number | null
           motivos?: string[]
           nivel: string
           org_id: string
@@ -97,6 +100,7 @@ export type Database = {
           prazo_em?: string | null
           prazo_tipo?: string | null
           prazo_trecho?: string | null
+          quantidade?: number
           regras?: number
           visto_em?: string | null
           visto_por?: string | null
@@ -105,8 +109,9 @@ export type Database = {
           compra_id?: string
           criado_em?: string
           envio_id?: number | null
+          evento_id?: number | null
           id?: never
-          mensagem_id?: number
+          mensagem_id?: number | null
           motivos?: string[]
           nivel?: string
           org_id?: string
@@ -114,6 +119,7 @@ export type Database = {
           prazo_em?: string | null
           prazo_tipo?: string | null
           prazo_trecho?: string | null
+          quantidade?: number
           regras?: number
           visto_em?: string | null
           visto_por?: string | null
@@ -131,6 +137,13 @@ export type Database = {
             columns: ["envio_id"]
             isOneToOne: false
             referencedRelation: "claude_envios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "compra_eventos"
             referencedColumns: ["id"]
           },
           {
@@ -611,6 +624,7 @@ export type Database = {
       }
       compra_eventos: {
         Row: {
+          alertas_em: string | null
           chave: string
           compra_id: string
           criado_em: string
@@ -622,6 +636,7 @@ export type Database = {
           tipo: string
         }
         Insert: {
+          alertas_em?: string | null
           chave: string
           compra_id: string
           criado_em?: string
@@ -633,6 +648,7 @@ export type Database = {
           tipo: string
         }
         Update: {
+          alertas_em?: string | null
           chave?: string
           compra_id?: string
           criado_em?: string
@@ -2006,6 +2022,9 @@ export type Database = {
           envio_erro: string | null
           envio_sessao_url: string | null
           envio_situacao: string | null
+          evento_detalhes: Json | null
+          evento_id: number | null
+          evento_tipo: string | null
           id: number | null
           item: string | null
           mensagem_id: number | null
@@ -2022,6 +2041,7 @@ export type Database = {
           prazo_em: string | null
           prazo_tipo: string | null
           prazo_trecho: string | null
+          quantidade: number | null
           texto: string | null
           tipo_remetente: number | null
           uf: string | null
@@ -2033,6 +2053,13 @@ export type Database = {
             columns: ["compra_id"]
             isOneToOne: false
             referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_alertas_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: false
+            referencedRelation: "compra_eventos"
             referencedColumns: ["id"]
           },
           {
@@ -2365,6 +2392,10 @@ export type Database = {
       coletor_editais_pendentes: {
         Args: { p_limite?: number; p_versao: number }
         Returns: Json
+      }
+      coletor_eventos_alertar: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       coletor_eventos_gravar: {
         Args: { p_compra: string; p_dados: Json }

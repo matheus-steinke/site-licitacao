@@ -1,9 +1,11 @@
-// Alertas do chat na tela (etapa 11.2): o que o sino, o selo do cartão e o chat mostram.
+// Alertas na tela (etapas 11.2 e 11.4b): o que o sino, o selo do cartão e o chat mostram. O
+// alerta vem de uma mensagem do chat do pregão ou de um evento do PNCP.
 // Só contas e textos, sem rede: quem busca no banco é o componente AlertasAoVivo.
 
 import { codigoDaLicitacao } from "../codigo-da-licitacao";
-import { quandoEOPrazo, quantoFalta, ROTULO_DO_PRAZO, type NivelDoAlerta, type TipoDoPrazo } from "./alertas";
+import { descreverMotivos, quandoEOPrazo, quantoFalta, ROTULO_DO_PRAZO, type NivelDoAlerta, type TipoDoPrazo } from "./alertas";
 import { lerEnvio, type EnvioNaTela } from "./claude-tela";
+import { TEXTO_DO_MOTIVO_DO_PNCP, textoDoAlertaDeEvento, type MotivoDoPncp } from "./linha-do-tempo";
 
 export type PrazoNaTela = { tipo: TipoDoPrazo; em: string | null; trecho: string };
 
@@ -15,8 +17,13 @@ export type AlertaNaTela = {
   palavras: string[];
   prazo: PrazoNaTela | null;
   criadoEm: string;
-  mensagemId: number;
+  /** A mensagem do chat que gerou o alerta. null = o alerta veio de um evento do PNCP. */
+  mensagemId: number | null;
+  /** O tipo do evento do PNCP que gerou o alerta ("arquivo", "resultado"…). null = alerta do chat. */
+  evento: string | null;
+  /** Hora da mensagem ou do evento. */
   enviadaEm: string;
+  /** O texto da mensagem; no alerta de evento, a frase que resume o evento. */
   texto: string;
   item: string | null;
   oportunidadeId: string;
@@ -30,7 +37,7 @@ export type AlertaNaTela = {
 
 /** Colunas pedidas à view chat_alertas_lista. */
 export const COLUNAS_DO_ALERTA =
-  "id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, criado_em, mensagem_id, enviada_em, texto, item, oportunidade_id, modalidade_nome, numero_compra, ano, uf, orgao_razao_social, envio_situacao, envio_em, envio_sessao_url, envio_erro";
+  "id, nivel, motivos, palavras, prazo_tipo, prazo_em, prazo_trecho, criado_em, mensagem_id, enviada_em, texto, item, oportunidade_id, modalidade_nome, numero_compra, ano, uf, orgao_razao_social, envio_situacao, envio_em, envio_sessao_url, envio_erro, evento_id, evento_tipo, evento_detalhes, quantidade";
 
 /** Uma linha da view chat_alertas_lista (numa view, todas as colunas vêm como opcionais). */
 export type LinhaDoAlerta = {
@@ -56,6 +63,10 @@ export type LinhaDoAlerta = {
   envio_em?: string | null;
   envio_sessao_url?: string | null;
   envio_erro?: string | null;
+  evento_id?: number | null;
+  evento_tipo?: string | null;
+  evento_detalhes?: unknown;
+  quantidade?: number | null;
 };
 
 function ehTipoDoPrazo(valor: string | null): valor is TipoDoPrazo {
@@ -69,25 +80,46 @@ export function lerPrazoDoAlerta(tipo: string | null, em: string | null, trecho:
 
 /** Converte a linha do banco. null = linha incompleta (não deveria acontecer). */
 export function lerAlerta(linha: LinhaDoAlerta): AlertaNaTela | null {
-  if (linha.id === null || linha.mensagem_id === null || !linha.oportunidade_id || !linha.enviada_em || !linha.criado_em) return null;
+  if (linha.id === null || !linha.oportunidade_id || !linha.enviada_em || !linha.criado_em) return null;
   if (linha.nivel !== "urgente" && linha.nivel !== "importante") return null;
+  const evento = linha.evento_id != null ? (linha.evento_tipo ?? "") : null;
+  if (linha.mensagem_id === null && evento === null) return null;
+  const motivos = linha.motivos ?? [];
   return {
     id: linha.id,
     nivel: linha.nivel,
-    motivos: linha.motivos ?? [],
+    motivos,
     palavras: linha.palavras ?? [],
     prazo: lerPrazoDoAlerta(linha.prazo_tipo, linha.prazo_em, linha.prazo_trecho),
     criadoEm: linha.criado_em,
     mensagemId: linha.mensagem_id,
+    evento,
     enviadaEm: linha.enviada_em,
-    texto: linha.texto ?? "",
-    item: linha.item,
+    texto: evento !== null ? textoDoAlertaDeEvento(evento, linha.evento_detalhes, linha.item, linha.quantidade ?? 1, motivos) : (linha.texto ?? ""),
+    // No alerta que junta vários itens, o número do primeiro item não diz nada.
+    item: evento !== null && (linha.quantidade ?? 1) > 1 ? null : linha.item,
     oportunidadeId: linha.oportunidade_id,
     codigo: codigoDaLicitacao(linha.modalidade_nome, linha.numero_compra, linha.ano),
     orgao: linha.orgao_razao_social ?? "Órgão não informado",
     uf: linha.uf,
     envio: lerEnvio(linha.envio_situacao, linha.envio_em, linha.envio_sessao_url, linha.envio_erro),
   };
+}
+
+/** Por que virou alerta: "dirigida à sua empresa · palavra-chave: amostra" ou "resultado em item do seu catálogo". */
+export function descreverMotivosDoAlerta(alerta: Pick<AlertaNaTela, "motivos" | "palavras" | "evento">): string {
+  if (alerta.evento === null) return descreverMotivos(alerta.motivos, alerta.palavras);
+  return alerta.motivos
+    .filter((motivo): motivo is MotivoDoPncp => motivo in TEXTO_DO_MOTIVO_DO_PNCP)
+    .map((motivo) => TEXTO_DO_MOTIVO_DO_PNCP[motivo])
+    .join(" · ");
+}
+
+/** Para onde o alerta leva: o chat da licitação, ou o cartão no Quadro (linha do tempo). */
+export function destinoDoAlerta(alerta: Pick<AlertaNaTela, "evento" | "oportunidadeId">): { href: string; rotulo: string } {
+  return alerta.evento === null
+    ? { href: `/monitoramento?id=${alerta.oportunidadeId}`, rotulo: "Abrir o chat" }
+    : { href: `/quadro?cartao=${alerta.oportunidadeId}`, rotulo: "Abrir o cartão" };
 }
 
 export type ContagemDeAlertas = { urgentes: number; importantes: number };
@@ -184,8 +216,8 @@ export function textoDoPrazoDoAlerta(prazo: PrazoNaTela | null, agora: Date): { 
 }
 
 /** O texto da notificação do navegador (e do aviso na tela) para os alertas novos. */
-export function textoDoAviso(novos: readonly AlertaNaTela[], agora: Date): { titulo: string; corpo: string; oportunidadeId: string | null } {
-  if (novos.length === 0) return { titulo: "", corpo: "", oportunidadeId: null };
+export function textoDoAviso(novos: readonly AlertaNaTela[], agora: Date): { titulo: string; corpo: string; oportunidadeId: string | null; destino: { href: string; rotulo: string } } {
+  if (novos.length === 0) return { titulo: "", corpo: "", oportunidadeId: null, destino: { href: "/monitoramento", rotulo: "Abrir o chat" } };
   // O urgente mais novo é o que aparece; os outros entram na contagem.
   const principal = novos.find((a) => a.nivel === "urgente") ?? novos[0];
   const rotulo = principal.nivel === "urgente" ? "Urgente" : "Importante";
@@ -203,6 +235,7 @@ export function textoDoAviso(novos: readonly AlertaNaTela[], agora: Date): { tit
     titulo: `${rotulo}: ${principal.codigo} · ${encurtar(principal.orgao, 60)}`,
     corpo,
     oportunidadeId: mesmaLicitacao ? principal.oportunidadeId : null,
+    destino: mesmaLicitacao ? destinoDoAlerta(principal) : principal.evento === null ? { href: "/monitoramento", rotulo: "Abrir o chat" } : { href: "/quadro", rotulo: "Abrir o Quadro" },
   };
 }
 

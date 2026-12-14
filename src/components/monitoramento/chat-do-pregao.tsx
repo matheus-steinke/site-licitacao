@@ -434,6 +434,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
           .from("chat_alertas")
           .select(COLUNAS_DO_ALERTA)
           .eq("compra_id", nova.compraId)
+          .not("mensagem_id", "is", null)
           .order("id", { ascending: false })
           .limit(500);
         if (minha !== geracao.current) return;
@@ -441,7 +442,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
         else {
           const mapa = new Map<number, AlertaDoChat>();
           for (const a of doBanco) {
-            if (a.nivel !== "urgente" && a.nivel !== "importante") continue;
+            if (a.mensagem_id === null || (a.nivel !== "urgente" && a.nivel !== "importante")) continue;
             mapa.set(a.mensagem_id, {
               id: a.id,
               nivel: a.nivel,

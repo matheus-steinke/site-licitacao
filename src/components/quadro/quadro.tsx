@@ -1,7 +1,7 @@
 "use client";
 
 import { AlarmClock, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -147,6 +147,13 @@ export function Quadro({
   const [arrastando, setArrastando] = useState<string | null>(null);
   const [sobre, setSobre] = useState<string | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
+  // O sino leva para /quadro?cartao=...: o cartão pedido abre (também com o Quadro já aberto).
+  const pedido = useSearchParams().get("cartao");
+  const [doEndereco, setDoEndereco] = useState<string | null>(null);
+  if (pedido !== doEndereco) {
+    setDoEndereco(pedido);
+    if (pedido && cartoes.some((cartao) => cartao.id === pedido)) setAberto(pedido);
+  }
   const [escolha, setEscolha] = useState<{ cartaoId: string; etapaId: string } | null>(null);
   const [agora, setAgora] = useState(() => new Date());
   const hoje = diaDe(agora);
@@ -406,7 +413,11 @@ export function Quadro({
         cnpjDaEmpresa={cnpjDaEmpresa}
         hoje={hoje}
         salvando={cartaoAberto ? salvando.has(cartaoAberto.id) : false}
-        aoFechar={() => setAberto(null)}
+        aoFechar={() => {
+          setAberto(null);
+          // Tira o ?cartao= do endereço, para o mesmo alerta poder abrir o cartão de novo.
+          if (pedido) window.history.replaceState(null, "", "/quadro");
+        }}
         aoMover={(statusId) => (cartaoAberto ? mover(cartaoAberto.id, statusId) : undefined)}
         aoEditar={(campos, mensagem) => (cartaoAberto ? editar(cartaoAberto.id, campos, mensagem) : undefined)}
       />

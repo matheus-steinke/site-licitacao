@@ -59,6 +59,15 @@ async function principal() {
       `${resumo.erros} com erro` +
       (resumo.interrompida ? `; parou porque ${resumo.interrompida}` : ""),
   );
+  // Os eventos novos viram alerta no sino das empresas que têm a licitação no quadro. Se falhar
+  // aqui, os eventos continuam marcados como pendentes e a próxima rodada avisa.
+  const { data: alertas, error: erroDosAlertas } = await supabase.rpc("coletor_eventos_alertar");
+  if (erroDosAlertas) {
+    console.error(`eventos: falha ao criar os alertas: ${erroDosAlertas.message}`);
+    process.exitCode = 1;
+  } else if (alertas) {
+    console.log(`eventos: ${alertas} alerta(s) criado(s) para as empresas.`);
+  }
   // Falha em tudo o que tentou = PNCP ou banco fora do ar: o passo termina em erro.
   if (resumo.erros > 0 && resumo.conferidas === 0) process.exitCode = 1;
 }

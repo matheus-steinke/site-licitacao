@@ -9,8 +9,10 @@ import { CHAVE_DA_PREFERENCIA, marcarAlertasComoVistos } from "@/components/moni
 import { EnvioAoClaude } from "@/components/monitoramento/envio-ao-claude";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { descreverMotivos, ROTULO_DO_NIVEL } from "@/lib/monitoramento/alertas";
+import { ROTULO_DO_NIVEL } from "@/lib/monitoramento/alertas";
 import {
+  descreverMotivosDoAlerta,
+  destinoDoAlerta,
   lerPreferencia,
   PREFERENCIAS_DE_AVISO,
   SEM_ALERTAS,
@@ -44,7 +46,7 @@ export function SeloDeAlertas({ oportunidadeId, className }: { oportunidadeId: s
     <span
       data-testid="selo-de-alertas"
       data-nivel={urgente ? "urgente" : "importante"}
-      title={`Alertas do chat ainda não vistos: ${textoDaContagem(contagem)}`}
+      title={`Alertas ainda não vistos: ${textoDaContagem(contagem)}`}
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2 py-px text-xs font-semibold",
         urgente ? "bg-destructive text-white" : "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100",
@@ -61,10 +63,12 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
   const urgente = alerta.nivel === "urgente";
   const prazo = textoDoPrazoDoAlerta(alerta.prazo, agora);
   const item = rotuloDoItem(alerta.item);
+  const destino = destinoDoAlerta(alerta);
   return (
     <li
       data-testid="alerta-do-sino"
       data-nivel={alerta.nivel}
+      data-origem={alerta.evento === null ? "chat" : "pncp"}
       className={cn("rounded-lg border border-l-4 bg-card p-2.5", urgente ? "border-l-destructive" : "border-l-amber-500")}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -76,10 +80,11 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
           {horaDaConferencia(alerta.enviadaEm, agora)}
         </time>
         {item ? <span>{item}</span> : null}
+        {alerta.evento !== null ? <span className="rounded-full border px-1.5">PNCP</span> : null}
       </div>
       <p className="mt-1 text-sm leading-snug font-semibold break-words">{alerta.orgao}</p>
       <p className="mt-1 line-clamp-4 text-sm break-words whitespace-pre-wrap">{alerta.texto}</p>
-      <p className="mt-1 text-xs text-muted-foreground">Por quê: {descreverMotivos(alerta.motivos, alerta.palavras) || "regra de alerta"}.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Por quê: {descreverMotivosDoAlerta(alerta) || "regra de alerta"}.</p>
       {prazo ? (
         <p className={cn("mt-1 text-xs font-medium", prazo.passou ? "text-muted-foreground" : prazo.perto ? "text-destructive" : "text-foreground")} data-testid="prazo-do-alerta">
           {prazo.texto}. Confira na mensagem.
@@ -87,8 +92,8 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
       ) : null}
       {alerta.envio ? <EnvioAoClaude envio={alerta.envio} agora={agora} className="mt-1" /> : null}
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <Link href={`/monitoramento?id=${alerta.oportunidadeId}`} onClick={aoAbrir} className={buttonVariants({ variant: "outline", size: "sm" })}>
-          Abrir o chat
+        <Link href={destino.href} onClick={aoAbrir} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          {destino.rotulo}
         </Link>
         <Button type="button" variant="ghost" size="sm" disabled={marcando} onClick={aoMarcar}>
           Marcar como visto
@@ -221,8 +226,8 @@ function Preferencias() {
 }
 
 /**
- * O sino: mostra quantos alertas do chat estão abertos e abre a lista, com o porquê de cada um,
- * o prazo lido na mensagem e o caminho para o chat. Lê da central (quem busca é o AlertasAoVivo).
+ * O sino: mostra quantos alertas (do chat do pregão e do PNCP) estão abertos e abre a lista, com
+ * o porquê de cada um, o prazo lido na mensagem e o caminho para o chat ou para o cartão. Lê da central (quem busca é o AlertasAoVivo).
  */
 export function SinoDosAlertas({ className }: { className?: string }) {
   const estado = useSyncExternalStore(assinarAlertas, estadoDosAlertas, estadoDosAlertasNoServidor);
@@ -251,8 +256,8 @@ export function SinoDosAlertas({ className }: { className?: string }) {
             variant="ghost"
             size="icon-lg"
             className={cn("relative", className)}
-            aria-label={abertos > 0 ? `Alertas do chat: ${contagem}` : "Alertas do chat"}
-            title="Alertas do chat"
+            aria-label={abertos > 0 ? `Alertas: ${contagem}` : "Alertas"}
+            title="Alertas"
             data-testid="sino"
             data-urgentes={urgentes}
             data-importantes={importantes}
@@ -274,10 +279,10 @@ export function SinoDosAlertas({ className }: { className?: string }) {
       </SheetTrigger>
       <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md" data-testid="painel-dos-alertas">
         <SheetHeader className="border-b pr-12">
-          <SheetTitle>Alertas do chat</SheetTitle>
+          <SheetTitle>Alertas</SheetTitle>
           <SheetDescription>
-            Mensagens do chat do pregão que pedem atenção. Urgente: é com a sua empresa. Importante: vale saber (pregoeiro, sessão, recurso, suspensão, item do seu
-            catálogo, palavra-chave).
+            Mensagens do chat do pregão e novidades do PNCP que pedem atenção. Urgente: é com a sua empresa. Importante: vale saber (pregoeiro, sessão, recurso,
+            suspensão, item do seu catálogo, palavra-chave; no PNCP, mudança de data ou de situação, arquivo novo e resultado de item do seu catálogo).
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
@@ -293,7 +298,7 @@ export function SinoDosAlertas({ className }: { className?: string }) {
           ) : abertos === 0 ? (
             <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground" data-testid="sem-alertas">
               Nenhum alerta aberto até a última busca{estado.conferidoEm ? `, às ${horaDaConferencia(estado.conferidoEm, estado.conferidoEm)}` : ""}. Os alertas saem das
-              mensagens que o robô recebe do chat das licitações monitoradas.
+              mensagens que o robô recebe do chat das licitações monitoradas e das novidades do PNCP nas licitações do Quadro.
             </p>
           ) : (
             <>

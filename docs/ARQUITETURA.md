@@ -41,7 +41,8 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `compra_alteracoes` | histórico de mudança de data e situação | → `compras` |
 | `segmentos` | nome, palavras-chave, sinônimos, exclusões | — |
 | `monitoramento_config`, `monitoramento_compras`, `chat_mensagens`, `serpro_consumo` | robô do monitoramento: chave geral e última rodada; licitações conferidas e hora da última conferência; mensagens do chat do pregão (lê quem tem a licitação no quadro); consultas feitas ao Serpro | → `compras` |
-| `chat_alertas` (por organização, com RLS) | alertas do chat: um por mensagem e por empresa, com nível, motivos, prazo lido e visto | → `oportunidades`, `chat_mensagens` |
+| `compra_eventos`, `compra_acompanhamento` | eventos do PNCP das licitações que estão no Quadro de alguma empresa (mudança de data e de situação, arquivos, resultado dos itens com vencedor e valor), já resumidos pelo coletor, e até onde o histórico de cada licitação foi lido e quando foi conferido | → `compras` |
+| `chat_alertas` (por organização, com RLS) | alertas da empresa: um por mensagem do chat (com nível, motivos, prazo lido e visto) ou por evento do PNCP (11.4b) | → `oportunidades`, `chat_mensagens`, `compra_eventos` |
 | `coletor_rodadas`, `coletor_erros` | início, fim, fonte (busca ou plano B), contagens, erros por chamada | erros → rodadas |
 | `admins_plataforma` | quem é admin | → usuário |
 
@@ -73,9 +74,9 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 - **Públicas:** entrar, cadastrar, recuperar senha, Termos de Uso, Política de Privacidade.
 - **Onboarding:** empresa, UFs, segmentos, tabela de preços.
 - **Oportunidades** (tela inicial): caixa de entrada e página de detalhe.
-- **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão (com o chat do pregão).
+- **Quadro:** as licitações aprovadas em colunas, com arrastar, filtros e painel do cartão (com o chat do pregão e a linha do tempo no PNCP).
 - **Monitoramento:** as licitações acompanhadas, a hora da última conferência e o chat de cada uma.
-- **Sino dos alertas** (menu lateral e topo do celular, em toda a área logada): alertas do chat ainda não vistos, com som e notificação do navegador.
+- **Sino dos alertas** (menu lateral e topo do celular, em toda a área logada): alertas ainda não vistos (do chat do pregão e dos eventos do PNCP), com som e notificação do navegador.
 - **Busca:** filtros e buscas salvas.
 - **Catálogo:** tabela editável, importação com pré-visualização, arquivos do produto, exclusões.
 - **Dashboard.**
@@ -97,7 +98,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 8 | Integrações Google Agenda e Drive | Aprovar e ver evento e pastas criados |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
-| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2 e 11.3 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 
 ## Decisões aprovadas
@@ -748,6 +749,28 @@ decisões técnicas.
     envios (cabeçalho `x-so: envios`), sem consulta ao Serpro. Só o endereço oficial é aceito
     (conferido no banco e de novo no robô, sem seguir redirecionamento). O site continua sem
     IA: ele só entrega o alerta. Detalhes em `docs/MONITORAMENTO.md`.
+153. **Eventos do PNCP na linha do tempo (11.4, 14/12/2026):** o coletor parava de conferir a
+    licitação no dia da disputa. O passo novo (`pnpm eventos`, a cada 2 horas, depois de "Quem
+    publicou") confere as licitações reais que estão no Quadro de alguma empresa (em
+    andamento, ou encerradas há até 28 dias, a regra do chat). Para cada uma: situação e data
+    pela busca do PNCP (20 por chamada) e, só quando o contador do histórico cresceu, o
+    histórico (`/historico`, que não vem em ordem: a leitura continua pela data do registro
+    mais novo já lido e é idempotente pela chave do evento) e o vencedor dos itens com
+    resultado. O que entra no banco já é o evento resumido (`compra_eventos`): data, situação,
+    arquivo novo, substituído ou retirado, resultado, resultado corrigido e item sem vencedor.
+    Retificação de item sem efeito visível não é guardada. A primeira leitura de uma
+    licitação entra como "inicial" (aparece na linha do tempo, não vira alerta). São dados
+    públicos e globais, como `compras`; o CPF de vencedor pessoa física não é guardado.
+    **Alertas (11.4b):** o fim do passo chama `coletor_eventos_alertar`, que cria alertas
+    "importante" na mesma tabela dos alertas do chat (`chat_alertas`, agora com `evento_id`),
+    para o sino, o selo e o "marcar como visto" serem os mesmos: um por mudança de data, de
+    situação e por arquivo publicado depois da aprovação da empresa; e um por licitação e por
+    leitura para os resultados em itens do catálogo (ou vencidos pela empresa), com a
+    quantidade de itens. Evento do PNCP nunca dispara a tarefa do Claude. A tela resume
+    (resultado = uma linha por dia) e o site não move o cartão sozinho. Medição de 14/12/2026
+    em 70 pregões disputados entre 23 e 27/11: 16 já tinham resultado e 7 tiveram arquivo
+    depois da disputa (42 arquivos; 25 eram "Outros Documentos": atas, adjudicação,
+    homologação, contratos), por isso o alerta de arquivo vale para todos os tipos.
 
 ## Identidade visual (09/12/2026)
 

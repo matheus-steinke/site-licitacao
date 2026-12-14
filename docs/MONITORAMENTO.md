@@ -291,7 +291,7 @@ funcionando.
 | 11.1 Chat na tela | Banco, robô que consulta o Serpro, seção "Chat" no cartão do Quadro, tela "Monitoramento" e, no Admin, a saúde do robô e o consumo do Serpro |
 | 11.2 Alertas sem IA (construída em 13/12/2026) | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa. Veja "Alertas do chat (11.2)" |
 | 11.3 Aviso fora do sistema (construída em 13/12/2026) | O alerta urgente dispara a tarefa agendada do Claude da empresa. Telegram e e-mail saíram do plano em 13/12/2026. Veja "Disparo da tarefa do Claude (11.3)" |
-| 11.4 Eventos do PNCP | Mudança de data e situação, arquivos novos e resultado na mesma linha do tempo, para todos os portais |
+| 11.4 Eventos do PNCP (construída em 14/12/2026) | Mudança de data e situação, arquivos novos e resultado na linha do tempo do cartão, para todos os portais, com alerta no sino. Veja "Eventos do PNCP (11.4)" |
 | 11.5 Licitações-e | Protótipo de extensão de navegador; tem plano e aprovação próprios |
 
 ### O que é monitorado (decisões de 10/12/2026)
@@ -600,6 +600,81 @@ Claude só deixou salvar os conectores junto com a criação do gatilho.
   sessão preparando a resposta de um alerta de verdade. Acontece no primeiro alerta urgente de
   uma licitação monitorada.
 
+### Eventos do PNCP (11.4, construída em 14/12/2026)
+
+O coletor parava de conferir a licitação no dia da disputa. A 11.4 continua depois dela, para
+todos os portais (não depende do Serpro e não tem custo por consulta).
+
+**O que é conferido.** As licitações reais que estão no Quadro de alguma empresa: em
+andamento, ou encerradas (ganha, perdida, sem resultado) há até 28 dias. A cada 2 horas, no
+passo "Eventos do PNCP" do coletor (`pnpm eventos`), para cada uma:
+
+1. Situação e data atuais, pela busca do PNCP (20 licitações por chamada).
+2. O contador do histórico (`/historico/quantidade`). Se não cresceu, acabou.
+3. Se cresceu, o histórico (`/historico`). Ele não vem em ordem de data: a leitura continua
+   a partir do registro mais novo já lido e pode repetir registros sem duplicar (cada evento
+   tem uma chave).
+4. Para os itens com resultado incluído ou mexido, o vencedor (`/itens/{n}/resultados`).
+
+**O que é guardado** (`compra_eventos`, global como `compras`): mudança de data, mudança de
+situação, arquivo novo, substituído ou retirado, resultado de item (fornecedor, CNPJ, porte,
+quantidade, valor unitário e total, cancelamento), resultado corrigido ou excluído pelo órgão
+(com a justificativa) e item sem vencedor (deserto, fracassado, anulado). Retificação de item
+sem efeito visível não é guardada: no teste de 14/12/2026 eram 44 dos 70 registros de uma
+licitação. CPF de vencedor pessoa física não é guardado (só CNPJ).
+
+**Primeira leitura.** O que já estava no PNCP quando a licitação entrou no Quadro fica marcado
+como "inicial": aparece na linha do tempo, mas não vira alerta.
+
+**Linha do tempo (painel do cartão no Quadro).** Resumida, da novidade mais recente para a
+mais antiga:
+
+- Resultado: uma linha por dia ("Resultado publicado em 20 itens (3 do seu catálogo)"), que
+  abre com os itens, o vencedor e o valor. Primeiro os itens vencidos pela própria empresa,
+  depois os do catálogo.
+- Data e situação: uma linha por mudança, com o antes e o depois.
+- Arquivo: uma linha por arquivo, com o tipo, o título e o link.
+- Resultado corrigido pelo órgão: uma linha com a justificativa.
+- Item sem vencedor: uma linha por dia, com os itens.
+
+A tela mostra sempre "PNCP conferido pela última vez em ..." (ou que a última tentativa
+falhou). O site não move o cartão sozinho.
+
+**Alertas no sino** (nível "importante", com som e notificação como os do chat):
+
+| Evento | Vira alerta para |
+|---|---|
+| Mudança de data | toda empresa com a licitação no Quadro |
+| Mudança de situação (suspensa, revogada, anulada, retomada) | toda empresa com a licitação no Quadro |
+| Arquivo novo ou substituído | a empresa que aprovou a licitação antes de o arquivo ser publicado |
+| Resultado, resultado corrigido ou item sem vencedor | a empresa que tem o item no catálogo (compatível), ou que aparece como vencedora. Um alerta por licitação e por leitura, com a quantidade de itens |
+| Arquivo retirado, resultado de item fora do catálogo | ninguém: fica só na linha do tempo |
+
+O alerta de evento leva ao cartão no Quadro (`/quadro?cartao=...`), tem o selo "PNCP" e nunca
+dispara a tarefa do Claude. Ele mora na mesma tabela dos alertas do chat (`chat_alertas`, com
+`evento_id` no lugar de `mensagem_id`); quem cria é `coletor_eventos_alertar`, no fim do passo.
+
+**Medição dos arquivos (14/12/2026).** Em 70 pregões reais disputados entre 23 e 27/11/2026:
+16 já tinham resultado no PNCP e 7 tiveram arquivo publicado depois da disputa (42 arquivos).
+Desses, 25 eram do tipo "Outros Documentos" (ata da sessão, adjudicação, homologação,
+contratos) e o restante, edital, termo de referência e minutas publicados de novo. Como o
+tipo não separa o que importa e o volume é baixo, o alerta vale para qualquer tipo de arquivo.
+
+**O que foi testado (14/12/2026).**
+
+- Testes automáticos das regras de leitura do histórico (13), do resumo da linha do tempo e
+  dos textos dos alertas (17), e do banco (permissões, fila, primeira leitura, repetição,
+  mudança de data e situação, erro, regras de alerta).
+- Leitura real no PNCP das duas licitações que estavam no Quadro: 6 eventos (arquivos da
+  publicação), sem erro, pelo passo do coletor em produção.
+- No navegador, com uma empresa temporária e eventos simulados numa licitação real (apagados
+  depois): sino com os 5 alertas, selo no cartão, link para o cartão, linha do tempo com as 9
+  linhas, itens do resultado com destaque do catálogo e da vitória, resultado cancelado,
+  marcar como visto, sem erros no console.
+- **Ainda não testado com dado real:** um resultado, uma mudança de data ou um arquivo novo
+  de verdade numa licitação do Quadro (as duas que estão lá ainda não tiveram novidade depois
+  da primeira leitura). Acontece sozinho quando o órgão publicar.
+
 ### Fora desta etapa
 
 Aviso do chat por Telegram e por e-mail saiu do plano em 13/12/2026.
@@ -631,3 +706,15 @@ Aprovadas em 13/12/2026, para a parte 11.3:
    com as salvaguardas descritas em "Disparo da tarefa do Claude (11.3)".
 10. Só os alertas **urgentes** disparam a tarefa.
 11. **Cada empresa** configura a sua tarefa em Configurações.
+
+Aprovadas em 14/12/2026, para a parte 11.4:
+
+12. Os eventos do PNCP são conferidos a cada 2 horas, junto com o coletor.
+13. Viram alerta "importante" no sino: mudança de data, mudança de situação, arquivo publicado
+    depois que a empresa aprovou e resultado em item do catálogo. O resto fica só na linha do
+    tempo.
+14. A linha do tempo mostra vencedor e valor de todos os itens (dados públicos), com destaque
+    para os itens do catálogo e para as vitórias da própria empresa.
+15. Evento do PNCP não dispara a tarefa do Claude.
+16. A linha do tempo é resumida: resultado em uma linha por dia; retificação de item sem
+    efeito visível fica fora.

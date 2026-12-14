@@ -63,6 +63,7 @@ describe("lerAlerta", () => {
       orgao: "HOSPITAL UNIVERSITÁRIO",
       uf: "SC",
       envio: null,
+      evento: null,
     });
   });
 
@@ -178,7 +179,7 @@ describe("textos do aviso", () => {
     expect(aviso.titulo).toMatch(/^Importante: /);
     expect(aviso.corpo).toBe("Sessão aberta.\nE mais 1 alerta novo.");
     expect(aviso.oportunidadeId).toBeNull();
-    expect(textoDoAviso([], AGORA)).toEqual({ titulo: "", corpo: "", oportunidadeId: null });
+    expect(textoDoAviso([], AGORA)).toEqual({ titulo: "", corpo: "", oportunidadeId: null, destino: { href: "/monitoramento", rotulo: "Abrir o chat" } });
   });
 
   it("corta mensagem comprida", () => {
