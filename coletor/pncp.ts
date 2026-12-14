@@ -259,6 +259,40 @@ export function criarClientePncp(opcoes: OpcoesCliente = {}) {
       );
       return Array.isArray(lista) ? lista : [];
     },
+
+    /** Quantos registros o histórico da contratação tem (uma chamada leve, para saber se algo mudou). */
+    async historicoTotal(cnpj: string, ano: number, sequencial: number): Promise<number> {
+      const total = await obterJson<number | undefined>(
+        `/api/pncp/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/historico/quantidade`,
+      );
+      return typeof total === "number" && Number.isFinite(total) && total > 0 ? Math.floor(total) : 0;
+    },
+
+    /**
+     * O histórico da contratação: cada inclusão, retificação ou exclusão da contratação, de
+     * documento, de item e de resultado. Conferido na API real em 14/12/2026: a paginação é
+     * estável, mas os registros não vêm em ordem de data.
+     */
+    async historico(cnpj: string, ano: number, sequencial: number): Promise<HistoricoPncp[]> {
+      const todos: HistoricoPncp[] = [];
+      for (let pagina = 1; pagina <= 40; pagina++) {
+        const lote = await obterJson<HistoricoPncp[] | undefined>(
+          `/api/pncp/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/historico?pagina=${pagina}&tamanhoPagina=500`,
+        );
+        if (!Array.isArray(lote) || lote.length === 0) break;
+        todos.push(...lote);
+        if (lote.length < 500) break;
+      }
+      return todos;
+    },
+
+    /** Resultado de um item: quem venceu, quantidade e valor homologado. Sem resultado, lista vazia. */
+    async resultados(cnpj: string, ano: number, sequencial: number, item: number): Promise<ResultadoPncp[]> {
+      const lista = await obterJson<ResultadoPncp[] | undefined>(
+        `/api/pncp/v1/orgaos/${cnpj}/compras/${ano}/${sequencial}/itens/${item}/resultados`,
+      );
+      return Array.isArray(lista) ? lista : [];
+    },
   };
 }
 
@@ -361,4 +395,43 @@ export type ArquivoPncp = {
   uri?: string | null;
   dataPublicacaoPncp?: string | null;
   statusAtivo?: boolean | null;
+};
+
+/** Registro do histórico da contratação (campos conferidos na API real em 14/12/2026). */
+export type HistoricoPncp = {
+  /** 0 Inclusão, 1 Retificação, 2 Exclusão. */
+  tipoLogManutencao: number;
+  tipoLogManutencaoNome?: string | null;
+  /** 1 Contratação, 4 Item de Contratação, 5 Resultado de Item, 6 Documento de Contratação. */
+  categoriaLogManutencao: number;
+  categoriaLogManutencaoNome?: string | null;
+  logManutencaoDataInclusao?: string | null;
+  justificativa?: string | null;
+  documentoSequencial?: number | null;
+  documentoTipo?: string | null;
+  documentoTitulo?: string | null;
+  itemNumero?: number | null;
+  itemResultadoNumero?: number | null;
+  itemResultadoSequencial?: number | null;
+};
+
+/** Resultado de um item (campos conferidos na API real em 14/12/2026). */
+export type ResultadoPncp = {
+  numeroItem: number;
+  sequencialResultado: number;
+  /** "PJ", "PF" ou "PE". */
+  tipoPessoa?: string | null;
+  niFornecedor?: string | null;
+  nomeRazaoSocialFornecedor?: string | null;
+  porteFornecedorNome?: string | null;
+  quantidadeHomologada?: number | null;
+  valorUnitarioHomologado?: number | null;
+  valorTotalHomologado?: number | null;
+  percentualDesconto?: number | null;
+  situacaoCompraItemResultadoNome?: string | null;
+  dataResultado?: string | null;
+  dataInclusao?: string | null;
+  dataAtualizacao?: string | null;
+  dataCancelamento?: string | null;
+  motivoCancelamento?: string | null;
 };

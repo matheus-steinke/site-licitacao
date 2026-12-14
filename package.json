@@ -16,6 +16,7 @@
     "email-diario": "tsx coletor/email-diario.ts",
     "editais": "tsx coletor/editais.ts",
     "publicadores": "tsx coletor/publicadores.ts",
+    "eventos": "tsx coletor/eventos.ts",
     "validar-serpro": "tsx coletor/validar-serpro.ts"
   },
   "dependencies": {

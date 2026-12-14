@@ -110,6 +110,18 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: pnpm publicadores
 
+      # Depois da disputa o coletor não confere mais a licitação. Este passo continua: para as
+      # licitações que estão no quadro de alguma empresa, pergunta ao PNCP se houve novidade
+      # (data, situação, arquivo novo, resultado dos itens) e guarda os eventos já resumidos.
+      # Vem antes das integrações para a agenda acompanhar uma mudança de data.
+      - name: Eventos do PNCP (licitações do quadro)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: pnpm eventos
+
       # Google Agenda e Drive: atualiza o evento quando a data da disputa muda, tira da agenda o
       # que deixou de estar aprovado e termina o envio dos arquivos do edital. Sem as credenciais
       # do Google, o passo só avisa e termina.

@@ -436,6 +436,50 @@ export type Database = {
         }
         Relationships: []
       }
+      compra_acompanhamento: {
+        Row: {
+          compra_id: string
+          conferido_em: string | null
+          criado_em: string
+          erro: string | null
+          erros_seguidos: number
+          historico_ate: string | null
+          historico_total: number
+          primeira_em: string | null
+          tentado_em: string | null
+        }
+        Insert: {
+          compra_id: string
+          conferido_em?: string | null
+          criado_em?: string
+          erro?: string | null
+          erros_seguidos?: number
+          historico_ate?: string | null
+          historico_total?: number
+          primeira_em?: string | null
+          tentado_em?: string | null
+        }
+        Update: {
+          compra_id?: string
+          conferido_em?: string | null
+          criado_em?: string
+          erro?: string | null
+          erros_seguidos?: number
+          historico_ate?: string | null
+          historico_total?: number
+          primeira_em?: string | null
+          tentado_em?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compra_acompanhamento_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: true
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       compra_alteracoes: {
         Row: {
           campo: string
@@ -560,6 +604,50 @@ export type Database = {
             foreignKeyName: "compra_editais_compra_id_fkey"
             columns: ["compra_id"]
             isOneToOne: true
+            referencedRelation: "compras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      compra_eventos: {
+        Row: {
+          chave: string
+          compra_id: string
+          criado_em: string
+          detalhes: Json
+          id: number
+          inicial: boolean
+          item: number | null
+          ocorrido_em: string
+          tipo: string
+        }
+        Insert: {
+          chave: string
+          compra_id: string
+          criado_em?: string
+          detalhes?: Json
+          id?: never
+          inicial?: boolean
+          item?: number | null
+          ocorrido_em: string
+          tipo: string
+        }
+        Update: {
+          chave?: string
+          compra_id?: string
+          criado_em?: string
+          detalhes?: Json
+          id?: never
+          inicial?: boolean
+          item?: number | null
+          ocorrido_em?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "compra_eventos_compra_id_fkey"
+            columns: ["compra_id"]
+            isOneToOne: false
             referencedRelation: "compras"
             referencedColumns: ["id"]
           },
@@ -2278,6 +2366,11 @@ export type Database = {
         Args: { p_limite?: number; p_versao: number }
         Returns: Json
       }
+      coletor_eventos_gravar: {
+        Args: { p_compra: string; p_dados: Json }
+        Returns: Json
+      }
+      coletor_eventos_pendentes: { Args: { p_limite?: number }; Returns: Json }
       coletor_gravar_compra: {
         Args: { p_arquivos?: Json; p_compra: Json; p_itens?: Json }
         Returns: Json
