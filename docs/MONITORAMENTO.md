@@ -566,9 +566,10 @@ configurada. Só os alertas urgentes disparam; os importantes ficam no sino.
 
 **A tarefa da MEDHCIR** foi criada em 13/12/2026 no Claude com o nome "Alerta urgente do chat
 do pregão (Licita Saúde)", sem horário (só o gatilho por API), com uma sessão nova a cada
-disparo e notificação no celular. Falta o dono do projeto, na tela da tarefa: ligar os
-conectores do Google (Planilhas, Drive, Docs e Agenda), criar o gatilho "API", gerar a chave e
-colar endereço e chave em Configurações.
+disparo e notificação no celular. Em 13/12/2026 o dono do projeto ligou, na tela da tarefa,
+os conectores do Google (Planilhas, Drive, Docs e Agenda), criou o gatilho "API", gerou a
+chave e colou endereço e chave em Configurações. A tarefa nasceu sem conectores, e a tela do
+Claude só deixou salvar os conectores junto com a criação do gatilho.
 
 **Limites conhecidos**
 
@@ -592,9 +593,12 @@ colar endereço e chave em Configurações.
   até a API do Claude, com endereço e chave **falsos**: a API recusou e o site mostrou "O
   Claude recusou a chave de disparo".
 - Robô: Edge Function `monitorar` versão 7 publicada e conferida com o código local.
-- **Ainda não testado:** o disparo aceito pelo Claude (precisa da chave de verdade, que só o
-  dono do projeto gera e cola no site) e o envio a partir de uma rodada real com mensagens do
-  Serpro.
+- Disparo aceito pelo Claude: em 13/12/2026, às 21:05, o dono do projeto clicou em "Enviar
+  teste" com a chave de verdade. O envio saiu na primeira tentativa, em menos de 2 segundos,
+  com o link da sessão, e a sessão aberta no Claude respondeu ao teste.
+- **Ainda não testado:** o envio a partir de uma rodada real com mensagens do Serpro, e a
+  sessão preparando a resposta de um alerta de verdade. Acontece no primeiro alerta urgente de
+  uma licitação monitorada.
 
 ### Fora desta etapa
 
