@@ -17,6 +17,9 @@
     "editais": "tsx coletor/editais.ts",
     "publicadores": "tsx coletor/publicadores.ts",
     "eventos": "tsx coletor/eventos.ts",
+    "nota:amostra": "tsx coletor/nota-amostra.ts",
+    "nota:referencia": "tsx coletor/nota-referencia.ts",
+    "nota:teste": "vitest run src/lib/nota/pregoes-do-relatorio.test.ts --silent=false",
     "validar-serpro": "tsx coletor/validar-serpro.ts"
   },
   "dependencies": {

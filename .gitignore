@@ -41,3 +41,4 @@ yarn-error.log*
 next-env.d.ts
 # Arquivos de ambiente: só o exemplo vai para o git
 !.env.example
+.nota-amostra/

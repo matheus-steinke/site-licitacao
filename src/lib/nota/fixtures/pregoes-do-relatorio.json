@@ -1,0 +1,5552 @@
+[
+ {
+  "pregao": "155010-90088/2025",
+  "controle": "15126437000305-1-002993/2025",
+  "unidade": "EMPRESA BRASILEIRA DE SERVIÇOS HOSPITALARES",
+  "uf": "MA",
+  "objeto": "Aquisição de materiais de consumo laboratorial do tipo: INSUMOS DA UROLOGIA, para atender ao Hospital Universitário da Universidade Federal do Maranhão – HU-UFMA, um complexo hospitalar da Empresa Brasileira de Serviços Hospitalares – EBSERH.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Agulha",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Cateter cistometria",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Cateter cistometria",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Cateter cistometria",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Implante testicular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de implante: c/ ",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento:",
+   "de entrega (quantidade): sao luis/ma (12) 42 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   "cerca de 3french, comprimento: cerca de 90cm, aplicacao: p/ calculo renal ou ureteral, esterilidade: esteril, descartavel trata",
+   "90088/2025-000 srp uasg 155010 30/09/2025 15:13 (4/11) 20 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   " sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento: cerca de",
+   "de entrega (quantidade): sao luis/ma (15) 17 - sistema extrator descricao detalhada: sistema extrator material: nitinol, ti",
+   "c/ 1 agulha puncao chiba 18g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 4 dilatadores, es",
+   " c/ 2 marcas radiopacas, compativel: compativel c/ fio guia 0,035\", esterilidade: esteril, uso unico tratamento diferen",
+   "extrator descricao detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french",
+   "aplicacao: vascular, material: liga metalica, revestimento: hidrofilico, diametro: 0,035\", comprimento: cerca de 260cm, tipo pon",
+   "puncao, bainha introdutora e fio guia, componentes 3: c/ 4 dilatadores, esterilidade: esteril, descartavel, embalagem: embalagem",
+   "): 0,75 local de entrega (quantidade): sao luis/ma (30) 6 - balao dilatacao descricao detalhada: balao dilatacao aplicacao: u"
+  ]
+ },
+ {
+  "pregao": "155124-90111/2025",
+  "controle": "15126437000305-1-004223/2025",
+  "unidade": "HOSPITAL UNIV. Mª APARECIDA PEDROSSIAN",
+  "uf": "MS",
+  "objeto": "Registro de Preços para eventual aquisição de materiais para urologia, a fim de atender as necessidades do Hospital Universitário Maria Aparecida Pedrossian - Humap/UFMS",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Implante testicular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "detalhada: conjunto nefrostomia percutanea tipo cateter: pigtail, diametro do cateter: cerca de 10 fr, componentes 1: c/ 1 a",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento:",
+   "000 srp uasg 155124 08/12/2025 14:50 (4/10) 20 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   "000 srp uasg 155124 08/12/2025 14:50 (7/10) 35 - probe p/ litotripsia descricao detalhada: probe p/ litotripsia intracorporea",
+   "cerca de 3french, comprimento: cerca de 90cm, aplicacao: p/ calculo renal ou ureteral, esterilidade: esteril, descartavel trata",
+   "descricao detalhada: introdutor ureteral aplicacao: p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes",
+   "01 local de entrega (quantidade): campo grande/ms (30) 13 - fibra optica - uso medico descricao detalhada: fibra optica - uso",
+   "01 local de entrega (quantidade): campo grande/ms (80) 26 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta fechada, material: pol",
+   " sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento: cerca de",
+   "de entrega (quantidade): campo grande/ms (80) 2 - sistema extrator descricao detalhada: sistema extrator material: nitinol, ti",
+   "eletronico nº 90111/2025-000 srp 1 - itens da licitacao 1 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "c/ 1 agulha puncao chiba 18g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 4 dilatadores, es",
+   "01 local de entrega (quantidade): campo grande/ms (30) 16 - fio guia descricao detalhada: fio guia aplicacao: vascular, material",
+   "extrator descricao detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 12/14 fr x 35 cm, componente: dilat",
+   " dimensoes: cerca de 12/14 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "(quantidade): campo grande/ms (300) 11 - evacuador de ellik descricao detalhada: evacuador de ellik material coletador:",
+   " caracteristicas adicionais: com adaptador para camisa ressectoscopica tratamento diferenciado: nao aplicabilidade decreto 7174"
+  ]
+ },
+ {
+  "pregao": "155125-90006/2026",
+  "controle": "15126437000305-1-000176/2026",
+  "unidade": "HOSPITAL UNIVERSITÁRIO DE SANTA MARIA",
+  "uf": "RS",
+  "objeto": "ReGISTRO DE PREÇOS PARA AQUISIÇÃO DE ÓRTESES, PRÓTESES E MATERIAIS ESPECIAIS (OPME), ESPECIFICAMENTE MATERIAIS PARA COLANGIOPANCREATOGRAFIA RETRÓGRADA ENDOSCÓPICA (CPRE), UROLOGIA E PNEUMOLOGIA, PARA O HOSPITAL UNIVERSITÁRIO DE SANTA MARIA (HUSM-UFSM)",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Agulha Escleroterapia Via Endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Escova",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Sistema coletor para dreno de tórax",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   " percutanea, biliar, componente: cateter polimero ponta pigtail, dimensoes: cerca de 10 fr x 40 cm, adicionais: marcas radi",
+   "detalhada: sistema extrator material: aco inoxidavel, tipo: dormia c/ cesta c/ 4 fios, calibre: 2,4french, componentes adicion",
+   "rs (50) 33 - dilatador descricao detalhada: dilatador uso: nefrostomia percutanea, material: polimero, diametro: tamanhos divers",
+   "em cateter triplo lumen, compativel: acoplavel a manopla de litotritor, aplicacao: calculos biliares, esterilidade: esteril, de",
+   " compativel: acoplavel a manopla de litotritor, aplicacao: calculos biliares, esterilidade: esteril, descartavel tratamento di",
+   "descricao detalhada: introdutor ureteral aplicacao: p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes",
+   "50 local de entrega (quantidade): santa maria/rs (100) 9 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   " sistema extrator material: aco inoxidavel, tipo: dormia c/ cesta c/ 4 fios, calibre: 2,4french, componentes adicionais: c/ m",
+   "de entrega (quantidade): santa maria/rs (160) 7 - sistema extrator descricao detalhada: sistema extrator material: aco inoxida",
+   "0,50 local de entrega (quantidade): santa maria/rs (10) 2 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "c/ 1 agulha puncao chiba 22g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 3 dilatadores, es",
+   " c/ 3 marcas radiopacas, compativel: compativel c/ fio guia 0,047\", esterilidade: esteril, uso unico tratamento diferen",
+   "extrator descricao detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 4 fios, calibre: cerca de 3french",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 10/12 fr x 45 cm, componente: dilat",
+   " dimensoes: cerca de 10/12 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "0,50 local de entrega (quantidade): santa maria/rs (10) 3 - balao dilatacao descricao detalhada: balao dilatacao aplicacao: e"
+  ]
+ },
+ {
+  "pregao": "155021-90083/2025",
+  "controle": "15126437000305-1-004540/2025",
+  "unidade": "HOSPITAL DAS CLÍNICAS DE MINAS GERAIS",
+  "uf": "MG",
+  "objeto": "Aquisição em regime de consignação de OPME para bloco cirúrgico",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Cateter central",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Cateter central",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Cânula instrumental",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Agulha biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Prótese P/ Cadeia Ossicular De Ouvido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Eletrodo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Implante testicular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Cateter central",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Cateter central",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Cânula Cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Cânula Cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Cânula Cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Cânula Cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Cânula Cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 54,
+    "descricao": "Cateter p, intervenção",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 55,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Prótese vascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 57,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 58,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 59,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 60,
+    "descricao": "Expansor Tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 61,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 62,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 63,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 64,
+    "descricao": "Cateter p, terapia renal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 65,
+    "descricao": "Cateter p, terapia renal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 66,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de implante: c/ ",
+   " cateter p/ hemodinamica material: polimero, tipo curva: amplatz - al3, dimensoes: cerca de 8 fr x 100cm, esterilidade: este",
+   "000 srp uasg 155021 25/02/2026 09:17 (7/14) 35 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   "local de entrega (quantidade): belo horizonte/mg (65) 17 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   " introdutor percutaneo tipo: arterial/venoso, componente 1: bainha valvulada c/ saida lateral, dilatador, componente 2: aramad",
+   "90083/2025-000 srp uasg 155021 25/02/2026 09:17 (5/14) 25 - fio guia descricao detalhada: fio guia aplicacao: nao vascular, mate",
+   "detalhada: fio guia aplicacao: nao vascular, material: nitinol, revestimento: politetrafluoretileno - ptfe, diametro: 0,03",
+   " vascular, material: aco inoxidavel, revestimento: hidrofilico, diametro: 0,035\", comprimento: cerca de 145cm, tipo pon",
+   "local de entrega (quantidade): belo horizonte/mg (400) 27 - dilatador descricao detalhada: dilatador uso: vias biliares, material",
+   " cerca de 2 fr x 80cm, modelo: tipo fogarty, componente 1: balao de latex natural, esterilidade: esteril, uso unico tratamen"
+  ]
+ },
+ {
+  "pregao": "943001-880/2026",
+  "controle": "07954480000179-1-026548/2026",
+  "unidade": "GOVERNO DO ESTADO DO CEARÁ",
+  "uf": "CE",
+  "objeto": "Registro de Preço para futuras e eventuais aquisições de MATERIAL MÉDICO HOSPITALAR.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Sistema Extrator material: aço inoxidável, dimensões: 3 x 6, comprimento: 180, adicionais: montado em cateter triplo lúmen, compatível: acoplável a manopla de litotritor, aplicação: cálculos biliares, esterilidade: estéril, descartável HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Sistema Extrator material: aço inoxidável, dimensões: 3 x 6, comprimento: 180, adicionais: montado em cateter triplo lúmen, compatível: acoplável a manopla de litotritor, aplicação: cálculos biliares, esterilidade: estéril, descartável HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Dilatador uso: nefrostomia percutânea, material: polímero, diâmetro: tamanhos diversos, apresentação: conjunto com até 10 peças, esterilidade: estéril, uso único HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Cateter Central aplicação: venoso, tipo implante: inserção periférica, matéria prima: silicone radiopaco, diâmetro: cerca 6 fr, vias: triplo lúmen, comprimento: cerca 70, conector: conectores padrão, clamp e tampa, componente: kit introdutor completo, componente i: c/ válvula antirrefluxo, tipo uso: estéril, descartável, embalagem individual HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Introdutor Percutâneo tipo: arterial/venoso, componente 1: bainha valvulada c/ saída lateral, dilatador, componente 2: aramada e extensão c/ torneira, material: polímero hidrofílico, dimensões: cerca de 10 fr x 40 cm, componente 3: c/ fio guia ponta reta, diâmetro fio guia: 0,038\", comprimento fio guia: acima 45 cm, esterilização: estéril, uso único HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Introdutor Percutâneo tipo: arterial/venoso, componente 1: bainha valvulada c/ saída lateral, dilatador, componente 2: aramada e extensão c/ torneira, material: polímero hidrofílico, dimensões: cerca de 10 fr x 40 cm, componente 3: c/ fio guia ponta reta, diâmetro fio guia: 0,038\", comprimento fio guia: acima 45 cm, esterilização: estéril, uso único HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Pinça P/ Videocirurgia aplicação: apreensão atraumática, modelo 1: fenestrada tipo endoclinch, haste: haste isolada, dimensão: cerca de 5 mm x 45 cm, componente: manopla c/ cremalheira, características adicionais: giratória, esterilidade: esterilizável HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Pinça P/ Videocirurgia aplicação: apreensão atraumática, modelo 1: fenestrada tipo endoclinch, haste: haste isolada, dimensão: cerca de 5 mm x 45 cm, componente: manopla c/ cremalheira, características adicionais: giratória, esterilidade: esterilizável HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Pinça P/ Videocirurgia aplicação: apreensão atraumática, modelo 1: fenestrada tipo endoclinch, haste: haste isolada, dimensão: cerca de 5 mm x 45 cm, componente: manopla c/ cremalheira, características adicionais: giratória, esterilidade: esterilizável HAVENDO DIVERGÊNCIAS ENTRE AS ESPECIFICAÇÕES DO EDITAL E SEUS ANEXOS E AS DO SISTEMA, PREVALECERÃO AS DO EDITAL EM TODAS AS SUAS CLÁUSULAS\n",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "quanti dade valor unitario valor global 676390 cateter para pielografia nº 5 a 6fr, medindo 70cm (±1cm), adequado a infusao de co",
+   "dade valor unitario valor global 912773 extrator tipo basket sem ponta para uso em urologia, 1,9 a 2,2fr, medindo 120cm ",
+   "a anvisa. unidade 65 r$ 52,9389 r$ 3.441,03 988349 bainha de acesso e dilatacao ureteral, com revestimento hidrofilico, diametr",
+   "a anvisa. unidade 100 r$ 453,3333 676405 kit de dilatadores amplatz para uso em nefrolitotripsia percutanea em adultos, com dia",
+   "global 912773 extrator tipo basket sem ponta para uso em urologia, 1,9 a 2,2fr, medindo 120cm (+/-10cm) de comprimento. est",
+   "pinca endoscopica urologica para retirada de fragmentos de calculos, com comprimento de 40cm (±2cm), confeccionada em aco inox",
+   "mento quanti dade valor unitario valor global 912773 extrator tipo basket sem ponta para uso em urologia, 1,9 a 2,2fr, me",
+   "em adultos, com diametro de 8fr a 30fr, acompanhado de bainha de amplatz de 24fr a 30fr. esteril, com embalagem integra, ",
+   "poliuretano, silicone ou material similar, acompanhado de fio guia metalico e adaptador/conector universal para seringa. ester",
+   "bainha de acesso e dilatacao ureteral, com revestimento hidrofilico, diametro interno de 10fr a 11fr e diametro externo de 1",
+   "pertinente a anvisa. unidade 100 r$ 453,3333 676405 kit de dilatadores amplatz para uso em nefrolitotripsia percutanea em adulto"
+  ]
+ },
+ {
+  "pregao": "155915-90044/2025",
+  "controle": "15126437000305-1-000830/2025",
+  "unidade": "EBSERH - HOSP. UNIV. ANTONIO PEDRO",
+  "uf": "RJ",
+  "objeto": "Aquisição de materiais médicos hospitalares para Urologia (Alça, cateter e outros)",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Camisa endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Camisa endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Obturador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Acessório para equipamento médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Equipo especial - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Camisa endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Camisa endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Cateter balão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Cateter p, terapia renal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Elemento De Trabalho",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Cateter p/ intervenção",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Peça / Acessório - Instrumental Cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de implante: c/ ",
+   "detalhada: sistema extrator material: aco inoxidavel, tipo: dormia c/ cesta c/ 4 fios, calibre: 2,4french, componentes adicion",
+   "de entrega (quantidade): niteroi/rj (50) 24 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   "hospitalar uso: descartavel e esteril, componentes 3: fibra laser, cerca 300 micra, com conector tratamento diferenciado: nao",
+   "detalhada: instrumental p/ endoscopio tipo: extracao de calculo, tipo ponta: com 3 garras, tipo fio: fio nitinol, dimensao:",
+   "descricao detalhada: introdutor ureteral aplicacao: p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes",
+   "hospitalar uso: descartavel e esteril, componentes 3: fibra laser, cerca 300 micra, com conector tratamento diferenciado: nao",
+   "hospitalar uso: descartavel e esteril, componentes 3: fibra laser, cerca 300 micra, com conector tratamento diferenciad",
+   ": 0,75 local de entrega (quantidade): niteroi/rj (200) 12 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta fechada, material: pol",
+   " sistema extrator material: aco inoxidavel, tipo: dormia c/ cesta c/ 4 fios, calibre: 2,4french, componentes adicionais: c/ m",
+   "local de entrega (quantidade): niteroi/rj (50) 19 - sistema extrator descricao detalhada: sistema extrator material: aco inoxida",
+   "): 0,75 local de entrega (quantidade): niteroi/rj (450) 7 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "c/ 1 agulha puncao chiba 22g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 3 dilatadores, es",
+   "fixacao: anel de fixacao subcutanea, componente i: kit c/ fio guia, introdutor e dilatador, componente ii: conector luer lock ",
+   "de calculo, tipo ponta: com 3 garras, tipo fio: fio nitinol, dimensao: cerca de 3 fr x 120 cm, haste: haste isolada, co",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 12/14 fr x 35 cm, componente: dilat",
+   " dimensoes: cerca de 12/14 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "000 srp uasg 155915 20/05/2025 09:48 (2/6) 10 - cateter balao descricao detalhada: cateter balao material: poliuretano, a",
+   "de entrega (quantidade): niteroi/rj (4) 17 - evacuador de ellik descricao detalhada: evacuador de ellik material coletador:",
+   " caracteristicas adicionais: com adaptador para camisa ressectoscopica tratamento diferenciado: nao aplicabilidade decreto 7174"
+  ]
+ },
+ {
+  "pregao": "160399-90045/2025",
+  "controle": "00394452000103-1-022079/2025",
+  "unidade": "HOSPITAL MILITAR DE ÁREA DE PORTO ALEGRE",
+  "uf": "RS",
+  "objeto": "Registro de preço para eventual aquisição de material médico-hospitalar para o Serviço de Urologia do Hospital Militar de Área de Porto Alegre, incluindo comodato de equipamento.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Conector uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Ureterorrenoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 11,
+    "descricao": "Balão dilatação",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 12,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 13,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 14,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 16,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Cateter balão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Cateter balão",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 19,
+    "descricao": "Agulha biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Dilatador",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 21,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 22,
+    "descricao": "Probe",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 25,
+    "descricao": "Eletrodo uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 26,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 27,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Eletrodo uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 30,
+    "descricao": "Equipo especial",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 31,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 32,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 33,
+    "descricao": "Esfincter artificial urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Kit Fios De Sutura",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Implante testicular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Prótese peniana",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 40,
+    "descricao": "Clipe Uso Cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Clipe Uso Cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Clipe Uso Cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Suspensório escrotal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Dilatador",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   }
+  ],
+  "trechosDoEdital": [
+   " endoprotese luminal, po:stent, po uso:ureteral, formato: duplo j (pigtail), material estrutura:poliuretano, sistema de impla",
+   "luminal, po:stent, po uso:ureteral, formato: duplo j (pigtail), material estrutura:poliuretano, sistema de implante:c/ si",
+   " comodato sistema extrator, material:aco inoxidavel, po:dormia c/ cesta c/ 428904 4 ﬁos, calibre:4 french, comprimento:cer",
+   "de 200u a 273u em embalagem esteril.uso unico. comodato bainha de acesso ureteral dois canais ﬂexiveis e canal de trabalho de 10 fr ",
+   "descartavel, esterilidade:esteril. conjuto dilatador tipo amplatz, uso:nefrostomia percutanea, material:polimero, diametro:ta",
+   "de polimero reves do silicone, aplicacao:dilatacao, p/ nefrostomia, po uso:uso unico, 397667 esterilidade:esteril, caracteri",
+   "endoscopico com bainha e elementos adequados a adaptacao da fibra laser para a realizacao do procedimento. 4.16.6. para os equipame",
+   "apos a solicitacao do mesmo: equipamento de litotripsia com holmium laser, bem como o ureterorrenoscopio flexivel e/ou ureteror",
+   "em ate 48 horas apos a solicitacao do mesmo: equipamento de litotripsia com holmium laser, bem como o ureterorrenoscopio flexiv",
+   "aquisicao de material medico-hospitalar para o servico de urologia do hospital militar de area de porto alegre -hmapa, inclu",
+   "informadas cada uma das normas coletivas utilizadas para o calculo do custo individual dos postos, a partir da base territoria",
+   "apos a solicitacao do mesmo: tela para visualizacao da ureteroscopia, (item 09). 4.16.3. a empresa vencedora do item 23 devera",
+   " equipamento de litotripsia com holmium laser, bem como o ureterorrenoscopio flexivel e/ou ureterorrenoscopio semirrigido, conforme a ",
+   "do mesmo: equipamento de litotripsia com holmium laser, bem como o ureterorrenoscopio flexivel e/ou ureterorrenosc",
+   "mesmo: equipamento de litotripsia com holmium laser, para fibras de 1000 micras, e todos os acessorios/equipamentos para ut",
+   "cas adicionais:radiopaco, esterilidade:esteril . uso unico. endoprotese luminal, po:stent, po uso:ureteral, formato: duplo j (pigta",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   "sistema extrator, material:aco inoxidavel, po:dormia c/ cesta c/ 428904 4 ﬁos, calibre:4 french, comprimento:cerca de 90 ",
+   "a 400u em embalagem esteril. uso unico. comodato sistema extrator, material:aco inoxidavel, po:dormia c/ cesta c/ 428904 4 ﬁo",
+   " 90045/2025-000 srp uasg 160399 31/10/2025 08:23 (1/12) 4 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "de laser para vaporizacao de prostata, endoscopico com bainha e elementos adequados a adaptacao da fibra laser para a rea",
+   "procedimentos endoscopica urologica. esteril. descartavel. fio guia, aplicacao:nao vascular, material:ni nol, reves mento:hidro",
+   "extrator descricao detalhada: sistema extrator material: nitinol, tipo: cesta c/ 4 fios, dimensoes: 1,5 x 3,5cm, comprimento",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 10/12 fr x 35 cm, componente: dilat",
+   "adicionais 1:ponta atrauma ca, marcacao em cen metros balao dilatador ureteral com seringa insuﬂadora para dilatacao de 15 fr de ",
+   "cas adicionais 1:ponta atrauma ca, marcacao em cen metros balao dilatador ureteral com seringa insuﬂadora para dilatacao de",
+   "fornecido pela empresa vencedora. comodato evacuador de ellik, material coletador:completo, bulbo de plas co, material pe",
+   "equipamentos em ate 48 horas apos a solicitacao do mesmo: ressectoscopio bipolar e o gerador de energia, bem como todos os acessor",
+   "hospital militar de area de porto alegre -hmapa, incluindo comodato de equipamento. . . valor total da contratacao r$ 1.606.488"
+  ]
+ },
+ {
+  "pregao": "925448-30/2026",
+  "controle": "04929345000185-1-000249/2026",
+  "unidade": "EPA-FUNDAÇÃO SANTA CASA MISERICORDIA DO PARÁ",
+  "uf": "PA",
+  "objeto": "EQUIPAMENTOS MÉDICO-HOSPITALARES E INSTRUMENTAIS CIRÚRGICOS, DESTINADOS À ESTRUTURAÇÃO E IMPLANTAÇÃO DO SERVIÇO DE UROLOGIA PEDIÁTRICA E SERVIÇO DE TRANSPLANTE HEPÁTICO PEDIÁTRICO DA FUNDAÇÃO SANTA CASA DE MISERICÓRDIA DO PARÁ (FSCMPA), bem como o ATENDIMENTO DA DEMANDA DE CIRURGIAS VIDEOLAPAROSCÓPICAS NAS ESPECIALIDADES DE CIRURGIA GINECOLÓGICA, CIRURGIA GERAL, CIRURGIA HEPÁTICA E CIRURGIA PEDIÁTRICA.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Equipamentos De Imagem Uso Médico componente i: resolução cerca de 2700 x 3400 pixels, componentes adicionais: imagem vis / nir / fluorescência, sistema: camêra de vídeo p/ endoscopia",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 2,
+    "descricao": "Caixa altura: 6, aplicação: material odontológico, características adicionais: perfurada/com tampa, comprimento: 28, largura: 14, material: aço inoxidável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 3,
+    "descricao": "Caixa altura: 6, aplicação: material odontológico, características adicionais: perfurada/com tampa, comprimento: 28, largura: 14, material: aço inoxidável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 4,
+    "descricao": "Endoscópio Rígido adicional 2: compatível com fibra óptica, dimensão: cerca de 5 x 250, esterilidade: esterilizável, formato: reta, rígida, revestimento: aço inoxidável, ângulo visão: 0°",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 5,
+    "descricao": "Endoscópio Flexível campo de visão: cerca de 100° a 120°, comprimento de trabalho: cerca de 600 mm, deflexão da ponta - cima/baixo: cerca de: cima 180° - baixo 130°, direção da visão: visão frontal - cerca de 0°, diâmetro do canal de trabalho: cerca de 2,8 mm, esterilidade: estéril, uso único, modelo: broncoscópio, tecnologia imagem: fibra ótica - fibroscópio",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 6,
+    "descricao": "Instrumental Cirúrgico esterilidade: esterilizável, material: aço inoxidável, modelo: amassador de fáscia, tamanho: universal",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 7,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 8,
+    "descricao": "Peça Equipamento Médico compatível: compatível c/ fonte de luz fria, função: protetor do compartimento da lâmpada, tipo 1: chapa metálica em aço, tipo uso: uso em procedimentos endoscópicos",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 9,
+    "descricao": "Peça Equipamento Médico compatível: compatível c/ fonte de luz fria, função: protetor do compartimento da lâmpada, tipo 1: chapa metálica em aço, tipo uso: uso em procedimentos endoscópicos",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 10,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 11,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 12,
+    "descricao": "Bomba fluxo de volume: 0 a 500, modelo: ajustável, outros componentes: peristáltica, tipo: irrigação p/ procedimento",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 13,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 14,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 15,
+    "descricao": "Bisturi Elétrico compatibilidade: compatível c/ coagulador argônio, modelo: radiofrequência e ultrassônico, modo de operação: bipolar, micro e macro, modo de operação monopolar: monopolar, opcionais: função pulsar, outros componentes: alarme, memória, potência máxima corte monopolar: de 301 a 400, tipo de coagulação: coagulação, spray e fulguração, tipo de corte: corte puro e no mínimo 3 mistos",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 16,
+    "descricao": "Bisturi Elétrico modelo: radiofrequência e ultrassônico, modo de operação monopolar: monopolar, potência máxima corte monopolar: de 301 a 400, tipo de coagulação: coagulação, spray e fulguração, tipo de corte: corte puro e no mínimo 3 mistos, modo de operação: bipolar, micro e macro, opcionais: função pulsar, outros componentes: alarme, memória, compatibilidade: compatível c/ coagulador argônio",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 17,
+    "descricao": "Bomba fluxo de volume: 0 a 500, modelo: ajustável, outros componentes: peristáltica, tipo: irrigação p/ procedimento",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 18,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 19,
+    "descricao": "Eletrodo Bisturi Elétrico aplicação: p/ elemento de trabalho, esterilidade: esterilizável, haste: haste reta, material ponteira: fio de tungstênio e aço inoxidável, tamanho: 26 ch, tipo: ponta alça, tipo uso: bipolar",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 20,
+    "descricao": "Eletrodo Bisturi Elétrico aplicação: p/ elemento de trabalho, esterilidade: estéril, uso único, haste: haste reta, material ponteira: aço inoxidável e cerâmica, tamanho: 5 fr, tipo: ponta bola, tipo uso: bipolar",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 21,
+    "descricao": "Eletrodo Bisturi Elétrico aplicação: p/ elemento de trabalho, esterilidade: esterilizável, haste: haste reta, material ponteira: fio de tungstênio e aço inoxidável, tamanho: 26 ch, tipo: ponta alça, tipo uso: bipolar",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 22,
+    "descricao": "Eletrodo Bisturi Elétrico aplicação: p/ elemento de trabalho, esterilidade: esterilizável, haste: haste reta, material ponteira: fio de tungstênio e aço inoxidável, tamanho: 26 ch, tipo: ponta alça, tipo uso: bipolar",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 23,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 24,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 25,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 26,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 27,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 28,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 29,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 30,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 31,
+    "descricao": "Caixa material: aço inoxidável, comprimento: 28, largura: 14, altura: 6, características adicionais: perfurada/com tampa, aplicação: material odontológico",
+    "beneficio": "Sem benefício"
+   }
+  ],
+  "trechosDoEdital": [
+   "cistoscopia, resseccao transuretral, ureterorrenoscopia, litotripsia, nefrolitotomia percutanea e demais procedimentos urolo",
+   "instrumental com material basico para endoscopia pediatrica urologica com 18 itens 2 r$ 350.000,00 r$ 700.000,00 3 caixa de in",
+   "acordos, dissidios ou convencoes coletivas de trabalho no calculo do valor estimado pela administracao. 9.8. sera desclassifi",
+   "endoscopia pediatrica, cistoscopia rigida e flexivel, ureteroscopia, ureterorrenoscopia, ureterotomia, nefrolitotripsia percu",
+   "monopolar de 24/26 fr 2 r$ 390.000,00 r$ 780.000,00 8 ureterorrenoscopios dos 2 r$ 590.000,00 r$ 1.180.000,00 9 ureterorrenoscopio",
+   "a identificacao devera ser realizada por meio de gravacao a laser, de forma permanente, legivel e indelevel, aplicada diretam",
+   " alimentacao eletrica 127 e/ou 220v, 50/60hz. 02 cabos de fibra optica de no minimo 2 metros compativeis com uso em procedi",
+   "endourologicos, tais como fibras de laser, pincas, cestos extratores e demais instrumentais compativeis. o equipamento devera ",
+   "diametro e 10 cm de comprimento em aco inox autoclavavel. bainha tipo janela, diametro 10mm, 10 cm de comprimento util com t",
+   "agulhas 2 r$ 50.313,80 r$ 100.627,60 6 caixa de canulas, dilatadores e auxiliares 2 r$ 12.678,55 r$ 25.357,10 7 caixa de micro",
+   "endoscopicos urologicos. elemento de trabalho para ressectoscopia: elemento de trabalho reutilizavel, qtd tota l 2 2 2 tr f",
+   "de cada orgao. item nº fscmpa quantidade xx xxxxxx xxxx comodato xxxxxx xxxx 4. da adesao a ata de registro de precos rua be"
+  ]
+ },
+ {
+  "pregao": "926277-38/2026",
+  "controle": "78680337000770-1-000279/2026",
+  "unidade": "UNIV. EST. DO OESTE DO PARANA - HOSP. UNIVERS",
+  "uf": "PR",
+  "objeto": "Registro de preço para futura e eventual aquisição de materiais para UROLOGIA para atender a demanda do CEDIME do Hospital Universitário do Oeste do Paraná - HUOP.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Cateter P/ Hemodinâmica material: polímero, c/ revestimento hidrofílico, tipo curva: de entrega, dimensões: cerca de 6 fr x 120, ponta: ponta metal, componente 2: c/ kit introdutor, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 2,
+    "descricao": "Cateter P/ Hemodinâmica material: polímero, c/ revestimento hidrofílico, tipo curva: ikari - l, tamanho da curva: c/ 4,5, dimensões: cerca de 6 fr x 100, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 3,
+    "descricao": "Fio Guia aplicação: não vascular, material: nitinol, revestimento: hidrofílico, diâmetro: 0,032\", comprimento: cerca de 150, tipo ponta: ponta reta, características adicionais: radiopaco, esterilidade: estéril",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 4,
+    "descricao": "Sistema Extrator material: aço inoxidável, tipo: dormia c/ cesta c/ 4 fios, calibre: cerca de 3, comprimento: cerca de 90, aplicação: p/ cálculo renal ou ureteral, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 5,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia, calibre: 1,7, comprimento: 115, aplicação: cálculos ureterais, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 6,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 10/12 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 7,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 10/12 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 8,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 12/14 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 9,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 10/12 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 10,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 10/12 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 11,
+    "descricao": "Introdutor Ureteral aplicação: p/ ureteroscopia, material: polímero, revestimento: hidrofílico, dimensões: cerca de 12/14 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: estéril, uso único",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 12,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia, calibre: 1,7, comprimento: 115, aplicação: cálculos ureterais, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 13,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3, comprimento: cerca de 90, aplicação: p/ cálculo renal ou ureteral, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 14,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3, comprimento: cerca de 90, aplicação: p/ cálculo renal ou ureteral, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 15,
+    "descricao": "Caneta Uso Médico aplicação: p/ lasercirurgia, componentes: c/ fibra óptica de 200 micra, outros componentes: c/ conector, compatibilidade: compatível c/ laser terapêutico, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 16,
+    "descricao": "Caneta Uso Médico aplicação: p/ lasercirurgia, componentes: c/ fibra óptica de 400 micra, outros componentes: c/ conector, compatibilidade: compatível c/ laser terapêutico, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 17,
+    "descricao": "Caneta Uso Médico aplicação: p/ lasercirurgia, componentes: c/ fibra óptica de 200 micra, outros componentes: c/ conector, compatibilidade: compatível c/ laser terapêutico, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 18,
+    "descricao": "Caneta Uso Médico aplicação: p/ lasercirurgia, componentes: c/ fibra óptica de 400 micra, outros componentes: c/ conector, compatibilidade: compatível c/ laser terapêutico, esterilidade: estéril, descartável",
+    "beneficio": "Sem benefício"
+   }
+  ],
+  "trechosDoEdital": [
+   "(destroi a pedra), o cateter extrator (limpa os restos) e o duplo j (garante que o paciente nao tenha complicacoes nos dias seg",
+   " valor edital: 638.632,0000 codigo material un. med. 75864 bainha de acesso uretral, esteril, uso unico. produto confeccionado em mater",
+   "valor edital: 3.961.250,0000 codigo material un. med. 77190 fibra laser de urologia, esteril, reprocessavel. devera possuir ponta d",
+   "comodato: a empresa vencedora devera fornecer em comodato o ureteroscopio flexivel e rigido. huop - itens da licitacao pregao eletronico - reg",
+   "de preco para futura e eventual aquisicao de materiais para urologia para atender a demanda do cedime, para atender a demanda ",
+   "a) desclassificara a proposta. 8.1.4. constatado erro de calculo em qualquer operacao, o(a) pregoeiro(a) podera efetuar dili",
+   "comodato: a empresa vencedora devera fornecer em comodato o ureteroscopio flexivel e rigido. huop - itens da licitacao pregao eletr",
+   "edital: 3.961.250,0000 codigo material un. med. 77190 fibra laser de urologia, esteril, reprocessavel. devera possuir ponta d",
+   "valor edital: 3.961.250,0000 codigo material un. med. 77190 fibra laser de urologia, esteril, reprocessavel. devera possuir p",
+   " 1.479.160,0000 codigo material un. med. 75871 cateter tipo extrator de calculo, esteril, descartavel. produto confeccionado em ",
+   " valor edital: 638.632,0000 codigo material un. med. 75864 bainha de acesso uretral, esteril, uso unico. produto confeccionad",
+   "automatica pela cotacao: 55424) codigo material 59526 fio guia uretral, esteril, uso unico. produto confeccionado em mater",
+   "de calculo, esteril, descartavel. produto confeccionado em nitinol, ponta helicoidal, com 4 fios un ligados entre si e manopla",
+   "confeccionado em material biocompativel, com revestimento hidrofilico, resistente a tensao, com ponta reta. apresentando calib",
+   "interno de 10 fr e comprimento de 36 cm (+/- 1cm), e com dilatador com conector. embalagem resistente, que permita a abertura ",
+   "3. compatibilidade integral entre insumos e equipamentos em comodato, e garantia de assistencia tecnica 5.12.4. unificada. a div"
+  ]
+ },
+ {
+  "pregao": "120629-193/2026",
+  "controle": "00394429000100-1-002073/2026",
+  "unidade": "GRUPAMENTO DE APOIO DE CANOAS",
+  "uf": "RS",
+  "objeto": "Aquisição de Material de Consumo para a Seção de Urologia do Hospital de Aeronáutica de Canoas (HACO), nos termos da tabela\nabaixo, conforme condições e exigências estabelecidas neste instrumento.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Cateter Periférico material cateter: polímero radiopaco, aplicação: venoso, material agulha: agulha aço inox, diametro: 16, comprimento: cerca 30, conector: conector padrão, componente 1: câmara refluxo c/ filtro, componente 2: c/ sistema segurança segundo nr/32, tipo uso: estéril, descartável, embalagem individual",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 2,
+    "descricao": "Fio Guia aplicação: vascular, material: nitinol, revestimento: hidrofílico, diâmetro: 0,035\", comprimento: cerca de 260, tipo ponta: ponta curva, características adicionais: radiopaco, esterilidade: estéril",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 3,
+    "descricao": "Introdutor Percutâneo tipo: arterial/venoso, componente 1: bainha valvulada c/ saída lateral, dilatador, componente 2: aramada e extensão c/ torneira, material: polímero hidrofílico, dimensões: cerca de 10 fr x 40 cm, componente 3: c/ fio guia ponta reta, diâmetro fio guia: 0,038\", comprimento fio guia: acima 45 cm, esterilização: estéril, uso único",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 4,
+    "descricao": "Fibra Óptica - Uso Médico aplicação: ponta plana, tamanho: 600 micra de diâmetro, compatibilidade: compatível c/ introdutor p/ cateter",
+    "beneficio": "Sem benefício"
+   },
+   {
+    "numero": 5,
+    "descricao": "Fibra Óptica - Uso Médico aplicação: ponta plana, tamanho: 600 micra de diâmetro, compatibilidade: compatível c/ introdutor p/ cateter",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 6,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia, calibre: 1,7, comprimento: 115, aplicação: cálculos ureterais, esterilidade: estéril, descartável",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 7,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3, comprimento: cerca de 90, aplicação: p/ cálculo renal ou ureteral, esterilidade: estéril, descartável",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 8,
+    "descricao": "Sistema Extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3, comprimento: cerca de 90, aplicação: p/ cálculo renal ou ureteral, esterilidade: estéril, descartável",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 9,
+    "descricao": "Evacuador De Ellik modelo: recipiente em vidro, conector: metálico compatível c/ camisa endoscópica, esterilidade: esterilizável",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   }
+  ],
+  "trechosDoEdital": [
+   " de quantidade medida valor unitario valor total 1 cateter duplo j, material: 460347* silicone, tipo:uretral, tipo uso: descar",
+   " comprimento: 22 a 32 cm, calibre: 6 french, modelo: pigtail duplo, ponta j. un 40 r$279,34 r$11.173,60 2 fio guia, tipo",
+   "esteril, tipo uso: descartavel. un 40 r$183,93 r$7.357,20 3 bainha de acesso ureteral dois 469217* canais flexiveis e canal de trabalho ",
+   " dez/2025. 1 de 21 4 fibra otica de laser de 436199* holmium conexao com sistema de informacao inteligente sis de 200μ a",
+   "haco, em regime de comodato os seguintes equipamentos: a) litotripsia com holmium laser; e b) ureterorrenoscopio flexivel est",
+   "objeto aquisicao de material de consumo para a secao de urologia do hospital de aeronautica de canoas (haco). valor total ",
+   "me/epp). un 3 r$4.987,26 r$ 14.961,78 6 extrator de calculos sem 428889* ponta material: nitinol, tipo:cesta c/ 4 fios,",
+   "comprimento de ø 16 mm, descartaveis e desmontaveis, para ureteroscopia, embalagem esteril. 428906* un 20 r$867,67 r$17.353,40 8 ",
+   "por comodato os seguintes itens: fonte para laser e ureterorrenoscopio flexivel. (ampla participacao). un 27 r$4.987,26 r$134.65",
+   "atualizacao: dez/2025. 1 de 21 4 fibra otica de laser de 436199* holmium conexao com sistema de informacao inteli",
+   "atualizacao: dez/2025. 1 de 21 4 fibra otica de laser de 436199* holmium conexao com sistema de in",
+   "de calculos sem 428889* ponta material: nitinol, tipo:cesta c/ 4 fios, dimensoes:1,5 x 3,5 cm, comprimento:cerca de 90-",
+   " (exclusivo me/epp). un 3 r$4.987,26 r$ 14.961,78 6 extrator de calculos sem 428889* ponta material: nitinol, tipo:cesta",
+   "esteril, tipo uso: descartavel. un 40 r$183,93 r$7.357,20 3 bainha de acesso ureteral dois 469217* canais flexiveis e canal de",
+   " pigtail duplo, ponta j. un 40 r$279,34 r$11.173,60 2 fio guia, tipo: hidrofilico - 452234* diametro: 0,035 pol, material:",
+   " tipo: hidrofilico - 452234* diametro: 0,035 pol, material: nitinol, formato: road runner c/sleep coat, comprimento: 260 cm, es",
+   " esterilidade: esteril, caracteristicas adicionais: guia hidrofilico deslizante ponta flexivel, comprimento: 22 a 32 cm, cali",
+   "storz. 463006 * un 20 r$526,70 r$10.534,00 9 evacuador de ellik- material 230097* coletador de latex material de succao per",
+   "200μ a 273μ em embalagem esteril. devera ser fornecida por comodato os seguintes itens: fonte para laser e ureterorrenoscopio f"
+  ]
+ },
+ {
+  "pregao": "155908-90044/2025",
+  "controle": "15126437000305-1-002093/2025",
+  "unidade": "HOSPITAL UNIV. DR. MIGUEL RIET CORREA JUNIOR",
+  "uf": "RS",
+  "objeto": "Materiais Hospitalares - Especialidades (Endoscopia, Urologia, Colonoscopia e outras)",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Agulha escleroterapia via endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Agulha escleroterapia via endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Bocal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Sonda trato urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Clipador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Anel para circuncisão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Escova",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Escova",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Escova endocervical",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Flebo Extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Conjunto drenagem",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Papilótomo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 54,
+    "descricao": "Papilótomo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 55,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Pinça P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 57,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 58,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 59,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 60,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 61,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 62,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 63,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 64,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 65,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 66,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 67,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 68,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 69,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 70,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 71,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 72,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 73,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 74,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   " percutanea, biliar, componente: cateter polimero ponta pigtail, dimensoes: cerca de 6 fr x 40 cm, adicionais: marcas radio",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 4 fios, calibre: cerca de 3 french, comprimento",
+   "(8/15) 40 - dilatador descricao detalhada: dilatador uso: nefrostomia percutanea, material: polimero, diametro: tamanhos divers",
+   "p/ canal endoscopico de 2,8mm e fio guia 0,035\", aplicacao: calculos biliares, esterilidade: esteril, descartavel tratamento di",
+   "0,75 local de entrega (quantidade): rio grande/rs (50) 46 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   "detalhada: sistema extrator material: aco inoxidavel, tipo: cesta c/ 4 fios, dimensoes: 2 x 4cm, comprimento: cerca de 200cm,",
+   "de entrega (quantidade): rio grande/rs (2300) 36 - sistema extrator descricao detalhada: sistema extrator material: polimero, t",
+   "c/ 1 agulha puncao chiba 18g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 3 dilatadores, es",
+   " p/ canal endoscopico de 2,8mm, compativel: compativel c/ fio guia 0,035\", esterilidade: esteril, uso unico tratamento diferen",
+   "detalhada: fio guia aplicacao: vascular, material: nitinol, revestimento: politetrafluoretileno - ptfe, diametro: 0,03",
+   "aplicacao: nao vascular, material: nitinol, revestimento: hidrofilico, diametro: 0,035\", comprimento: cerca de 400 cm, tipo po",
+   "90044/2025-000 srp uasg 155908 07/08/2025 14:49 (8/15) 40 - dilatador descricao detalhada: dilatador uso: nefrostomia percutanea,",
+   " 0,75 local de entrega (quantidade): rio grande/rs (30) 4 - balao dilatacao descricao detalhada: balao dilatacao aplicacao: p"
+  ]
+ },
+ {
+  "pregao": "160143-90036/2025",
+  "controle": "00394452000103-1-025301/2025",
+  "unidade": "HOSPITAL MILITAR DE ÁREA DE CAMPO GRANDE",
+  "uf": "MS",
+  "objeto": "Aquisição de material de OPME de urologia, endoscopia, vascular, oncologia, mastologia, otorrino e neurologia.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Equipamentos diversos para serviços profissionais",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Equipamentos diversos para serviços profissionais",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Esfincter artificial urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Modelo anatômico para fins didáticos",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Modelo anatômico para fins didáticos",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Bolsa p, acondicionamento órgãos e espécimes",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Bolsa p/ acondicionamento órgãos e espécimes",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Implante testicular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Fio de sutura agulhado",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Barreira anti-adesão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Barreira anti-adesão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Barreira anti-adesão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Barreira anti-adesão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Peça / Acessório - Instrumental Cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Clipador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Aplicador de clipe",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Peça equipamento laboratório",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 54,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 55,
+    "descricao": "Cola Biológica De Albumina",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Cola biológica de albumina",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 57,
+    "descricao": "Sistema De Derivação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 58,
+    "descricao": "Cateter p, terapia renal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 59,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 60,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 61,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 62,
+    "descricao": "Clipador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 63,
+    "descricao": "Sonda trato digestivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 64,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 65,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 66,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 67,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 68,
+    "descricao": "Cateter p, terapia renal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 69,
+    "descricao": "Enxerto ósseo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 70,
+    "descricao": "Enxerto ósseo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 71,
+    "descricao": "Capa proteção microscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 72,
+    "descricao": "Acessório para equipamento médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 73,
+    "descricao": "Afastador Cirúrgico Manual",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 74,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 75,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 76,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "detalhada: conjunto nefrostomia percutanea tipo cateter: pigtail, diametro do cateter: cerca de 8 fr, componentes 1: c/ 1 ag",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento:",
+   "000 srp uasg 160143 25/02/2026 15:49 (2/19) 8 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   "cerca de 3french, comprimento: cerca de 90cm, aplicacao: p/ calculo renal ou ureteral, esterilidade: esteril, descartavel trata",
+   "descricao detalhada: introdutor ureteral aplicacao: p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes",
+   "eletronico nº 90036/2025-000 srp 1 - itens da licitacao 1 - fibra optica - uso medico descricao detalhada: fibra optica - uso",
+   "10 local de entrega (quantidade): campo grande/ms (20) 14 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta fechada, material: pol",
+   " sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french, comprimento: cerca de",
+   "(quantidade): campo grande/ms (50) grupo: g1 2 - sistema extrator descricao detalhada: sistema extrator material: nitinol, ti",
+   " 90036/2025-000 srp uasg 160143 25/02/2026 15:49 (1/19) 4 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "c/ 1 agulha puncao chiba 22g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 3 dilatadores, es",
+   "entrega (quantidade): campo grande/ms (100) grupo: g2 6 - fio guia descricao detalhada: fio guia aplicacao: nao vascular, mate",
+   "extrator descricao detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3french",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 10/12 fr x 45 cm, componente: dilat",
+   " dimensoes: cerca de 10/12 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "10 local de entrega (quantidade): campo grande/ms (15) 10 - balao dilatacao descricao detalhada: balao dilatacao aplicacao: u",
+   "entrega (quantidade): campo grande/ms (5) 35 - evacuador de ellik descricao detalhada: evacuador de ellik material coletador:",
+   " caracteristicas adicionais: com adaptador para camisa ressectoscopica tratamento diferenciado: nao aplicabilidade decreto 7174"
+  ]
+ },
+ {
+  "pregao": "160322-90047/2025",
+  "controle": "00394452000103-1-019386/2025",
+  "unidade": "HOSPITAL CENTRAL DO EXERCITO/RJ",
+  "uf": "RJ",
+  "objeto": "Aquisição de material OPME para clínicas especializadas.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Bocal - Uso Médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 2,
+    "descricao": "Filtro Terapia Respiratória",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 4,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 5,
+    "descricao": "Instrumental P/ Endoscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 6,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 7,
+    "descricao": "Marcador De Biópsia Tecidual",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Anuscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 10,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Retossigmoidoscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 12,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 13,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 14,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 15,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 16,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 17,
+    "descricao": "Adjuvante P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 18,
+    "descricao": "Adjuvante P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 19,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 20,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 22,
+    "descricao": "Adjuvante P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 23,
+    "descricao": "Adjuvante P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 24,
+    "descricao": "Agulha",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Agulha",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 26,
+    "descricao": "Bomba infusão portátil",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Cateter central",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Fixador P/ Dispositivo Médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 29,
+    "descricao": "Adjuvante P/ Estomia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 30,
+    "descricao": "Agulha Punção Óssea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 31,
+    "descricao": "Agulha Punção Óssea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 32,
+    "descricao": "Agulha punção óssea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 33,
+    "descricao": "Agulha Punção Óssea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 34,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 35,
+    "descricao": "Fixador p/ dispositivo médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 36,
+    "descricao": "Creme Hidratante",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 37,
+    "descricao": "Dispositivo intra-uterino (diu), não hormonal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 38,
+    "descricao": "Dispositivo intra-uterino (diu), não hormonal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 39,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 40,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 54,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 55,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 57,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 58,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 59,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 60,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 61,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 62,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 63,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 64,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "esterilidade:esteril catmat unidade 452314 cateter ureteral duplo jota hidrofilico para drenagem renal. produzido em poliuretan",
+   "esterilidade: esteril, uso unico formato: duplo j (pigtail) fio guia revestimento: politetrafluoretileno – ptfe materi",
+   "centimetros comprimento: 70 cm tipo: ureteral tipo uso: p/pielografia tipo fixacao: com adaptador calibre: 6 french 462434 4625",
+   "aplicacao: calculos ureterais comprimento: 115 cm 57 tipo: dormia calibre: 1,7 french esterilidade: esteril, descartavel 58 e",
+   "licitados, no dia da cirurgia, devera tambem fornecer bainha de acesso e dilatacao uretral, fibra optica. os equipamentos deverao ",
+   " especificacoes - balao dilatador coaxial com bainha de amplatz catmat unidade 452314 457287 cateter tipo malecot de materi",
+   "adicionais: radiopaco, esterilidade:esteril dilatador, uso:nefrostomia percutanea, material:polimero, diametro:tamanhos diversos",
+   "de onda 272 nm compatibilidade: compatibilidade especifica fibra laser 272/275 micra, tipo 2: uso em procedimento urologico, aplic",
+   "transureteroscopica rigida a empresa devera fornecer ureteroscopio flexivel e/ou rigido e/ou semirrigido de acordo com a solicitacao me",
+   "extratoras de calculo e o equipamento gerador compativel, litotridor, a manopla probe, pinca cistoscopica para retirada de co",
+   "de consumo para as clinicas de pneumologia; mastologia; urologia; oncohematologia, proctologia. valor total da contratacao",
+   "o tempo de permanencia do cateter. 44 extrator de calculos de nitinol de 4 a 16 fios (sem ponta), ponta da cesta amar",
+   "transureteroscopica rigida a empresa devera fornecer ureteroscopio flexivel e/ou rigido e/ou semirrigido de acordo com a sol",
+   "anos consultados. grupo 5 – uterorenolitotripsia flexivel a laser item 55 56 descricao/ identificacao introdutor ureteral rev",
+   "un funcao respiratoria, com filtragem de bacterias e virus, fibras em polipropileno, descartavel, com resistencia de 0,4-0,7c",
+   "calibre: 1,7 french esterilidade: esteril, descartavel 58 endoprotese luminal componente ii: c/ marcas radiopacas sistema de impl",
+   "de calculos de nitinol de 4 a 16 fios (sem ponta), ponta da cesta amarrada projetada para prevenir movimentos dos fios e capt",
+   "tecnico confirmando o tempo de permanencia do cateter. 44 extrator de calculos de nitinol de 4 a 16 fios (sem ponta), ponta da",
+   "flexivel a laser item 55 56 descricao/ identificacao introdutor ureteral revestimento: hidrofilico material: polimero aplicacao: p/ ",
+   "licitados, no dia da cirurgia, devera tambem fornecer bainha de acesso e dilatacao uretral, fibra optica. os equipamento",
+   "por falha ou defeito. item descricao/ identificacao 40 fio guia, aplicacao:nao vascular, material:nitinol, revestimento: hi",
+   "identificacao 40 fio guia, aplicacao:nao vascular, material:nitinol, revestimento: hidrofilico, diametro:0,035\", comprimento:ce",
+   " aplicacao:nao vascular, material:nitinol, revestimento: hidrofilico, diametro:0,035\", comprimento:cerca de 150 cm, tipo pont",
+   "caracteristicas adicionais: radiopaco, esterilidade:esteril dilatador, uso:nefrostomia percutanea, material:polimero, diametro:ta",
+   "14 pecas, esterilidade:esteril, uso unico. especificacoes - balao dilatador coaxial com bainha de amplatz catmat unidade 4523",
+   "srp uasg 160322 30/09/2025 10:34 (12/17) 50 - evacuador de ellik descricao detalhada: evacuador de ellik material coletador:",
+   " utilizacao em solucao salina. necessita comodato de mini ressectoscopico bipolar minimamente invasivo em formato de ponta eliptic",
+   "cirurgico 16.11.7 anexo vii– modelo de recibo de entrega de opme 24 16.11.8 anexo viii– modelo ata de registro de precos 16.",
+   "– modelo de proposta 16.11.4 anexo iv – modelo de minuta de comodato 16.11.5 anexo v– modelo de contrato de consignacao 16.11.6 "
+  ]
+ },
+ {
+  "pregao": "160020-90047/2025",
+  "controle": "00394452000103-1-025256/2025",
+  "unidade": "HOSPITAL MILITAR DE ÁREA DE MANAUS",
+  "uf": "AM",
+  "objeto": "Aquisição de OPME para atendimentos aos usuários do sistema de saúde do Exército. (Fusex).",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Tesoura p, bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Grampeador circular intraluminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Grampeador circular intraluminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 26,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 27,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 28,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 29,
+    "descricao": "Instrumento P/ Corte E Coagulação De Vaso / Tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Instrumento P/ Corte E Coagulação De Vaso / Tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 34,
+    "descricao": "Pinça anatômica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 35,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 36,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 37,
+    "descricao": "Pinça P/ Videocirurgia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 38,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 39,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 41,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 42,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 43,
+    "descricao": "Ligadura elástica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Agulha",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 45,
+    "descricao": "Limpador vidro",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Bolsa p, acondicionamento órgãos e espécimes",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Bolsa p, acondicionamento órgãos e espécimes",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 48,
+    "descricao": "Clipador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 49,
+    "descricao": "Aplicador de clipe",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 50,
+    "descricao": "Anel uso cirurgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Anel uso cirurgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Anel uso cirurgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 54,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 55,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 57,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 58,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 59,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 60,
+    "descricao": "Clipe uso cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 61,
+    "descricao": "Fio de sutura agulhado",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 62,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 63,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 64,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 65,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 66,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 67,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 68,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 69,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 70,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 71,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 72,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 73,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 74,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 75,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 76,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 77,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 78,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 79,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 80,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 81,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 82,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 83,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 84,
+    "descricao": "Agulha uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 85,
+    "descricao": "Probe",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 86,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 87,
+    "descricao": "Introdutor ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 88,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 89,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 90,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 91,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 92,
+    "descricao": "Agulha p/ fio de sutura",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 93,
+    "descricao": "Fio de sutura agulhado",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 94,
+    "descricao": "Âncora de sutura ortopédica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 95,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 96,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 97,
+    "descricao": "Aspirador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 98,
+    "descricao": "Cânula aspiração manual intra-uterina",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 99,
+    "descricao": "Manipulador uterino",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 100,
+    "descricao": "Instrumental cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 101,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 102,
+    "descricao": "Cloreto férrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 103,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 104,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 105,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 106,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 107,
+    "descricao": "Tubo endobronquial",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 108,
+    "descricao": "Cânula de traqueostomia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 109,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 110,
+    "descricao": "Dreno cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 111,
+    "descricao": "Grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 112,
+    "descricao": "Carga para grampeador cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 113,
+    "descricao": "Pinça para bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 114,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 115,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 116,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 117,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 118,
+    "descricao": "Adesivo cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 119,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 120,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 121,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 122,
+    "descricao": "Enxerto ósseo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 123,
+    "descricao": "Enxerto ósseo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 124,
+    "descricao": "Enxerto ósseo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 125,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 126,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 127,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 128,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 129,
+    "descricao": "Matriz regeneração dérmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 130,
+    "descricao": "Hemostático absorvível",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 131,
+    "descricao": "Campo cirúrgico incisional adesivo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 132,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 133,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 134,
+    "descricao": "Prótese de mama",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 135,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 136,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 137,
+    "descricao": "Expansor tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 138,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 139,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 140,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 141,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 142,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 143,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 144,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 145,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 146,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 147,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 148,
+    "descricao": "Material p/ terapia pressão subatmosférica - vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 149,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 150,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 151,
+    "descricao": "Cassete",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 152,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 153,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 154,
+    "descricao": "Material P/ Terapia Pressão Subatmosférica - Vácuo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 155,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 156,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 157,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 158,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 159,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 160,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 161,
+    "descricao": "Prótese De Quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 162,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 163,
+    "descricao": "Cimento ortopédico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 164,
+    "descricao": "Cimento ortopédico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 165,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 166,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 167,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 168,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 169,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 170,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 171,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 172,
+    "descricao": "Prótese De Quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 173,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 174,
+    "descricao": "Lâmina p/ serra cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 175,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 176,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 177,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 178,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 179,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 180,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 181,
+    "descricao": "Cimento ortopédico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 182,
+    "descricao": "Cimento ortopédico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 183,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 184,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 185,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 186,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 187,
+    "descricao": "Parafuso de interferência",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 188,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 189,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 190,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 191,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 192,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 193,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 194,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 195,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 196,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 197,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 198,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 199,
+    "descricao": "Fio ortopédico implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 200,
+    "descricao": "Fio ortopédico implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 201,
+    "descricao": "Placa ortopédica - pequenos e grandes fragmentos",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 202,
+    "descricao": "Componente ancilar - ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 203,
+    "descricao": "Cimento ortopédico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 204,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 205,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 206,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 207,
+    "descricao": "Lâmina p/ serra cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 208,
+    "descricao": "Prótese de quadril",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 209,
+    "descricao": "Sistema p, artroplastia não convencional",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 210,
+    "descricao": "Lâmina shaver",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 211,
+    "descricao": "Lâmina shaver",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 212,
+    "descricao": "Lâmina shaver",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 213,
+    "descricao": "Fio Guia Ortopédico Intra Operatório",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 214,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 215,
+    "descricao": "Equipo Especial - Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 216,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 217,
+    "descricao": "Passador de fio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 218,
+    "descricao": "Passador De Fio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 219,
+    "descricao": "Âncora de sutura ortopédica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 220,
+    "descricao": "Âncora de sutura ortopédica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 221,
+    "descricao": "Peça para mesa cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 222,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 223,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 224,
+    "descricao": "Material especial ortopedia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 225,
+    "descricao": "Parafuso cirúrgico - pequenos e grandes fragmentos",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 226,
+    "descricao": "Parafuso cirúrgico - pequenos e grandes fragmentos",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 227,
+    "descricao": "Agulha",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 228,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 229,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 230,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 231,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 232,
+    "descricao": "Fio / eletrodo p/ marca-passo temporário externo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 233,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 234,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 235,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 236,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 237,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 238,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 239,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 240,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 241,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 242,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 243,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 244,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 245,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 246,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 247,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 248,
+    "descricao": "Marca-Passo Cardíaco Implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 249,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 250,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 251,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 252,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 253,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 254,
+    "descricao": "Marca-Passo Cardíaco Implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 255,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 256,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 257,
+    "descricao": "Marca-Passo Cardíaco Implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 258,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 259,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 260,
+    "descricao": "Material especial cardiovascular",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 261,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 262,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 263,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 264,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 265,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 266,
+    "descricao": "Cardioversor desfibrilador implantável",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 267,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 268,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 269,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 270,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 271,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 272,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 273,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 274,
+    "descricao": "Fio Guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 275,
+    "descricao": "Cabo conexão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 276,
+    "descricao": "Cateter p/ intervenção",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 277,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 278,
+    "descricao": "Sistema implantável p/ estimulação cardíaca",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 279,
+    "descricao": "Ponteira",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 280,
+    "descricao": "Pistola",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de implante: c/ ",
+   "(quantidade): manaus/am (20) grupo: g5 86 - conjunto nefrostomia percutanea descricao detalhada: conjunto nefrostomia perc",
+   " aplicacao: uso em equipamento holmiun laser, tipo 2: fibra laser, 600 micra, com conector tratamento diferenciado: nao aplic",
+   "em cateter triplo lumen, compativel: acoplavel a manopla de litotritor, aplicacao: calculos biliares, esterilidade: esteril, de",
+   " compativel: c/ canal endoscopico de 2,8mm, aplicacao: p/ calculos, esterilidade: esteril, descartavel tratamento diferenciad",
+   "descricao detalhada: introdutor ureteral aplicacao: p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes",
+   "equipamento hospitalar aplicacao 2: cortador de fibra de laser, aplicacao 3: compativel com sistema de litotripsia tratame",
+   " componente equipamento hospitalar aplicacao 2: cortador de fibra de laser, aplicacao 3: compativel com sistema de litotripsi",
+   "2025-001 srp uasg 160020 09/03/2026 09:08 (16/72) 68 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta fechada, material: pol",
+   "detalhada: sistema extrator material: nitinol, tipo: cesta c/ 4 fios, dimensoes: 2,5 x 5cm, comprimento: cerca de 200c",
+   "entrega (quantidade): manaus/am (40) grupo: g3 66 - sistema extrator descricao detalhada: sistema extrator material: nitinol, ti",
+   "2025-001 srp uasg 160020 09/03/2026 09:08 (15/72) 64 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "c/ 1 agulha puncao chiba 18g, componentes 2: agulha puncao, bainha introdutora e fio guia, componentes 3: c/ 4 dilatadores, es",
+   "): 0,01 local de entrega (quantidade): manaus/am (100) 62 - fio guia descricao detalhada: fio guia aplicacao: nao vascular, mate",
+   "detalhada: fio guia aplicacao: nao vascular, material: nitinol, revestimento: hidrofilico, diametro: 0,035\", comprimento: ",
+   "aplicacao: nao vascular, material: nitinol, revestimento: hidrofilico, diametro: 0,035\", comprimento: cerca de 400cm, tipo pon",
+   " dimensoes: cerca de 12/14 fr x 45 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "de entrega (quantidade): manaus/am (100) grupo: g3 65 - balao dilatacao descricao detalhada: balao dilatacao aplicacao: e",
+   "(quantidade): manaus/am (30) grupo: g3 74 - evacuador de ellik descricao detalhada: evacuador de ellik material coletador:",
+   " caracteristicas adicionais: com adaptador para camisa ressectoscopica tratamento diferenciado: nao aplicabilidade decreto 7174"
+  ]
+ },
+ {
+  "pregao": "250105-91025/2025",
+  "controle": "00394544000185-1-002224/2025",
+  "unidade": "HOSPITAL FEDERAL DA LAGOA - RJ",
+  "uf": "RJ",
+  "objeto": "Materiais para o setor de urolitíase",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 2,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 9,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Probe P/ Litotripsia Intracorpórea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Balão dilatação",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 17,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 19,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 20,
+    "descricao": "Sistema extrator",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema extrator",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 22,
+    "descricao": "Dilatador",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 23,
+    "descricao": "Balão dilatação",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 24,
+    "descricao": "Dilatador",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 25,
+    "descricao": "Probe P/ Litotripsia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 26,
+    "descricao": "Probe P/ Litotripsia Intracorpórea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 27,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 28,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 29,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 30,
+    "descricao": "Balão dilatação",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 31,
+    "descricao": "Balão dilatação",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 32,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   }
+  ],
+  "trechosDoEdital": [
+   "14 428379 15 428377 16 455944 endoprotese luminal - cateter duplo j 4,7 fr comp 26 cm p/ desbloqueio endoscopico de ureter. 17 ",
+   ", agulha puncao 18 g e 20 cm, fio guia teflonado, cateter pigtail 10 fr poliuretano, com tubo de conexao 14 fr x 30 cm, presi",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 4 fios, calibre: cerca de 3french, comprimento:",
+   "e sinal sonoro de disparo que permita o uso do material) bainha de acesso e dilatacao ureteral com diametros interno e externo aproxi",
+   "de 70 a 84 cm, bainha de 10 fr, 3 (tres) camisas de amplatz com diametros de 26, 28 e 30 fr e comprimento aproximado de",
+   "60 120 180 r$ 640,00 r$ 115.200,00 8 456064 conjunto nefrostomia percutanea - tipo cateter: malecot, diametro do cateter: ",
+   "13 438265 fibra optica - uso medico - fibra optica para holmium laser / compatibilidade: compatibilidade especifica / carac",
+   " comprimento de onda 272 nm / permite a deflexao de ureteroscopio flexivel em ate 270 graus. (empresa deve fornecer o equipamento gera",
+   "unidade 120 15 135 r$ 445,50 r$ 60.142,50 9 603300 probe p/ litotripsia intracorporea - modelo: balistico / pneumatico, diametr",
+   " 3. area requisitante area requisitante responsavel urologia- jose anacleto dutra de resende junior 4. descricao dos r",
+   "vantajosa para a aquisicao de materiais para o setor de urolitiase, totalizando 32 (trinta e dois) itens, para atendimento",
+   " 215,00 r$ 162.325,00 428901 sistema extrator - extrator de calculos em forma helicoidal composto de 4 fios duplos e emparelhad",
+   " comprimento de onda 272 nm / permite a deflexao de ureteroscopio flexivel em ate 270 graus. (empresa deve fornecer o equip",
+   "fibra optica - uso medico - fibra optica para holmium laser / compatibilidade: compatibilidade especifica / caracterist",
+   "520,00 r$ 167.240,00 3 4 5 10 11 462503 12 462502 13 438265 fibra optica - uso medico - fibra optica para holmium laser / com",
+   "ureteroscopio com seguranca. 14 428379 15 428377 16 455944 endoprotese luminal - cateter duplo j 4,7 fr comp 26 cm p/ desbloqueio ",
+   "unitario 1 455951 2 cateter vias urinarias - ureteral - urografia retrograda - ponta reta aberta - polimero - cerca de 5 fr",
+   "do extrator de 3 fr e comprimento de aproximadamente 90 cm. cesta com diametro unidade aproximado de 14 mm e com manopla ergo",
+   " unidade 515 240 755 r$ 215,00 r$ 162.325,00 428901 sistema extrator - extrator de calculos em forma helicoidal composto de 4 fi",
+   "forma helicoidal composto de 4 fios duplos e emparelhados. bainha do extrator de 3 fr e comprimento de aproximadamente 90 cm.",
+   "radiopaco. unidade 480 240 720 r$ 94,80 r$ 68.256,00 452314 fio guia - aplicacao: nao vascular - material: nitinol - revestiment",
+   "00 452314 fio guia - aplicacao: nao vascular - material: nitinol - revestimento: hidrofilico - diametro: 0,032\" - compriment",
+   "aplicacao: nao vascular - material: nitinol - revestimento: hidrofilico - diametro: 0,032\" - comprimento: cerca de 150 cm - tipo",
+   " unidade 107 120 227 r$ 611,71 r$ 138.858,17 457287 dilatador - conjunto de 12 (doze) dilatadores sequenciais para dilata",
+   "de 17 cm. 171 13 184 r$ 568,00 r$ 104.512,00 6 428378 balao dilatacao - cateter balao para dilatacao ureteral, material"
+  ]
+ },
+ {
+  "pregao": "155009-90028/2026",
+  "controle": "15126437000305-1-002422/2026",
+  "unidade": "HOSPITAL UNIVERSITÁRIO DE BRASÍLIA",
+  "uf": "DF",
+  "objeto": "Aquisição de produtos para saúde - insumos específicos para especialidade de Urologia, a fim de atender às necessidades do Hospital Universitário de Brasília (HUB), conforme o Pregão 90.028/2026.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Introdutor Percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Fotocoagulador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Agulha biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Cateter Balão P/ Angioplastia Coronariana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 14,
+    "descricao": "Prótese peniana",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 15,
+    "descricao": "Elemento De Trabalho",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 16,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 17,
+    "descricao": "Evacuador De Ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Equipo especial - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 24,
+    "descricao": "Agulha Escleroterapia Via Endoscópica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 25,
+    "descricao": "Esfincter artificial urinário",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de implante: c/ ",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3 french, comprimento",
+   "df (40) 9 - dilatador descricao detalhada: dilatador uso: nefrostomia percutanea, material: polimero, diametro: tamanhos divers",
+   "de 3 french, comprimento: cerca de 90 cm, aplicacao: p/ calculo renal ou ureteral, esterilidade: esteril, descartavel trata",
+   " 8 - fotocoagulador descricao detalhada: fotocoagulador a laser tipo: emissao pulsos energia laser tipo yag, componentes: 6",
+   "pulsos energia laser tipo yag, componentes: 6 probes fibra reusavel(2-200,2-400 e 2-600 micra), potencia: 20 w, caract",
+   " 90028/2026-000 srp uasg 155009 01/07/2026 16:39 (1/6) 5 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   " sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 3 fios, calibre: cerca de 3 french, comprimento: cerca d",
+   "local de entrega (quantidade): brasilia/df (50) 3 - sistema extrator descricao detalhada: sistema extrator material: nitinol, ti",
+   " introdutor percutaneo tipo: arterial/venoso, componente 1: bainha valvulada c/ saida lateral, dilatador, componente 2: extens",
+   "eletronico nº 90028/2026-000 srp 1 - itens da licitacao 1 - fio guia descricao detalhada: fio guia aplicacao: vascular, material",
+   "detalhada: fio guia aplicacao: vascular, material: nitinol, revestimento: politetrafluoretileno - ptfe, diametro: 0,03",
+   "venoso, componente 1: bainha valvulada c/ saida lateral, dilatador, componente 2: extensao c/ torneira, material: polimero, di",
+   "de entrega (quantidade): brasilia/df (20) 12 - cateter balao p/ angioplastia coronariana descricao detalhada: cateter ba",
+   "de entrega (quantidade): brasilia/df (5) 17 - evacuador de ellik descricao detalhada: evacuador de ellik modelo: recipiente "
+  ]
+ },
+ {
+  "pregao": "943001-90771/2024",
+  "controle": "07954480000179-1-014982/2024",
+  "unidade": "GOVERNO DO ESTADO DO CEARÁ",
+  "uf": "CE",
+  "objeto": "O objeto da licitação é o Registro de Preço para futuras e eventuais aquisições de MATERIAL MÉDICO HOSPITALAR, nas condições estabelecidas neste edital e seus anexos.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Cateter P/ Hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Cateter p, hemodinâmica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Trocarte",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   "a anvisa. 4 5 6 7 676390 988349 988359 770439 cateter para pielografia nº 5 a 6 fr, 70cm (+/1cm), adequado a infusao de contrast",
+   "codigo 1 2 3 especificacao unid. quant forn. extrator tipo basket sem ponta para uso em urologia, 1.9 a 2.2fr, medindo120 cm ",
+   "extrator descricao detalhada: material: nitinol, tipo: dormia c/ cesta 2cm de diametro, calibre: cerca de 3 french, compr",
+   "produto deve atender a legislacao pertinente a anvisa. 310 bainha de acesso e dilatacao ureteral, revestimento hidrofilico, diametro in",
+   "pertinente a anvisa 180 912773 676405 kit de dilatadores amplatz, para uso em und nefrolitotripsia percutanea em adultos, co",
+   "cateter triplo lumen , compativel: acoplavel a manopla de litotritor , aplicacao: calculos biliares , esterilidade: esteril, ",
+   " quant forn. extrator tipo basket sem ponta para uso em urologia, 1.9 a 2.2fr, medindo120 cm (+/-10 cm) de comprimento. es",
+   " pinca endoscopica urologica para retirada de fragmentos de calculos, comprimento 40cm (+/- 2cm), em aco inoxidavel com comprov",
+   "descricao detalhada: material: nitinol, tipo: dormia c/ cesta 2cm de diametro, calibre: cerca de 3 french, comprimento: 1",
+   "item codigo 1 2 3 especificacao unid. quant forn. extrator tipo basket sem ponta para uso em urologia, 1.9 a 2.2fr, me",
+   "percutanea em adultos, com diametro de 8fr a 30fr, com bainha de amplatz de 24fr a 30fr. esteril. embalagem integra que a",
+   " graduado, em poliuretano / silicone ou similar, com fio guia metalico e adaptador/ conector universal para seringa. este",
+   "(450) 2 - sistema extrator descricao detalhada: material: nitinol, tipo: dormia c/ cesta 2cm de diametro, calibre: cerca de 3",
+   " 310 bainha de acesso e dilatacao ureteral, revestimento hidrofilico, diametro interno de 10fr a 11 fr e externo de 11 a 14 f",
+   "a legislacao pertinente a anvisa 180 912773 676405 kit de dilatadores amplatz, para uso em und nefrolitotripsia percutanea em a"
+  ]
+ },
+ {
+  "pregao": "160199-90045/2025",
+  "controle": "00394452000103-1-024319/2025",
+  "unidade": "HOSPITAL MILITAR DE ÁREA DE RECIFE",
+  "uf": "PE",
+  "objeto": "Aquisição de Órteses, Próteses e Materiais Especiais (OPME),incluindo comodato de equipamentos , para atender o serviço de Urologia.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Sistema extrator",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 2,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 3,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 4,
+    "descricao": "Equipo especial - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 5,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Equipo especial - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 12,
+    "descricao": "Sistema extrator",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 13,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 14,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 15,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 16,
+    "descricao": "Equipo especial - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 17,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 18,
+    "descricao": "Fio guia",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 19,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 20,
+    "descricao": "Dilatador",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 21,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 22,
+    "descricao": "Sistema extrator",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 23,
+    "descricao": "Agulha Biópsia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 24,
+    "descricao": "Fio guia",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 25,
+    "descricao": "Cateter vias urinárias",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 26,
+    "descricao": "Dilatador",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 27,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 28,
+    "descricao": "Sistema extrator",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 29,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 30,
+    "descricao": "Instrumental cirúrgico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 31,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 32,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 33,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 34,
+    "descricao": "Instrumental cirúrgico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 35,
+    "descricao": "Evacuador de ellik",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 36,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 37,
+    "descricao": "Eletrodo Bisturi Elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 38,
+    "descricao": "Eletrodo bisturi elétrico",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 39,
+    "descricao": "Cateter balão",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 40,
+    "descricao": "Balão dilatação",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 41,
+    "descricao": "Conjunto nefrostomia percutânea",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 42,
+    "descricao": "Implante testicular",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 43,
+    "descricao": "Esfincter artificial urinário",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 44,
+    "descricao": "Esfincter artificial urinário",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 45,
+    "descricao": "Endoprótese luminal",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 46,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 47,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 48,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 49,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 50,
+    "descricao": "Sistema p, correção da incontinência urinária",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 51,
+    "descricao": "Tela cirúrgica",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 52,
+    "descricao": "Instrumento P/ Corte E Coagulação De Vaso / Tecido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 53,
+    "descricao": "Instrumental p/ endoscópio",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 54,
+    "descricao": "Bolsa p/ acondicionamento órgãos e espécimes",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   },
+   {
+    "numero": 55,
+    "descricao": "Afastador cirúrgico autoestático",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 56,
+    "descricao": "Afastador cirúrgico autoestático",
+    "beneficio": "Participação exclusiva para ME/EPP"
+   }
+  ],
+  "trechosDoEdital": [
+   "luminal tipo: stent, tipo uso: ureteral, formato: duplo j (pigtail), material estrutura: poliuretano, sistema de impl",
+   "silicone, tubo de conexao, lamina de und. bisturi e cateter pigtail. de diversos tamanhos ou similar, ou equivalente, ou de mel",
+   "detalhada: sistema extrator material: nitinol, tipo: dormia c/ cesta c/ 4 fios, calibre: cerca de 3french, comprimento:",
+   "r$ 137,35 r$ 2.746,92 nao 20 conjunto de dilatadores renais amplatz 457287 de 8 a 30 fr ou similar, ou equivalente, und. ou de ",
+   "215,32 sim 39 cateter balao dilatador de alta pressao para nefrostomia em cirurgia renal 397667 und. percutanea de 30 a 34 fr ou",
+   "- litotripsia do rim/ureter a laser (ampla participacao) 5 fibra laser (fio maleavel para ciclagem), de uso unico, tamanho de 4382",
+   "prostatica a laser (ampla participacao) 29 fibra laser de holmium para laser de alta potencia (a partir de 100 w). com morcel",
+   "percutanea; - optica do tipo ureteroscopio semirrigido e ureteroscopio flexivel - procedimento de ureterolitotripsia flexivel a laser; - ne",
+   "ureterolitotripsia flexivel a laser; - nefroscopio rigido, litotridor ultrassonico e litotridor balistico - procedimento de ne",
+   "e materiais especiais (opme) para o emprego pelo servico de urologia se faz necessaria, pois se tratam de insumos essenciais p",
+   " para todos os itens, a metodologia aplicada para o calculo do valor maximo estimado (preco de referencia) para a contr",
+   "licitantes vencedoras (comodantes): - optica do tipo ureteroscopio semirrigido e fonte geradora de laser - procedimento de u",
+   "do tipo ureteroscopio semirrigido e fonte geradora de laser - procedimento de ureterolitotripsia rigida e nefrolitotrip",
+   "- litotripsia do rim/ureter a laser (ampla participacao) 5 fibra laser (fio maleavel para ciclagem), de uso unico, tamanho d",
+   "local de entrega (quantidade): recife/pe (10) grupo: g1 3 - endoprotese luminal descricao detalhada: endoprotese luminal tipo: sten",
+   "descricao detalhada: cateter vias urinarias - ureteral uso: urografia retrograda, tipo ponta: ponta reta aberta, material: poli",
+   "l grupo 1 - litotripsia do ureter (exclusividade me/epp) 1 cesta extratora de calculo em nitinol 2,5 a 3,0 fr. a partir de 9",
+   "1 - litotripsia do ureter (exclusividade me/epp) 1 cesta extratora de calculo em nitinol 2,5 a 3,0 fr. a partir de 90 cm. 04 ",
+   "local de entrega (quantidade): recife/pe (80) grupo: g2 7 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "ou de melhor qualidade. 1 16 80 r$ 1.277,74 r$ 102.218,88 7 bainha ureteral duplo lumen 11/13 fr, comprimento de 35 a 55 cm ou",
+   " ou de melhor qualidade. 1 4 20 r$ 1.431,33 r$ 28.626,67 2 fio guia em nitinol hidrofilico 0,035\" x 452064 150 cm ou similar, o",
+   "(exclusividade me/epp) 1 cesta extratora de calculo em nitinol 2,5 a 3,0 fr. a partir de 90 cm. 04 fios 428894 und. helico",
+   " 1 4 20 r$ 1.431,33 r$ 28.626,67 2 fio guia em nitinol hidrofilico 0,035\" x 452064 150 cm ou similar, ou equivalente, ou un",
+   "qualidade. 1 4 20 r$ 137,35 r$ 2.746,92 nao 20 conjunto de dilatadores renais amplatz 457287 de 8 a 30 fr ou similar, ou equival",
+   " qualidade. 1 6 30 r$ 1.773,84 r$ 53.215,32 sim 39 cateter balao dilatador de alta pressao para nefrostomia em cirurgia rena",
+   ". 1 4 20 r$ 6.340,67 r$ 126.813,33 31 evacuador de ellik, material coletador completo, bulbo plastico, com sistema d",
+   "- procedimento de nefrolitotripsia percutanea; e - ressectoscopio bipolar, optica de cistoscopia 30º e bisturi bipolar - pr",
+   "aquisicao de orteses, proteses e materiais especiais (opme), incluindo comodato de equipamentos, visando atender as ne",
+   "orteses, proteses e materiais especiais (opme), incluindo comodato de equipamentos, visando atender as necessidades do hospita"
+  ]
+ },
+ {
+  "pregao": "250103-90022/2024",
+  "controle": "00394544000185-1-001514/2024",
+  "unidade": "HOSPITAL GERAL DE IPANEMA",
+  "uf": "RJ",
+  "objeto": "Aquisição de insumos cirúrgicos do serviço de Urologia para uso no Hospital Federal de Ipanema e Atender as demandas de cirurgias urológicas de Rotina ou de Urgências, relativas a Cálculos Renais ou Ureterais a serem operados via endoscópica no Centro Cirúrgico.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Ureterorrenoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Conector Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Ureterorrenoscópio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Fibra óptica - uso médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Peça , componente equipamento hospitalar",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Introdutor percutâneo",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   ", aplicacao: uso em equipamento holmiun laser , tipo 2: fibra laser, 400 micra, com conector tratamento diferenciado: nao aplic",
+   " 127.650,00 4 fibra de 550um para utilizacao em equipamento holmium laser marca dornier hl-20 de conexao direta com o equipamen",
+   "cirurgico , para atend er as necessidades do servico de urologia do hospital federal de ipanema e demais orgaos participan",
+   "unidade 50 r$ 4.255,00 r$ 212.750,00 2 adaptador em y para ureteroscopia fg gatewayadvcom valvula tuohy borst, de facil ajuste e c",
+   "mento quanti dade total valor unitario valor total 1 ureterorrenoscopio, tipo flexivel, descartavel, comprimento 65 cm, diametro ",
+   "00 4 fibra de 550um para utilizacao em equipamento holmium laser marca dornier hl-20 de conexao direta com o equipamento con",
+   "de trabalho. 393481 unidade 30 r$ 4.255,00 r$ 127.650,00 4 fibra de 550um para utilizacao em equipamento holmium laser marca",
+   "endoscopio). 395254 unidade 50 r$ 1.750,47 r$ 87.523,50 7 bainha flexivel de acesso uretral 45cm para injecao e aspiracao de",
+   " dimensoes: cerca de 12 fr x 15 cm, componente 3: c/ fio guia ponta reta, diametro fio guia: 0,035\", comprimento fio guia",
+   " com protecao para parede lateral e revestimento hidrofilico 11-12fr diametro externo reforcado e radiopaco para visu",
+   " arterial, componente 1: bainha valvulada c/ saida lateral, dilatador, componente 2: extensao c/ torneira, material: polimero hid",
+   "da ata do pregao 14.11.3 anexo iii – minuta do contrato de comodato 14.11.4 anexo iv – minuta contrato de aquisicao 14.11.4 ane"
+  ]
+ },
+ {
+  "pregao": "160039-90038/2025",
+  "controle": "00394452000103-1-025074/2025",
+  "unidade": "HOSPITAL GERAL DE SALVADOR",
+  "uf": "BA",
+  "objeto": "Aquisição de Equipamentos Médicos PASSEX.",
+  "itens": [
+   {
+    "numero": 1,
+    "descricao": "Vídeolaparoscopio",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 2,
+    "descricao": "Elemento De Trabalho",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 3,
+    "descricao": "Elemento De Trabalho",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 4,
+    "descricao": "Introdutor Ureteral",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 5,
+    "descricao": "Endoscópio Rígido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 6,
+    "descricao": "Endoscópio Rígido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 7,
+    "descricao": "Endoscópio Rígido",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 8,
+    "descricao": "Equipamento - Uso Oftalmológico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 9,
+    "descricao": "Cateter Cistometria",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 10,
+    "descricao": "Perfurador Cirúrgico Manual",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 11,
+    "descricao": "Central Processadora Vídeo Uso Médico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 12,
+    "descricao": "Aparelho Diagnóstico / Terapêutico",
+    "beneficio": "Não se aplica"
+   },
+   {
+    "numero": 13,
+    "descricao": "Foco",
+    "beneficio": "Não se aplica"
+   }
+  ],
+  "trechosDoEdital": [
+   " probe frequencia cerca 10 mhz, caracteristicas adicionais: calculo lio, paquimetria, biometria tratamento diferenciado: nao ap",
+   "referencia: karl storz, similar ou superior). equipamento: ureteroscopio rigido 6°, com as caracteristicas minimas: 34cm, 6.5fr, p",
+   "da intensidade do fluxo luminoso. 02 (dois) cabos de fibra otica com diametro da guia de luz de no minimo 3,5 mm e com",
+   "): 10,00 local de entrega (quantidade): salvador/ba (1) 4 - introdutor ureteral descricao detalhada: introdutor ureteral aplicacao: p/ uret",
+   "equipamento: ressectoscopio com as caracteristicas minimas: bainha e valvula central, 245fr, 20cm, com propriedade fluxo conti",
+   " p/ ureteroscopia, material: polimero, revestimento: hidrofilico, dimensoes: cerca de 10/12 fr x 35 cm, componente: dilat",
+   " dimensoes: cerca de 10/12 fr x 35 cm, componente: dilatador com conector, adicionais: radiopaco, esterilidade: esteril,",
+   "000,00 02 r$ 7.892,00 r$ 15.784,00 3 4 5 6 7 equipamento: ressectoscopio com as caracteristicas minimas: bainha e valvula central,"
+  ]
+ }
+]

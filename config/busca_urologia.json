@@ -1,0 +1,41 @@
+{
+  "segmento": "urologia",
+  "objeto_forte": ["urolog", "urolit", "endourolog", "litotri", "ureteroscop", "nefrolito", "calculo renal", "calculos urinarios"],
+  "objeto_forte_busca": ["urologia", "urológico", "urolitíase", "endourologia", "litotripsia", "ureteroscopia", "nefrolitotripsia", "cálculo renal", "cálculos urinários"],
+  "objeto_medio": ["opme", "orteses, proteses", "materiais especiais", "consignacao", "comodato", "material medico hospitalar", "clinicas especializadas", "bloco cirurgico", "endoscopia", "especialidades"],
+  "pdm": {
+    "introdutor ureteral": {"peso": 10},
+    "ureterorrenoscopio": {"peso": 10},
+    "evacuador de ellik": {"peso": 8},
+    "endoprotese luminal": {"peso": 8, "confirma": ["ureteral", "duplo j"], "exclui": ["biliar", "esofag", "coronar", "traque", "vascular"]},
+    "sistema extrator": {"peso": 8, "confirma": ["ureter", "renal", "nitinol", "dormia"], "exclui": ["biliar", "triplo lumen", "coledoco"]},
+    "conjunto nefrostomia percutanea": {"peso": 7},
+    "cateter vias urinarias": {"peso": 6, "confirma": ["ureteral", "urograf", "pielograf"], "exclui": ["foley", "vesical", "coletor"]},
+    "fibra optica - uso medico": {"peso": 6, "confirma": ["laser", "micra", "holmium"], "exclui": ["iluminacao", "cabo de luz", "oftalm"]},
+    "caneta uso medico": {"peso": 5, "confirma": ["lasercirurgia", "fibra"]},
+    "dilatador": {"peso": 4, "confirma": ["nefrostomia", "amplatz", "renal"], "exclui": ["esofag", "vascular"]},
+    "probe p/ litotripsia": {"peso": 4},
+    "balao dilatacao": {"peso": 3, "confirma": ["ureter", "nefrostomia"], "exclui": ["angioplastia", "coronar", "esofag"]},
+    "cateter balao": {"peso": 3, "confirma": ["ureter", "nefrostomia"], "exclui": ["angioplastia", "coronar"]},
+    "fio guia": {"peso": 2, "confirma": ["nitinol", "hidrofil"], "exclui": ["coronar", "0,014", "ortoped"]},
+    "introdutor percutaneo": {"peso": 2},
+    "eletrodo bisturi eletrico": {"peso": 2, "confirma": ["elemento de trabalho", "alca", "ressect"]},
+    "agulha biopsia": {"peso": 1, "confirma": ["prostat"]}
+  },
+  "edital_confirma": ["duplo j", "pigtail", "rabo de porco", "pielograf", "basket", "cesta de nitinol", "dormia", "bainha de acesso", "amplatz", "nefrostom", "fibra laser", "holmium", "holmio", "ureteroscopio flexivel", "litotri"],
+  "catmat_semente": ["455944", "455945", "455946", "466137", "364712", "364716", "457157", "428378", "455949", "455955", "458289", "428377", "428379", "428889", "428901", "428904", "428906", "428916", "454502", "454504", "454507", "457287", "676405", "448117", "452064", "452111", "604601", "428318", "397667", "438265", "462502", "462503", "462504", "395254", "436199", "603299", "603300", "355485"],
+  "ncm_semente": ["90183999", "90183929", "90189099", "90181910", "90011019", "90132000", "90182010", "90189039", "90183219"],
+  "rebaixar": {"tipoBeneficioNome_contem": "exclusiva", "peso": -8},
+  "pontuacao": {
+    "objeto_forte": 30,
+    "objeto_forte_busca": ["urologia", "urológico", "urolitíase", "endourologia", "litotripsia", "ureteroscopia", "nefrolitotripsia", "cálculo renal", "cálculos urinários"],
+  "objeto_medio": 10,
+    "pdm_sem_descritivo": 1,
+    "pdms_distintos_minimo": 3,
+    "pdms_distintos_bonus": 5,
+    "edital_por_termo": 2,
+    "edital_maximo_de_termos": 10,
+    "exclusao_dominante": -10
+  },
+  "faixas": {"alta": 40, "revisar": 20}
+}
