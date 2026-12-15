@@ -19,7 +19,7 @@
     "cateter balao": {"peso": 3, "confirma": ["ureter", "nefrostomia"], "exclui": ["angioplastia", "coronar"]},
     "fio guia": {"peso": 2, "confirma": ["nitinol", "hidrofil"], "exclui": ["coronar", "0,014", "ortoped"]},
     "introdutor percutaneo": {"peso": 2},
-    "eletrodo bisturi eletrico": {"peso": 2, "confirma": ["elemento de trabalho", "alca", "ressect"], "exclui": ["tgi", "polipectomia", "espessura total", "digestiva"], "comerciais": ["alca de resseccao", "alca turp"]},
+    "eletrodo bisturi eletrico": {"peso": 2, "confirma": ["elemento de trabalho", "alca", "ressect"], "exclui": ["tgi", "polipectomia", "espessura total", "digestiva", "caneta"], "comerciais": ["alca de resseccao", "alca turp"]},
     "agulha biopsia": {"peso": 1, "confirma": ["prostat"]}
   },
   "edital_confirma": ["duplo j", "pigtail", "rabo de porco", "pielograf", "basket", "cesta de nitinol", "dormia", "bainha de acesso", "amplatz", "nefrostom", "fibra laser", "holmium", "holmio", "ureteroscopio flexivel", "litotri"],
