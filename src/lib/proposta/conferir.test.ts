@@ -84,6 +84,18 @@ describe("conferências de um item", () => {
     expect(tipos(item({ produtoId: null, origem: "grupo" }))).toEqual([]);
   });
 
+  it("item que só completa o grupo: o valor alto é de propósito e não gera aviso do estimado", () => {
+    const doGrupo = { produtoId: null, origem: "grupo" as const, valorUnitario: 1_000_000, valorFinalMinimo: 1_000_000, valorEstimado: 500 };
+    expect(tipos(item(doGrupo))).toEqual([]);
+    expect(tipos(item({ ...doGrupo, origem: "manual" }))).toEqual(["aviso:piso_acima_do_estimado", "aviso:sem_produto"]);
+  });
+
+  it("a marca que falta: o texto diz se o catálogo está sem ou se o item não tem produto", () => {
+    const textos = (parcial: Parameters<typeof item>[0]) => conferirItem(item(parcial), contexto()).map((c) => c.texto);
+    expect(textos({ marcaFabricante: null })).toContain("Informe a marca/fabricante (o catálogo está sem).");
+    expect(textos({ marcaFabricante: " ", produtoId: null, origem: "manual" })).toContain("Informe a marca/fabricante.");
+  });
+
   it("o edital mudou depois: descrição, quantidade, valor estimado ou o item saiu", () => {
     const igual = contexto({ edital: new Map([[1, { descricao: "CATETER DUPLO J 6FR ", quantidade: 10, valorEstimado: 160 }]]) });
     expect(tipos(item(), igual)).toEqual([]);

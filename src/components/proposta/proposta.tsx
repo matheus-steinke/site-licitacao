@@ -6,6 +6,7 @@ import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import {
+  atualizarItemPeloEdital,
   incluirItensNaProposta,
   marcarProposta,
   prepararProposta,
@@ -298,6 +299,14 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
                   { tipo: "tirar", numero: item.numero },
                   () => tirarItemDaProposta({ propostaId: proposta.id, numero: item.numero }),
                   `Item ${item.numero} saiu da proposta. Dá para incluir de novo.`,
+                )
+              }
+              aoAtualizarPeloEdital={() =>
+                noItem(
+                  item.numero,
+                  null,
+                  () => atualizarItemPeloEdital({ propostaId: proposta.id, numero: item.numero }),
+                  `Item ${item.numero} atualizado pelo edital. Confira a quantidade e os valores.`,
                 )
               }
               aoEscolherProduto={() => setProdutoPara(item.numero)}

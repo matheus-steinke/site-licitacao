@@ -83,7 +83,9 @@ export function conferirItem(item: ItemDaProposta, contexto: ContextoDaProposta)
       achados.push(erro("sem_quantidade", "Informe a quantidade ofertada."));
     }
     if (item.valorUnitario === null || item.valorUnitario <= 0) achados.push(erro("sem_valor", "Informe o valor unitário."));
-    if (vazio(item.marcaFabricante)) achados.push(erro("sem_marca", "Informe a marca/fabricante (o catálogo está sem)."));
+    if (vazio(item.marcaFabricante)) {
+      achados.push(erro("sem_marca", item.produtoId ? "Informe a marca/fabricante (o catálogo está sem)." : "Informe a marca/fabricante."));
+    }
     if (vazio(item.modelo)) achados.push(erro("sem_modelo", "Informe o modelo/versão."));
     if (item.valorFinalMinimo !== null && item.valorUnitario !== null && item.valorFinalMinimo > item.valorUnitario) {
       achados.push(erro("piso_acima_do_valor", "O valor final mínimo está acima do valor unitário."));
@@ -92,7 +94,8 @@ export function conferirItem(item: ItemDaProposta, contexto: ContextoDaProposta)
       achados.push(aviso("sem_piso", "Sem valor final mínimo: o robô do portal não dá lances por este item."));
     }
     const estimado = item.valorEstimado !== null && item.valorEstimado > 0 ? item.valorEstimado : null;
-    if (estimado !== null) {
+    // No item que só completa o grupo o valor alto é de propósito: não avisa do estimado.
+    if (estimado !== null && item.origem !== "grupo") {
       if (item.valorFinalMinimo !== null && item.valorFinalMinimo > estimado) {
         achados.push(aviso("piso_acima_do_estimado", `Mesmo o valor final mínimo fica acima do estimado (${reais(estimado)}).`));
       } else if (item.valorUnitario !== null && item.valorUnitario > estimado) {

@@ -1,7 +1,8 @@
 # Proposta e disputa no Compras.gov.br (etapa 13)
 
-Plano aprovado pelo dono do projeto em 15/12/2026. **Nada foi construído ainda.** A etapa
-começa pela validação (13.0), com um pregão real aberto pelo dono do projeto.
+Plano aprovado pelo dono do projeto em 15/12/2026. A parte **13.1 (proposta no site) está
+pronta**: é a única que não depende do portal. A validação (13.0), com um pregão real aberto
+pelo dono do projeto, continua pendente e vem antes de qualquer parte da extensão.
 
 Esta etapa cobre só o **Compras.gov.br**. O Licitações-e (parte 11.5 do monitoramento) ficou
 de fora por enquanto, por decisão do dono do projeto na mesma data.
@@ -46,7 +47,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 | Parte | O que entrega |
 |---|---|
 | 13.0 Validação | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
-| 13.1 Proposta no site | Aba "Proposta" no cartão do Quadro: para cada item compatível, produto, marca, modelo, preço unitário e valor final mínimo vindos do catálogo, com conferências (piso acima do preço, item sem preço, valor acima do estimado) |
+| 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
 | 13.3 Preenchimento assistido | A extensão preenche os campos da proposta; a pessoa revisa e clica em enviar. O site registra o que foi preenchido |
 | 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são do robô oficial |
@@ -59,6 +60,66 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 2. **A pessoa clica no envio final** da proposta, pelo menos no começo.
 3. A extensão é feita só para **Chrome e Edge**.
 4. **Instalação privada** no começo; a extensão não é publicada na loja do Chrome.
+
+## Proposta no site (13.1)
+
+Plano aprovado em 15/12/2026 ("Aprovar plano 13.1"), com três escolhas do dono do projeto.
+Nesta parte **nada vai ao portal**: a proposta fica guardada no site, para a equipe conferir.
+
+**Onde fica.** No painel de cada cartão do Quadro há o bloco "Proposta" (situação, quantos
+itens entram e quanto somam) e o botão que abre a página `/quadro/<licitação>/proposta`. Vale
+para **todos os cartões**, de qualquer portal: preparar não depende do portal; levar para o
+portal (13.2 em diante) é só Compras.gov.br. Virou página, e não aba do painel, porque cada
+item tem muitos campos.
+
+**Como nasce.** "Preparar proposta" copia os itens que a triagem casou com o catálogo:
+
+- item **compatível** entra marcado; item **a verificar** entra desmarcado, para conferir no
+  edital; item **exclusivo para ME/EPP** entra desmarcado quando a empresa não é ME/EPP;
+- **Modelo/Versão** = a referência do produto; **Marca/Fabricante** = "MARCA / FABRICANTE" do
+  catálogo (um só quando o outro está vazio); **valor unitário** = preço de proposta;
+  **valor final mínimo** = lance mínimo; **quantidade ofertada** = a do edital.
+
+São os mesmos campos da tela do Compras.gov.br (quantidade ofertada, valor unitário com até
+4 casas, marca/fabricante, modelo/versão). O campo do valor final mínimo no portal ainda
+será confirmado na 13.0.
+
+**A proposta é uma cópia.** Cada item guarda o que o edital dizia e o que o catálogo tinha
+quando entrou. Refazer a triagem, mudar o catálogo ou o órgão retificar o edital não mexe
+nela: a tela compara e avisa, e a pessoa decide ("Atualizar pelo catálogo", "Atualizar pelo
+edital"). Por isso a chave do item é o número dele no edital.
+
+**O que a pessoa faz na página.** Marca ou desmarca o item, altera os campos (salva ao sair
+do campo), troca o produto, inclui item do edital que a triagem não trouxe (para escolher o
+produto ou como item que a empresa não fornece), tira item, marca a proposta como **pronta**
+(trava a edição e registra quem e quando) e reabre.
+
+**Conferências** (regras em `src/lib/proposta/conferir.ts`, sem IA):
+
+| Tipo | Quando |
+|---|---|
+| Erro (impede marcar como pronta; o banco repete a regra) | item que entra sem quantidade, sem valor unitário, sem marca/fabricante, sem modelo/versão, ou com valor final mínimo acima do valor unitário; proposta sem nenhum item marcado |
+| Aviso (não impede) | sem valor final mínimo; valor (ou o próprio mínimo) acima do estimado; quantidade diferente da pedida; item a verificar; exclusivo ME/EPP; sem produto do catálogo; o edital mudou; o item saiu do edital; o catálogo mudou |
+
+**Grupo (lote).** Quando o julgamento é por grupo, o portal exige proposta para todos os
+itens. A API do PNCP **não informa o grupo**: o site só o reconhece quando a descrição do
+item começa pelo lote ("LOTE 1 - ..."), e diz isso na tela ("confira no edital"). Quando
+reconhece e a proposta entra com só parte do grupo, avisa quais itens faltam e quais estão
+desmarcados. O botão **"Completar o grupo"** inclui os que faltam como item que a empresa
+não fornece, com o **valor, a marca e o modelo padrão** que o dono define em Configurações
+("Proposta: completar o grupo"). Nesses itens o valor final mínimo é igual ao valor (não há
+lance) e o aviso de "acima do estimado" não aparece, porque o valor alto é de propósito.
+
+**Banco.** Tabelas `propostas` (uma por oportunidade, situação rascunho ou pronta) e
+`proposta_itens`; view `propostas_resumo`; três colunas em `organizacoes`
+(`proposta_grupo_valor`, `proposta_grupo_marca`, `proposta_grupo_modelo`). Os membros leem;
+tudo muda por função (`proposta_preparar`, `proposta_salvar_item`,
+`proposta_adicionar_itens`, `proposta_remover_item`, `proposta_atualizar_pelo_edital`,
+`proposta_marcar`). Teste em `supabase/tests/rls_m_proposta.sql`.
+
+**O que depende do usuário.** O catálogo importado não tinha marca nem fabricante: sem
+eles, cada item acusa "informe a marca/fabricante". Preencher no catálogo (importação com as
+colunas MARCA e FABRICANTE, ou edição do produto) resolve para as próximas propostas.
 
 ## Regras que valem para a etapa toda
 

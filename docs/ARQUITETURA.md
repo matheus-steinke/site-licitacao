@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5; nada construído ainda | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168); 13.0 aguarda um pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -787,6 +787,33 @@ decisões técnicas.
     extensão usa a sessão aberta pela pessoa e se liga à empresa por um código. A etapa
     começa pela validação 13.0 (pregão real, sem enviar nada, com a leitura dos termos de
     uso) e só segue com o relatório dela. Detalhes em `docs/PROPOSTA-E-DISPUTA.md`.
+168. **Proposta no site, parte 13.1 (aprovada em 15/12/2026, "Aprovar plano 13.1").** Feita
+    antes da 13.0 porque não depende do portal. Escolhas do dono do projeto: (1)
+    Modelo/Versão é a `referencia` do produto e Marca/Fabricante é "MARCA / FABRICANTE" do
+    catálogo; como o catálogo importado não tinha os dois, o item sem marca acusa erro até
+    alguém preencher; (2) o botão "Completar o grupo" inclui os itens que a empresa não
+    fornece com valor, marca e modelo padrão definidos pelo responsável em Configurações
+    (`organizacoes.proposta_grupo_*`), com o valor final mínimo igual ao valor; (3) a
+    proposta existe em todo cartão do Quadro, de qualquer portal. Decisões de construção:
+    - **Página, não aba do painel** (`/quadro/[id]/proposta`): cada item tem seis campos. O
+      painel do cartão mostra só o resumo (`propostas_resumo`).
+    - **Cópia, com chave no número do item.** O coletor regrava `compra_itens` e a triagem
+      regrava `oportunidade_itens`; por isso `proposta_itens` guarda o que o edital e o
+      catálogo diziam e não aponta para essas tabelas. A tela compara com o que há hoje e
+      avisa; "Atualizar pelo catálogo" e "Atualizar pelo edital" são escolhas da pessoa. No
+      segundo, a quantidade ofertada só acompanha a do edital se era igual à antiga.
+    - **Erro e aviso.** Erro é o que o portal recusaria ou o que viraria compromisso errado
+      (sem quantidade, valor, marca, modelo; mínimo acima do valor) e impede "pronta"; o
+      banco repete a regra em `proposta_marcar`. O resto é aviso. As regras são puras
+      (`src/lib/proposta/conferir.ts`) para a tela responder na hora.
+    - **Grupo.** A API do PNCP não traz o grupo do item (`compra_itens.grupo` segue vazio):
+      só dá para reconhecer pelo começo da descrição (`extrairLote`, agora em
+      `src/lib/triagem/lote.ts`). A tela diz isso e manda conferir no edital. No item que só
+      completa o grupo não há aviso de "acima do estimado".
+    - **Pronta trava.** Marcar como pronta registra quem e quando e bloqueia a edição até
+      reabrir: é o que a extensão (13.2 e 13.3) vai ler.
+    - Tudo muda por função do banco (qualquer membro da empresa); só o responsável altera o
+      padrão do grupo. Nada vai ao portal nesta parte.
 
 ## Medição da nota por segmento (15/12/2026)
 

@@ -272,10 +272,53 @@ select teste.espera(
   (select valor_unitario = 150 and catalogo_preco = 150 and descricao = 'CATETER DUPLO J 6FR' and quantidade = 10
    from public.proposta_itens where proposta_id = :'proposta' and numero_item = 1),
   'mudar o catálogo, refazer a triagem ou o edital ser retificado não mexe na proposta');
+
+-- Aceitar o que o edital diz hoje: só a cópia do edital muda (e a quantidade que seguia a dele).
+set local role anon;
+select teste.bloqueia(
+  format($$select public.proposta_atualizar_pelo_edital(%L, 1)$$, :'proposta'), 'visitante não atualiza item pelo edital');
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000093"}';
+select teste.falha_com(
+  format($$select public.proposta_atualizar_pelo_edital(%L, 1)$$, :'proposta'),
+  'não encontrada', 'usuário de outra empresa não atualiza item pelo edital');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000092"}';
+select quantidade_ofertada = 10 as seguia_o_edital from public.proposta_itens where proposta_id = :'proposta' and numero_item = 1 \gset
+select public.proposta_atualizar_pelo_edital(:'proposta', 1);
+select teste.espera(
+  (select descricao = 'CATETER DUPLO J 6FR X 26CM' and quantidade = 50 and valor_unitario = 150 and catalogo_preco = 150
+     and modelo = 'C100A' and (quantidade_ofertada = 50) = :'seguia_o_edital'::boolean
+   from public.proposta_itens where proposta_id = :'proposta' and numero_item = 1),
+  'atualizar pelo edital traz descrição e quantidade novas, sem mexer em valores, marca e modelo');
+select public.proposta_salvar_item(:'proposta', 1, '{"quantidade_ofertada": 7}');
+reset role;
+update public.compra_itens set quantidade = 60 where id = :'item_1';
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000092"}';
+select public.proposta_atualizar_pelo_edital(:'proposta', 1);
+select teste.espera(
+  (select quantidade = 60 and quantidade_ofertada = 7 from public.proposta_itens where proposta_id = :'proposta' and numero_item = 1),
+  'quantidade ofertada diferente de propósito não é trocada pela do edital');
+select teste.falha_com(
+  format($$select public.proposta_atualizar_pelo_edital(%L, 99)$$, :'proposta'),
+  'não encontrado na proposta', 'item que não está na proposta não atualiza');
+select public.proposta_marcar(:'proposta', true);
+select teste.falha_com(
+  format($$select public.proposta_atualizar_pelo_edital(%L, 1)$$, :'proposta'),
+  'Reabra a proposta', 'proposta pronta não atualiza pelo edital');
+select public.proposta_marcar(:'proposta', false);
+reset role;
 delete from public.compra_itens where id = :'item_1';
 select teste.espera(
   (select count(*) from public.proposta_itens where proposta_id = :'proposta' and numero_item = 1) = 1,
   'nem o item sumir do edital apaga o item da proposta');
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000092"}';
+select teste.falha_com(
+  format($$select public.proposta_atualizar_pelo_edital(%L, 1)$$, :'proposta'),
+  'não encontrado no edital', 'item que saiu do edital não tem o que atualizar');
+reset role;
 delete from public.produtos where id = :'produto_1';
 select teste.espera(
   (select produto_id is null and modelo = 'C100A' and valor_unitario = 150

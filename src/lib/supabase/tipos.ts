@@ -2803,6 +2803,10 @@ export type Database = {
         }
         Returns: number
       }
+      proposta_atualizar_pelo_edital: {
+        Args: { p_numero: number; p_proposta: string }
+        Returns: undefined
+      }
       proposta_marcar: {
         Args: { p_pronta: boolean; p_proposta: string }
         Returns: Json

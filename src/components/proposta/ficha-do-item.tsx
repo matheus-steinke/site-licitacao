@@ -141,6 +141,7 @@ export function FichaDoItem({
   aoTirar,
   aoEscolherProduto,
   aoAtualizarPeloCatalogo,
+  aoAtualizarPeloEdital,
 }: {
   item: ItemDaProposta;
   lote: string | null;
@@ -152,6 +153,7 @@ export function FichaDoItem({
   aoTirar: () => void;
   aoEscolherProduto: () => void;
   aoAtualizarPeloCatalogo: () => void;
+  aoAtualizarPeloEdital: () => void;
 }) {
   const parado = somenteLeitura || salvando;
   const tem = (tipo: Conferencia["tipo"]) => conferencias.some((c) => c.tipo === tipo);
@@ -209,6 +211,13 @@ export function FichaDoItem({
           ? `estimado ${formatarMoeda(item.valorEstimado)} por unidade`
           : "sem valor estimado (confira no edital)"}
       </p>
+
+      {!somenteLeitura && tem("edital_mudou") ? (
+        <Button variant="outline" size="sm" className="mt-2" disabled={parado} onClick={aoAtualizarPeloEdital} data-testid={`${base}-pelo-edital`}>
+          <RefreshCw aria-hidden />
+          Atualizar pelo edital
+        </Button>
+      ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-muted-foreground">Produto:</span>
@@ -284,7 +293,7 @@ export function FichaDoItem({
         <div className="grid content-start gap-1">
           <span className="text-xs font-medium text-muted-foreground">Total do item</span>
           <span className="flex h-9 items-center justify-end text-sm font-medium tabular-nums" data-testid={`${base}-total`}>
-            {total > 0 ? formatarMoeda(total) : "—"}
+            {item.entra && total > 0 ? formatarMoeda(total) : "—"}
           </span>
         </div>
       </div>

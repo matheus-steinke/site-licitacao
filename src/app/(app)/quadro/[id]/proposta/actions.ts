@@ -129,6 +129,18 @@ export async function tirarItemDaProposta(entrada: z.input<typeof remocao>): Pro
   return { ok: true };
 }
 
+/** Traz para o item o que o edital diz hoje (descrição, quantidade, valor estimado), sem mexer nos valores ofertados. */
+export async function atualizarItemPeloEdital(entrada: z.input<typeof remocao>): Promise<ResultadoDaProposta> {
+  const dados = remocao.safeParse(entrada);
+  if (!dados.success) return { ok: false, erro: INVALIDO };
+  if (!(await obterOrganizacao())) return { ok: false, erro: SEM_EMPRESA };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("proposta_atualizar_pelo_edital", { p_proposta: dados.data.propostaId, p_numero: dados.data.numero });
+  if (error) return { ok: false, erro: traduzir(error.message, "atualizar pelo edital") };
+  refresh();
+  return { ok: true };
+}
+
 const marcacao = z.object({ propostaId: z.uuid(), pronta: z.boolean() });
 
 /** Marca a proposta como pronta (conferida) ou reabre para alterar. */

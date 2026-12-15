@@ -22,7 +22,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
-| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)); nada construído ainda: começa pela validação 13.0, com um pregão real |
+| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A extensão (13.2 em diante) espera a validação 13.0, com um pregão real |
 | 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | Pronta para Urologia: a regra fica no segmento (Admin > Segmentos), as Oportunidades "só pelo segmento" passam a depender da nota e o detalhe explica cada ponto: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
 
 ## Stack
@@ -164,6 +164,7 @@ Dados por organização (um usuário só enxerga a própria organização):
 | `integracoes` | lê e registra o estado do uso | conecta, configura e desconecta (por função) | nada |
 | `integracao_vinculos` | lê e grava | lê e grava | nada |
 | `quadro_etapas`, `quadro_status` (e as views `quadro_cartoes` e `quadro_status_uso`) | lê | lê; cria, altera, reordena e apaga por função | nada |
+| `propostas`, `proposta_itens` (e a view `propostas_resumo`) | lê; prepara e altera por função | idem, e define o padrão para completar o grupo | nada |
 | `email_envios` | lê | lê | nada |
 | Storage `produtos` (arquivos) | só a pasta da própria organização | idem | nada |
 
@@ -187,6 +188,11 @@ As colunas e os status só mudam pelas funções do editor (`quadro_salvar_etapa
 `quadro_ordenar_status`, `quadro_excluir_status`), que só o responsável pela empresa pode
 chamar. Elas mantêm um status inicial, um de ganha e um de perdida, e pedem um destino para
 apagar o que tem licitações (decisões 124 a 129).
+
+A proposta de uma licitação aprovada também só muda por função (`proposta_preparar`,
+`proposta_salvar_item`, `proposta_adicionar_itens`, `proposta_remover_item`,
+`proposta_atualizar_pelo_edital` e `proposta_marcar`), para qualquer membro da empresa.
+Marcada como pronta, ela fica travada até alguém reabrir.
 
 A exclusão da conta também é uma função do banco (`excluir_conta`), que só age sobre quem está
 logado. O registro dos e-mails (`email_envios`) só é gravado pelo agendador.
@@ -707,6 +713,33 @@ Para o robô funcionar, três coisas precisam estar no lugar:
 O Serpro cobra por licitação consultada no mês (R$ 1,56 no contrato atual). Por isso cada
 empresa tem um limite mensal (100 por padrão), que só o admin muda, e a tabela `serpro_consumo`
 registra as consultas para conferir com a fatura.
+
+## Proposta (preparada no site)
+
+No painel de cada cartão do Quadro há o bloco **Proposta**, que abre a página da proposta
+daquela licitação. Nada do que se faz ali é enviado ao portal: a proposta fica guardada no
+site, para a equipe conferir (levar ao Compras.gov.br é a próxima parte da etapa 13).
+
+- **Preparar proposta** copia os itens que a triagem casou com o catálogo. Compatível entra
+  marcado; "a verificar" e exclusivo ME/EPP (quando a empresa não é ME/EPP) entram
+  desmarcados.
+- Cada item tem os campos do portal: **Marca/Fabricante** (a marca e o fabricante do
+  catálogo), **Modelo/Versão** (a referência do produto), **Quantidade ofertada**, **Valor
+  unitário** (o preço de proposta, até 4 casas) e **Valor final mínimo** (o lance mínimo). O
+  campo salva ao sair dele.
+- Em vermelho, o que impede marcar como pronta (falta quantidade, valor, marca ou modelo;
+  mínimo acima do valor). Em amarelo, o que merece atenção (acima do estimado, edital ou
+  catálogo que mudou depois, item a verificar).
+- **Incluir item do edital** traz um item que a triagem não trouxe, para escolher o produto
+  ou como item que a empresa não fornece.
+- **Grupo (lote):** o PNCP não informa o grupo; o site só reconhece quando a descrição do
+  item começa pelo lote. Nesse caso avisa se a proposta entra com só parte do grupo e
+  oferece **Completar o grupo**, que usa o valor, a marca e o modelo padrão definidos pelo
+  responsável em Configurações > "Proposta: completar o grupo". Confira sempre no edital.
+- **Marcar como pronta** trava a proposta e registra quem e quando; "Reabrir" destrava.
+
+Para os itens já nascerem completos, o catálogo precisa ter **marca** e **fabricante**
+(colunas MARCA e FABRICANTE na importação, ou os campos na edição do produto).
 
 ## Painel ADMIN
 
