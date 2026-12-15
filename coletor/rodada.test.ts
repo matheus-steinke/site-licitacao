@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import type { ArquivoPncp, ClientePncp, ContratacaoPncp, ItemBusca, ItemPncp } from "./pncp";
 import { ErroPncp } from "./pncp";
 import { criarRepositorioMemoria } from "./repositorio";
 import { executarRodada, type ConfiguracaoDaRodada } from "./rodada";
+import type { SegmentoBruto } from "../src/lib/texto/segmentos";
 
 const AGORA = new Date("2026-11-22T15:00:00Z"); // 12:00 em Brasília
 const SEGMENTOS = [
@@ -703,5 +706,88 @@ describe("falhas do banco durante a rodada", () => {
     expect(chamadas).toBe(5);
     expect(totais.status).toBe("erro");
     expect(totais.mensagem).toContain("O banco falhou 5 vezes seguidas");
+  });
+});
+
+describe("rodada com regra de nota no segmento", () => {
+  const REGRA = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
+  const comRegra = (): SegmentoBruto[] => [{ ...structuredClone(SEGMENTOS[0]), regra_nota: REGRA }, structuredClone(SEGMENTOS[1])];
+
+  it("busca também os nomes-padrão e os termos comerciais da regra", async () => {
+    const { chamadas } = await rodar({ busca: {} }, criarRepositorioMemoria(comRegra(), () => AGORA));
+    const buscados = chamadas.filter((c) => c.startsWith("busca:")).map((c) => c.split(":")[1]);
+    expect(buscados).toEqual(expect.arrayContaining(["sonda de foley", "trocarte", "endoprotese luminal", "bainha de acesso ureteral"]));
+  });
+
+  it("item com nome-padrão do catálogo federal entra no segmento, sem ter palavra-chave", async () => {
+    const mundo = {
+      busca: { "endoprotese luminal": [daBusca(1), daBusca(2)] },
+      itens: {
+        1: [
+          { numeroItem: 1, descricao: "ENDOPRÓTESE LUMINAL", informacaoComplementar: "aplicação: ureteral, modelo: duplo J" },
+          { numeroItem: 2, descricao: "SERINGA 10 ML" },
+        ],
+        // A mesma endoprótese, de outra área: não é do segmento.
+        2: [{ numeroItem: 1, descricao: "ENDOPRÓTESE LUMINAL", informacaoComplementar: "aplicação: biliar, 10 FR" }],
+      },
+    };
+    const comARegra = await rodar(mundo, criarRepositorioMemoria(comRegra(), () => AGORA));
+    expect(comARegra.memoria.compras.get(chave(1))).toMatchObject({ area_saude: true, segmento_ids: ["uro"] });
+    expect(comARegra.memoria.compras.get(chave(1))?.itens.map((i) => [i.numero_item, i.segmento_ids])).toEqual([
+      [1, ["uro"]],
+      [2, []],
+    ]);
+    expect(comARegra.memoria.compras.get(chave(2))?.area_saude).toBe(false);
+
+    // Sem a regra, a mesma licitação não era reconhecida.
+    const semARegra = await rodar(
+      { ...mundo, busca: { trocarte: [daBusca(1)] } },
+      criarRepositorioMemoria(structuredClone(SEGMENTOS), () => AGORA),
+    );
+    expect(semARegra.memoria.compras.get(chave(1))?.area_saude).toBe(false);
+  });
+
+  it("licitação com objeto de urologia fica guardada mesmo sem item reconhecido; só de serviço, não", async () => {
+    const { memoria } = await rodar(
+      {
+        busca: {
+          "sonda de foley": [
+            daBusca(1, { description: "Aquisição de OPME para urologia" }),
+            daBusca(2, { description: "Contratação de serviços médicos em urologia" }),
+          ],
+        },
+        itens: {
+          1: [{ numeroItem: 1, descricao: "KIT CIRÚRGICO MODELO X", materialOuServico: "M" }],
+          2: [{ numeroItem: 1, descricao: "CONSULTA MÉDICA EM UROLOGIA", materialOuServico: "S" }],
+        },
+      },
+      criarRepositorioMemoria(comRegra(), () => AGORA),
+    );
+    expect(memoria.compras.get(chave(1))).toMatchObject({ area_saude: true, segmento_ids: ["uro"] });
+    expect(memoria.compras.get(chave(1))?.itens[0]).toMatchObject({ segmento_ids: [], material_ou_servico: "M" });
+    expect(memoria.compras.get(chave(2))?.area_saude).toBe(false);
+  });
+
+  it("mudar a regra reclassifica o que já foi coletado", async () => {
+    const segmentos = comRegra();
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    const mundo = {
+      busca: { "endoprotese luminal": [daBusca(1)] },
+      itens: { 1: [{ numeroItem: 1, descricao: "ENDOPRÓTESE LUMINAL", informacaoComplementar: "aplicação: ureteral" }] },
+    };
+    await rodar(mundo, memoria);
+    expect(memoria.compras.get(chave(1))?.area_saude).toBe(true);
+    const estavel = await rodar(mundo, memoria);
+    expect(estavel.chamadas.filter((c) => c.startsWith("itens"))).toEqual([]);
+
+    // O admin passa a excluir "ureteral" desse nome-padrão: a licitação sai do segmento.
+    const regra = structuredClone(REGRA);
+    const pdm = regra.pdm["endoprotese luminal"];
+    pdm.confirma = ["duplo j"];
+    pdm.exclui = [...(pdm.exclui ?? []), "ureteral"];
+    segmentos[0].regra_nota = regra;
+    const depois = await rodar(mundo, memoria);
+    expect(depois.chamadas.filter((c) => c.startsWith("itens"))).toEqual(["itens:1"]);
+    expect(memoria.compras.get(chave(1))?.area_saude).toBe(false);
   });
 });

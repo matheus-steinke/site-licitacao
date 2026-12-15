@@ -5,6 +5,7 @@ import { AcoesDaOportunidade } from "@/components/oportunidades/acoes";
 import { AlternarItens } from "@/components/oportunidades/alternar-itens";
 import { ChipDeAlerta, ChipsDeAlerta } from "@/components/oportunidades/alertas";
 import { EtiquetaDeSegmento } from "@/components/oportunidades/etiqueta-de-segmento";
+import { ExplicacaoDaNota } from "@/components/oportunidades/nota";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SITUACOES } from "@/lib/dados/compras";
@@ -162,7 +163,11 @@ function TabelaDeItens({
 function Motivos({ item }: { item: ItemCompativel }) {
   const d = item.detalhe;
   const frases: string[] = [];
-  if (d.palavraChave) frases.push(`Palavra-chave do produto: “${d.palavraChave}”`);
+  if (d.nomePadrao) {
+    // Casou pelo dicionário do segmento: o edital usa o nome do catálogo federal, o produto, o nome comercial.
+    frases.push(`O edital chama este tipo de produto de “${d.nomePadrao}” (dicionário do segmento)`);
+    if (!d.medidasConfirmadas?.length && !d.medidasDiferentes?.length) frases.push("Sem medida para comparar: veja qual dos seus produtos atende");
+  } else if (d.palavraChave) frases.push(`Palavra-chave do produto: “${d.palavraChave}”`);
   else if (typeof d.cobertura === "number") frases.push(`${Math.round(d.cobertura * 100)}% das palavras do nome do produto`);
   if (d.medidasConfirmadas?.length) frases.push(`Medidas conferem: ${d.medidasConfirmadas.join(", ")}`);
   if (d.palavrasDeOutroProduto?.length) frases.push(`O item também cita: ${d.palavrasDeOutroProduto.join(", ")}`);
@@ -181,6 +186,7 @@ function Motivos({ item }: { item: ItemCompativel }) {
       {d.medidasDiferentes?.map((diferenca) => (
         <ChipDeAlerta key={diferenca} tom="atencao" texto={`Medida diferente: ${diferenca}`} />
       ))}
+      {d.soONome ? <ChipDeAlerta tom="atencao" texto="Item só com o nome, sem descritivo: confira no edital" /> : null}
       {item.alertas.map((alerta) => (
         <ChipDeAlerta key={alerta} tom="atencao" texto={ROTULO_DO_ALERTA_DE_ITEM[alerta] ?? alerta} />
       ))}
@@ -298,6 +304,10 @@ export function DetalheDaLicitacao({ op, integracoes }: { op: DetalheDaCompra; i
           </a>
         ) : null}
       </section>
+
+      {op.notaDetalhes ? (
+        <ExplicacaoDaNota nota={op.notaDetalhes} segmento={segmentos.get(op.notaDetalhes.segmento_id)?.nome ?? null} />
+      ) : null}
 
       {op.itensRemovidos ? (
         <section aria-labelledby="titulo-itens-removidos" className="mb-6" data-testid="itens-removidos">

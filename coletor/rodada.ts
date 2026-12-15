@@ -10,6 +10,7 @@ import {
   prepararSegmentos,
   type SegmentoPreparado,
 } from "../src/lib/texto/segmentos";
+import { classificarPelasRegras, lerRegras, termosDeBuscaDasRegras } from "../src/lib/nota/segmentos";
 import {
   mapearArquivo,
   mapearBusca,
@@ -186,6 +187,8 @@ export async function executarRodada(
     // Identifica a regra de classificação em vigor. Compra classificada com outra regra
     // (segmento editado no admin, casamento de texto alterado) é classificada de novo.
     const versao = createHash("sha256").update(assinaturaDaClassificacao(segmentosBrutos)).digest("hex").slice(0, 16);
+    // Segmentos com regra de nota (nomes-padrão dos itens, termos comerciais, objeto).
+    const regras = lerRegras(segmentosBrutos, registrar);
 
     const janelaInicio = inicio.toISOString();
     const janelaFim = new Date(inicio.getTime() + cfg.diasAFrente * 86_400_000).toISOString();
@@ -375,7 +378,23 @@ export async function executarRodada(
         return;
       }
 
-      const segmentoIds = [...new Set(itens.flatMap((item) => item.segmento_ids))];
+      // Pela regra da nota: o item que soma pontos entra no segmento, e a licitação inteira
+      // entra quando o objeto e os itens já a deixam em "revisar" ou acima.
+      const pelasRegras = classificarPelasRegras(
+        regras,
+        compra.objeto,
+        itens.map((item) => ({
+          numero: item.numero_item,
+          descricao: item.descricao,
+          exclusivoMeEpp: item.exclusivo_me_epp,
+          servico: item.material_ou_servico === "S",
+        })),
+      );
+      for (const item of itens) {
+        const extras = pelasRegras.porItem.get(item.numero_item);
+        if (extras) item.segmento_ids = [...new Set([...item.segmento_ids, ...extras])];
+      }
+      const segmentoIds = [...new Set([...itens.flatMap((item) => item.segmento_ids), ...pelasRegras.pelaNota])];
       const areaSaude = segmentoIds.length > 0;
       let arquivos: ArquivoColetado[] | undefined;
       if (areaSaude) {
@@ -546,7 +565,10 @@ export async function executarRodada(
   return totais;
 }
 
-/** Palavras-chave de todos os segmentos ativos, sem repetição. */
+/**
+ * Palavras-chave de todos os segmentos ativos, sem repetição, mais o que as regras de nota
+ * mandam procurar (nomes-padrão dos itens, palavras do objeto e termos comerciais).
+ */
 async function termosDeBusca(repositorio: Repositorio, limite?: number): Promise<string[]> {
   const segmentos = await repositorio.listarSegmentosAtivos();
   const termos = new Set<string>();
@@ -556,6 +578,7 @@ async function termosDeBusca(repositorio: Repositorio, limite?: number): Promise
       if (termo) termos.add(termo);
     }
   }
+  for (const termo of termosDeBuscaDasRegras(lerRegras(segmentos))) termos.add(termo);
   const lista = [...termos].sort();
   return limite ? lista.slice(0, limite) : lista;
 }

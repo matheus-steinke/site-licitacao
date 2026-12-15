@@ -36,10 +36,10 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `compras` | Controle PNCP (único), UF, município, modalidade, número, objeto, situação, datas, valor estimado | → `orgaos` |
 | `compra_itens` | nº, descrição, quantidade, unidade, valor unitário, lote/grupo, benefício ME/EPP, medidas extraídas | → `compras` |
 | `compra_arquivos` | título, tipo, URL do PNCP | → `compras` |
-| `compra_editais` | leitura automática do edital: alertas (amostra, comodato, visita técnica), trechos, quais arquivos foram lidos e com que versão das regras | → `compras` |
+| `compra_editais` | leitura automática do edital: alertas (amostra, comodato, visita técnica), trechos, quais arquivos foram lidos e com que versão das regras; termos das regras de nota achados no texto (`termos`) | → `compras` |
 | `compra_item_segmentos` | quais segmentos casaram com cada item | → `compra_itens`, `segmentos` |
 | `compra_alteracoes` | histórico de mudança de data e situação | → `compras` |
-| `segmentos` | nome, palavras-chave, sinônimos, exclusões | — |
+| `segmentos` | nome, palavras-chave, sinônimos, exclusões e, opcional, a regra da nota (`regra_nota`, JSON) | — |
 | `monitoramento_config`, `monitoramento_compras`, `chat_mensagens`, `serpro_consumo` | robô do monitoramento: chave geral e última rodada; licitações conferidas e hora da última conferência; mensagens do chat do pregão (lê quem tem a licitação no quadro); consultas feitas ao Serpro | → `compras` |
 | `compra_eventos`, `compra_acompanhamento` | eventos do PNCP das licitações que estão no Quadro de alguma empresa (mudança de data e de situação, arquivos, resultado dos itens com vencedor e valor), já resumidos pelo coletor, e até onde o histórico de cada licitação foi lido e quando foi conferido | → `compras` |
 | `chat_alertas` (por organização, com RLS) | alertas da empresa: um por mensagem do chat (com nível, motivos, prazo lido e visto) ou por evento do PNCP (11.4b) | → `oportunidades`, `chat_mensagens`, `compra_eventos` |
@@ -101,6 +101,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 | 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5; nada construído ainda | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
 
@@ -797,6 +798,43 @@ decisões técnicas.
     nenhum item de urologia em 14 deles. Em 1.030 editais abertos: 6 alta, 5 revisar. O
     coletor, a triagem e as telas não mudaram; como ligar (onde mora a configuração, o que a
     nota substitui, serviços, ME/EPP) está em aberto, em `docs/BUSCA-POR-SEGMENTO.md`.
+
+## Decisões tomadas na etapa 14 (nota ligada ao site)
+
+156. **As seis propostas, aprovadas em 15/12/2026 ("ligar como proposto"):** (1) a regra mora
+    no segmento (`segmentos.regra_nota`, editável em Admin > Segmentos; o arquivo de `config/`
+    é a carga inicial e a bancada de medição); (2) a nota substitui só o nível "só segmento";
+    (3) os nomes comerciais valem na descrição dos itens; (4) licitação só de serviço não
+    recebe nota; (5) exclusiva ME/EPP rebaixa, mas não tira da lista; (6) dicionário produto →
+    nome-padrão no casamento com o catálogo.
+157. **Onde a nota é calculada:** na triagem por organização (TypeScript, `src/lib/triagem/motor.ts`),
+    porque depende do porte da empresa (ME/EPP) e das exclusões dela. Fica em
+    `oportunidades.nota`, `nota_faixa` e `nota_detalhes` (a explicação, em JSON). Com mais de
+    um segmento com regra, vale a maior nota. Sem itens (licitação ainda não coletada, ou
+    fora da área da saúde) não há nota.
+158. **Prioridade 1 ("só segmento"):** itens com palavra-chave de segmento SEM regra, ou nota
+    em "revisar" ou acima em algum segmento com regra. Nos segmentos com regra, a marcação
+    por palavra-chave do coletor é ignorada pela triagem e pela tela de detalhe: item do
+    segmento é o que pontua. `VERSAO_DA_TRIAGEM` passou a 3 (todas as organizações são
+    triadas de novo).
+159. **Coletor:** continua marcando por palavra-chave (a Busca usa) e, além disso, marca o item
+    que pontua na regra e mantém a licitação cujo objeto e itens já dão "revisar". A
+    assinatura da classificação passou a incluir as regras: mudar a regra reclassifica o que
+    já foi coletado (até 1.500 licitações por rodada). A descoberta busca também os
+    nomes-padrão sem barra e os nomes comerciais de duas palavras ou mais. Regra com defeito
+    não derruba a rodada: é ignorada com aviso.
+160. **Camada 3 sem guardar o texto do edital:** a leitura dos editais procura a união dos
+    termos `edital_confirma` das regras e grava só os achados (`compra_editais.termos`), com
+    a assinatura da lista procurada (`termos_assinatura`); se a lista muda, os editais já
+    lidos voltam para a fila. `null` na assinatura = edital não lido para a nota: a tela diz
+    "ainda não lido". O workflow ganhou uma segunda passada da triagem depois dos editais.
+161. **Dicionário:** o nome do produto é lido pela regra como se fosse um item; se pontua, o
+    produto pertence àquele nome-padrão. Só vale quando o item e o produto não têm o nome em
+    comum (aí quem julga é o texto, como antes). Score 90 com medida confirmada
+    ("compatível"); 74 sem medida para comparar e 68 ou 54 com medida diferente (no máximo
+    "verificar"). `detalhe.nomePadrao` e `detalhe.soONome` explicam o casamento na tela.
+162. **Gatilho:** mudar `regra_nota` atualiza `triagem_config_em` das organizações que têm o
+    segmento (trigger `segmentos_mudou_regra`), o que refaz a triagem delas.
 
 ## Identidade visual (09/12/2026)
 

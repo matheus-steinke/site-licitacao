@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
@@ -12,6 +14,8 @@ function bancoFalso(opcoes: {
   gravacoes?: unknown[];
   produtos?: unknown[];
   exclusoes?: string[];
+  /** A regra da nota do segmento da organização (segmentos.regra_nota). */
+  regra?: unknown;
 }) {
   const chamadas: Chamada[] = [];
   const leituras: string[] = [];
@@ -19,7 +23,7 @@ function bancoFalso(opcoes: {
   const gravacoes = [...(opcoes.gravacoes ?? [])];
   const tabelas: Record<string, unknown> = {
     organizacoes: { porte: "demais", score_compativel: 60, score_verificar: 40 },
-    organizacao_segmentos: [{ segmento_id: "seg-uro" }],
+    organizacao_segmentos: [{ segmento_id: "seg-uro", segmentos: { regra_nota: opcoes.regra ?? null } }],
     organizacao_exclusoes: (opcoes.exclusoes ?? []).map((termo) => ({ termo })),
     produtos: opcoes.produtos ?? [
       { id: "p1", codigo: "1", nome: "CATETER URETERAL DUPLO J 6FR X 26CM", palavras_chave: [], medidas: null, marca: null, fabricante: null, lance_minimo: 100 },
@@ -128,5 +132,51 @@ describe("execução da triagem em lotes", () => {
     await triarLote(supabase, "org-1");
     const resultados = chamadas.find((c) => c.funcao === "triagem_gravar")!.argumentos.p_resultados as { prioridade: number }[];
     expect(resultados.map((x) => x.prioridade)).toEqual([0, 0, 0]);
+  });
+
+  it("segmento com regra de nota: grava a nota, a faixa e de onde veio cada ponto", async () => {
+    const regra = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
+    const lote = {
+      ...LOTE,
+      compras: [
+        {
+          id: "c1",
+          objeto: "Aquisição de materiais para urologia",
+          edital: ["duplo j"],
+          itens: [
+            item(1, "ENDOPRÓTESE LUMINAL, ureteral, duplo J, 6 FR x 26 cm"),
+            item(2, "INTRODUTOR URETERAL, 12 FR"),
+            { ...item(3, "Manutenção de ureteroscópio flexível"), servico: true },
+          ],
+        },
+        // Só a palavra-chave (sonda uretral) numa licitação geral: deixa de ser oportunidade.
+        { id: "c2", objeto: "Sondas", itens: [item(1, "SONDA URETRAL Nº 12", ["seg-uro"])] },
+        { id: "c3", objeto: "Material de limpeza", itens: [] },
+      ],
+    };
+    const { supabase, chamadas } = bancoFalso({ lotes: [lote], regra });
+    expect(await triarLote(supabase, "org-1")).toMatchObject({ feitas: 3, oportunidades: 1 });
+
+    const resultados = chamadas.find((c) => c.funcao === "triagem_gravar")!.argumentos.p_resultados as Record<string, unknown>[];
+    // O duplo J do catálogo casa com a "endoprótese luminal" pelo dicionário do segmento.
+    expect(resultados[0]).toMatchObject({
+      compra_id: "c1",
+      prioridade: 3,
+      nota_faixa: "alta",
+      itens_por_segmento: { "seg-uro": 2 },
+      nota_detalhes: { segmento_id: "seg-uro", faixas: { alta: 40, revisar: 20 }, itensQueContam: [1, 2], edital: { lido: true, termos: ["duplo j"] } },
+      itens: [{ item_id: "i1", produto_id: "p1", nivel: "compativel", detalhe: { nomePadrao: "endoprotese luminal" } }],
+    });
+    expect(resultados[0].nota).toBeGreaterThanOrEqual(40);
+    expect(resultados[1]).toMatchObject({ compra_id: "c2", prioridade: 0, nota: 0, nota_faixa: "descartar", itens_do_segmento: 0 });
+    // Sem itens, não há nota.
+    expect(resultados[2]).toMatchObject({ compra_id: "c3", prioridade: 0, nota: null, nota_faixa: null, nota_detalhes: null });
+  });
+
+  it("sem regra de nota no segmento, a nota vai vazia", async () => {
+    const { supabase, chamadas } = bancoFalso({ lotes: [LOTE] });
+    await triarLote(supabase, "org-1");
+    const resultados = chamadas.find((c) => c.funcao === "triagem_gravar")!.argumentos.p_resultados as Record<string, unknown>[];
+    expect(resultados.every((r) => r.nota === null && r.nota_faixa === null && r.nota_detalhes === null)).toBe(true);
   });
 });

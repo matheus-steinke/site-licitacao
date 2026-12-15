@@ -581,6 +581,8 @@ export type Database = {
           lido_em: string
           status: string
           tentativas: number
+          termos: string[]
+          termos_assinatura: string | null
           trechos: Json
           versao: number
         }
@@ -595,6 +597,8 @@ export type Database = {
           lido_em?: string
           status: string
           tentativas?: number
+          termos?: string[]
+          termos_assinatura?: string | null
           trechos?: Json
           versao: number
         }
@@ -609,6 +613,8 @@ export type Database = {
           lido_em?: string
           status?: string
           tentativas?: number
+          termos?: string[]
+          termos_assinatura?: string | null
           trechos?: Json
           versao?: number
         }
@@ -708,6 +714,7 @@ export type Database = {
           exclusivo_me_epp: boolean
           grupo: string | null
           id: string
+          material_ou_servico: string | null
           numero_item: number
           quantidade: number | null
           situacao_item: string | null
@@ -724,6 +731,7 @@ export type Database = {
           exclusivo_me_epp?: boolean
           grupo?: string | null
           id?: string
+          material_ou_servico?: string | null
           numero_item: number
           quantidade?: number | null
           situacao_item?: string | null
@@ -740,6 +748,7 @@ export type Database = {
           exclusivo_me_epp?: boolean
           grupo?: string | null
           id?: string
+          material_ou_servico?: string | null
           numero_item?: number
           quantidade?: number | null
           situacao_item?: string | null
@@ -1457,6 +1466,9 @@ export type Database = {
           itens_por_segmento: Json
           monitorar: string
           motivo_descarte: string | null
+          nota: number | null
+          nota_detalhes: Json | null
+          nota_faixa: string | null
           observacoes: string | null
           org_id: string
           prazo_acao: string | null
@@ -1489,6 +1501,9 @@ export type Database = {
           itens_por_segmento?: Json
           monitorar?: string
           motivo_descarte?: string | null
+          nota?: number | null
+          nota_detalhes?: Json | null
+          nota_faixa?: string | null
           observacoes?: string | null
           org_id: string
           prazo_acao?: string | null
@@ -1521,6 +1536,9 @@ export type Database = {
           itens_por_segmento?: Json
           monitorar?: string
           motivo_descarte?: string | null
+          nota?: number | null
+          nota_detalhes?: Json | null
+          nota_faixa?: string | null
           observacoes?: string | null
           org_id?: string
           prazo_acao?: string | null
@@ -1956,6 +1974,7 @@ export type Database = {
           nome: string
           ordem: number
           palavras_chave: string[]
+          regra_nota: Json | null
           sinonimos: string[]
           slug: string
         }
@@ -1968,6 +1987,7 @@ export type Database = {
           nome: string
           ordem?: number
           palavras_chave?: string[]
+          regra_nota?: Json | null
           sinonimos?: string[]
           slug: string
         }
@@ -1980,6 +2000,7 @@ export type Database = {
           nome?: string
           ordem?: number
           palavras_chave?: string[]
+          regra_nota?: Json | null
           sinonimos?: string[]
           slug?: string
         }
@@ -2207,6 +2228,9 @@ export type Database = {
           modalidade_nome: string | null
           motivo_descarte: string | null
           municipio: string | null
+          nota: number | null
+          nota_faixa: string | null
+          nota_ordem: number | null
           numero_compra: string | null
           objeto: string | null
           org_id: string | null
@@ -2390,7 +2414,11 @@ export type Database = {
       }
       claude_teste_pedir: { Args: Record<PropertyKey, never>; Returns: number }
       coletor_editais_pendentes: {
-        Args: { p_limite?: number; p_versao: number }
+        Args: {
+          p_limite?: number
+          p_termos_assinatura?: string
+          p_versao: number
+        }
         Returns: Json
       }
       coletor_eventos_alertar: {
@@ -2415,6 +2443,8 @@ export type Database = {
           p_compra: string
           p_erro?: string
           p_status: string
+          p_termos?: string[]
+          p_termos_assinatura?: string
           p_trechos: Json
           p_versao: number
         }

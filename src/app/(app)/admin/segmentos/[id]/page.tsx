@@ -22,7 +22,7 @@ export default async function PaginaEditarSegmento({
   const supabase = await criarClienteServidor();
   const { data: segmento } = await supabase
     .from("segmentos")
-    .select("id, nome, ordem, ativo, palavras_chave, sinonimos, exclusoes")
+    .select("id, nome, ordem, ativo, palavras_chave, sinonimos, exclusoes, regra_nota")
     .eq("id", id.data)
     .maybeSingle();
   if (!segmento) notFound();

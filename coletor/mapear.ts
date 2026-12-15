@@ -43,6 +43,8 @@ export type ItemColetado = {
   tipo_beneficio_id: number | null;
   exclusivo_me_epp: boolean;
   situacao_item: string | null;
+  /** "M" = material, "S" = serviço, como o PNCP marca o item. */
+  material_ou_servico: "M" | "S" | null;
 };
 
 export type ArquivoColetado = {
@@ -204,6 +206,7 @@ export function mapearItem(item: ItemPncp): ItemColetado | null {
     tipo_beneficio_id: beneficio,
     exclusivo_me_epp: beneficio === BENEFICIO_EXCLUSIVO_ME_EPP,
     situacao_item: limpo(item.situacaoCompraItemNome),
+    material_ou_servico: item.materialOuServico === "M" || item.materialOuServico === "S" ? item.materialOuServico : null,
   };
 }
 

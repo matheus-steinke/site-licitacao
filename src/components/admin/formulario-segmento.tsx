@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { EstadoFormulario } from "@/lib/estado-formulario";
+import { lerConfiguracaoDaNota } from "@/lib/nota/configuracao";
 import { lerTermos } from "@/lib/termos";
 
 type Segmento = {
@@ -19,7 +20,31 @@ type Segmento = {
   palavras_chave: string[];
   sinonimos: string[];
   exclusoes: string[];
+  /** A regra da nota do segmento (JSON), quando há. */
+  regra_nota?: unknown;
 };
+
+/** Confere a regra enquanto a pessoa edita: diz o que entendeu ou o que está errado. */
+function conferirRegra(texto: string): { ok: boolean; mensagem: string } {
+  if (texto.trim() === "") {
+    return { ok: true, mensagem: "Sem regra de nota: o segmento vale só pelas palavras-chave acima." };
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(texto);
+  } catch (erro) {
+    return { ok: false, mensagem: `O texto não é um JSON válido: ${erro instanceof Error ? erro.message : "erro de formato"}.` };
+  }
+  try {
+    const regra = lerConfiguracaoDaNota(json);
+    return {
+      ok: true,
+      mensagem: `Regra válida: ${regra.pdms.length} nomes de produto, ${regra.objetoForte.length} termos fortes de objeto, ${regra.editalConfirma.length} termos procurados no edital. Alta a partir de ${regra.faixas.alta}, revisar a partir de ${regra.faixas.revisar}.`,
+    };
+  } catch (erro) {
+    return { ok: false, mensagem: erro instanceof Error ? erro.message : "Regra inválida." };
+  }
+}
 
 function CampoTermos({
   nome,
@@ -73,6 +98,8 @@ export function FormularioSegmento({ segmento }: { segmento?: Segmento }) {
   const [palavras, setPalavras] = useState((segmento?.palavras_chave ?? []).join("\n"));
   const [sinonimos, setSinonimos] = useState((segmento?.sinonimos ?? []).join("\n"));
   const [exclusoes, setExclusoes] = useState((segmento?.exclusoes ?? []).join("\n"));
+  const [regra, setRegra] = useState(segmento?.regra_nota ? JSON.stringify(segmento.regra_nota, null, 2) : "");
+  const conferencia = conferirRegra(regra);
 
   return (
     <div className="flex flex-col gap-6">
@@ -147,6 +174,35 @@ export function FormularioSegmento({ segmento }: { segmento?: Segmento }) {
           aoMudar={setExclusoes}
           linhas={4}
         />
+
+        <div className="flex flex-col gap-1.5 rounded-lg border p-4">
+          <Label htmlFor="regra_nota">Regra da nota (avançado)</Label>
+          <p id="regra_nota-ajuda" className="text-xs text-muted-foreground">
+            Opcional, em JSON. Com a regra, a licitação só entra nas Oportunidades pelo segmento quando a nota fica
+            em “revisar” ou acima: conta o objeto, os nomes de produto dos itens (com o que confirma e o que
+            exclui) e os termos achados no edital. Sem a regra, vale qualquer item com palavra-chave. O modelo
+            está em <code>config/busca_urologia.json</code>. Ao salvar uma mudança, o coletor classifica as
+            licitações de novo e as empresas do segmento são comparadas de novo nas próximas rodadas.
+          </p>
+          <Textarea
+            id="regra_nota"
+            name="regra_nota"
+            value={regra}
+            onChange={(e) => setRegra(e.target.value)}
+            rows={regra ? 18 : 3}
+            spellCheck={false}
+            aria-describedby="regra_nota-ajuda regra_nota-conferencia"
+            aria-invalid={conferencia.ok ? undefined : true}
+            className="font-mono text-xs"
+          />
+          <p
+            id="regra_nota-conferencia"
+            data-testid="conferencia-da-regra"
+            className={conferencia.ok ? "text-xs text-muted-foreground" : "text-xs text-destructive"}
+          >
+            {conferencia.mensagem}
+          </p>
+        </div>
 
         <MensagemErro>{estado.erro}</MensagemErro>
         <MensagemOk>{estado.mensagem}</MensagemOk>

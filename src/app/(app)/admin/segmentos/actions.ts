@@ -6,6 +6,8 @@ import { z } from "zod";
 
 import { ehAdminPlataforma } from "@/lib/auth";
 import type { EstadoFormulario } from "@/lib/estado-formulario";
+import { lerConfiguracaoDaNota } from "@/lib/nota/configuracao";
+import type { Json } from "@/lib/supabase/tipos";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { gerarSlug, lerTermos } from "@/lib/termos";
 
@@ -14,6 +16,28 @@ const FALHA = "Não foi possível salvar. Tente de novo em instantes.";
 function texto(formData: FormData, campo: string): string {
   const valor = formData.get(campo);
   return typeof valor === "string" ? valor : "";
+}
+
+/** Tamanho máximo do JSON da regra (a de Urologia tem perto de 4 mil caracteres). */
+const MAXIMO_DA_REGRA = 100_000;
+
+/** A regra da nota digitada no formulário: vazio = sem regra; senão, um JSON que a nota entende. */
+function lerRegraDaNota(digitado: string): { valor: Json | null } | { erro: string } {
+  const limpo = digitado.trim();
+  if (limpo === "") return { valor: null };
+  if (limpo.length > MAXIMO_DA_REGRA) return { erro: "A regra da nota está grande demais." };
+  let json: unknown;
+  try {
+    json = JSON.parse(limpo);
+  } catch {
+    return { erro: "A regra da nota não é um JSON válido. Confira vírgulas, aspas e chaves." };
+  }
+  try {
+    lerConfiguracaoDaNota(json);
+  } catch (erro) {
+    return { erro: erro instanceof Error ? erro.message : "A regra da nota é inválida." };
+  }
+  return { valor: json as Json };
 }
 
 export async function salvarSegmento(
@@ -39,7 +63,10 @@ export async function salvarSegmento(
     return { erro: "Um segmento ativo precisa de pelo menos uma palavra-chave." };
   }
 
-  const registro = { ...dados.data, ativo, palavras_chave, sinonimos, exclusoes };
+  const regra = lerRegraDaNota(texto(formData, "regra_nota"));
+  if ("erro" in regra) return { erro: regra.erro };
+
+  const registro = { ...dados.data, ativo, palavras_chave, sinonimos, exclusoes, regra_nota: regra.valor };
   const supabase = await criarClienteServidor();
 
   if (id.success) {

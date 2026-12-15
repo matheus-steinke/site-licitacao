@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
 import { AcoesDaOportunidade } from "@/components/oportunidades/acoes";
 import { ChipsDeAlerta } from "@/components/oportunidades/alertas";
+import { SeloDaNota } from "@/components/oportunidades/nota";
 import { EtiquetaDeSegmento } from "@/components/oportunidades/etiqueta-de-segmento";
 import { PlataformaDaDisputa } from "@/components/oportunidades/plataforma-da-disputa";
 import { AtualizadorDeTriagem } from "@/components/oportunidades/atualizador-de-triagem";
@@ -108,6 +109,7 @@ function Cartao({ op, segmentos }: { op: OportunidadeResumo; segmentos: Segmento
             quantidade={temContagem ? (op.itensPorSegmento[segmento.id] ?? 0) : undefined}
           />
         ))}
+        <SeloDaNota nota={op.nota} faixa={op.notaFaixa} />
         {op.prioridade === 0 ? <Badge variant="outline">Sem itens do catálogo hoje</Badge> : null}
         <ChipsDeAlerta alertas={op.alertas} />
       </div>
@@ -294,7 +296,7 @@ async function Lista({ searchParams }: { searchParams: Parametros }) {
 
       {lista.cortada ? (
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          Mostrando as {lista.oportunidades.length} primeiras. A busca com filtros chega na etapa 6.
+          Mostrando as {lista.oportunidades.length} primeiras. Para achar uma licitação específica, use a Busca.
         </p>
       ) : null}
     </>

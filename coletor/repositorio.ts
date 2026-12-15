@@ -170,7 +170,7 @@ export function criarRepositorioSupabase(url: string, chaveDeServico: string): R
       const { data, error } = await tentarNoBanco(() =>
         supabase
           .from("segmentos")
-          .select("id, nome, palavras_chave, sinonimos, exclusoes")
+          .select("id, nome, palavras_chave, sinonimos, exclusoes, regra_nota")
           .eq("ativo", true)
           .order("ordem"),
       );

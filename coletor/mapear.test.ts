@@ -104,6 +104,7 @@ describe("itens e arquivos reais do PNCP", () => {
       tipo_beneficio_id: 1,
       exclusivo_me_epp: true,
       situacao_item: "Em andamento",
+      material_ou_servico: "M",
     });
     for (const item of itens) expect(mapearItem(item as unknown as ItemPncp)).not.toBeNull();
   });
@@ -144,8 +145,12 @@ describe("itens e arquivos", () => {
       tipo_beneficio_id: 1,
       exclusivo_me_epp: true,
       situacao_item: "Em andamento",
+      // Sem a informação do PNCP, fica vazio (e o item conta como material).
+      material_ou_servico: null,
     });
     expect(mapearItem({ numeroItem: 1, descricao: "X", tipoBeneficio: 4 })?.exclusivo_me_epp).toBe(false);
+    expect(mapearItem({ numeroItem: 1, descricao: "X", materialOuServico: "S" })?.material_ou_servico).toBe("S");
+    expect(mapearItem({ numeroItem: 1, descricao: "X", materialOuServico: "x" })?.material_ou_servico).toBeNull();
   });
 
   it("junta a informação complementar e lê o lote com qualquer um dos nomes", () => {

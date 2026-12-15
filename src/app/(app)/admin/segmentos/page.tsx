@@ -22,7 +22,7 @@ export default async function PaginaSegmentos() {
   const supabase = await criarClienteServidor();
   const { data: segmentos, error } = await supabase
     .from("segmentos")
-    .select("id, nome, ordem, ativo, palavras_chave, sinonimos, exclusoes, organizacao_segmentos (count)")
+    .select("id, nome, ordem, ativo, palavras_chave, sinonimos, exclusoes, regra_nota, organizacao_segmentos (count)")
     .order("ordem")
     .order("nome");
   if (error) throw new Error(`Falha ao carregar os segmentos: ${error.message}`);
@@ -47,6 +47,7 @@ export default async function PaginaSegmentos() {
               <TableHead className="text-right">Palavras-chave</TableHead>
               <TableHead className="text-right">Sinônimos</TableHead>
               <TableHead className="text-right">Exclusões</TableHead>
+              <TableHead>Regra da nota</TableHead>
               <TableHead className="text-right">Organizações</TableHead>
               <TableHead>Situação</TableHead>
             </TableRow>
@@ -64,6 +65,7 @@ export default async function PaginaSegmentos() {
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{segmento.sinonimos.length}</TableCell>
                 <TableCell className="text-right tabular-nums">{segmento.exclusoes.length}</TableCell>
+                <TableCell>{segmento.regra_nota ? <Badge variant="secondary">Com nota</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {segmento.organizacao_segmentos[0]?.count ?? 0}
                 </TableCell>

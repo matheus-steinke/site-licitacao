@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import {
@@ -351,5 +353,189 @@ describe("ME/EPP e alertas", () => {
   it("comodato citado no item também gera o alerta", () => {
     const r = triar([item("CANULA DE FIBRA OTICA 272 µm, com fornecimento do laser em comodato")]);
     expect(r.alertas).toContainEqual({ tipo: "comodato" });
+  });
+});
+
+// A regra de nota do segmento (a mesma carga inicial do banco) ligada à triagem.
+describe("nota do segmento na triagem", () => {
+  const REGRA = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
+  const comRegra = (extras: Partial<ConfiguracaoDaTriagem> = {}) =>
+    configuracao({ produtos: [], regras: [{ segmentoId: URO, regra: REGRA }], ...extras });
+
+  it("sem regra no segmento, não há nota e nada muda", () => {
+    const r = triar([item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] })]);
+    expect(r).toMatchObject({ prioridade: 1, nota: null });
+  });
+
+  it("licitação geral com sonda de Foley deixa de entrar só pela palavra-chave", () => {
+    const itens = [
+      item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] }),
+      item("SONDA URETRAL Nº 12", { segmentoIds: [URO] }),
+      item("SERINGA 10 ML"),
+    ];
+    expect(triar(itens, configuracao({ produtos: [] }))).toMatchObject({ prioridade: 1, itensDoSegmento: 2 });
+    const r = triar(itens, comRegra());
+    expect(r).toMatchObject({ prioridade: 0, itensDoSegmento: 0, segmentoIds: [] });
+    expect(r.nota).toMatchObject({ segmentoId: URO, nota: 0, faixa: "descartar" });
+  });
+
+  it("pregão de urologia entra pela nota, e os itens do segmento são os que pontuam", () => {
+    const r = triar(
+      [
+        item("ENDOPRÓTESE LUMINAL, ureteral, duplo J, 6 FR x 26 cm"),
+        item("INTRODUTOR URETERAL, 12 FR"),
+        item("SISTEMA EXTRATOR, cesta de nitinol, ureteral"),
+        item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] }),
+      ],
+      comRegra(),
+      "Aquisição de materiais para urologia",
+    );
+    expect(r.prioridade).toBe(1);
+    expect(r.nota).toMatchObject({ segmentoId: URO, faixa: "alta" });
+    expect(r.nota?.detalhes.itensQueContam).toHaveLength(3);
+    expect(r).toMatchObject({ itensDoSegmento: 3, segmentoIds: [URO] });
+    expect(r.itensPorSegmento).toEqual({ [URO]: 3 });
+  });
+
+  it("um item do segmento com nota baixa não basta: fica fora, a menos que case com o catálogo", () => {
+    const itens = [item("CATETER URETERAL DUPLO J 6FR X 26CM"), item("SERINGA 10 ML"), item("LUVA DE PROCEDIMENTO")];
+    const semCatalogo = triar(itens, comRegra());
+    expect(semCatalogo.nota).toMatchObject({ faixa: "descartar" });
+    expect(semCatalogo.prioridade).toBe(0);
+    // Com o produto no catálogo, a licitação geral continua aparecendo por ele.
+    const comCatalogo = triar(itens, comRegra({ produtos: CATALOGO }));
+    expect(comCatalogo).toMatchObject({ prioridade: 3, itensCompativeis: 1 });
+    expect(comCatalogo.nota).toMatchObject({ faixa: "descartar" });
+  });
+
+  it("segmento sem regra continua valendo pela palavra-chave ao lado do que tem regra", () => {
+    const r = triar(
+      [item("SERINGA 10 ML", { segmentoIds: [CONSUMO] }), item("SONDA DE FOLEY", { segmentoIds: [URO] })],
+      comRegra({ segmentoIds: [URO, CONSUMO] }),
+    );
+    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 1, segmentoIds: [CONSUMO] });
+    expect(r.nota).toMatchObject({ faixa: "descartar" });
+  });
+
+  it("licitação só de serviço não recebe nota", () => {
+    const r = triar(
+      [item("Consulta médica em urologia", { servico: true }), item("Cirurgia urológica - ureterolitotripsia", { servico: true })],
+      comRegra(),
+      "Contratação de serviços médicos em urologia",
+    );
+    expect(r.nota).toMatchObject({ nota: 0, faixa: "descartar" });
+    expect(r.nota?.detalhes.soServico).toBe(true);
+    expect(r.prioridade).toBe(0);
+  });
+
+  it("exclusivo ME/EPP rebaixa a nota mas não tira da lista", () => {
+    const itens = () => [
+      item("ENDOPRÓTESE LUMINAL, ureteral, duplo J", { exclusivoMeEpp: true }),
+      item("INTRODUTOR URETERAL, 12 FR", { exclusivoMeEpp: true }),
+      item("EVACUADOR DE ELLIK", { exclusivoMeEpp: true }),
+    ];
+    const demais = triar(itens(), comRegra());
+    const meEpp = triar(itens(), comRegra({ porte: "me_epp" }));
+    expect(meEpp.nota?.detalhes.exclusivos.pontos).toBe(0);
+    expect(demais.nota?.detalhes.exclusivos.pontos).toBeLessThan(0);
+    expect(demais.nota?.nota).toBeLessThan(meEpp.nota?.nota ?? 0);
+    expect(demais.nota?.faixa).not.toBe("descartar");
+    expect(demais.prioridade).toBe(1);
+  });
+
+  it("os termos achados no edital somam; edital não lido fica marcado", () => {
+    const itens = () => [item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"), item("INTRODUTOR URETERAL")];
+    const preparada = prepararTriagem(comRegra());
+    const semEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens() });
+    const comEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens(), edital: ["duplo j", "ureteroscop"] });
+    expect(semEdital.nota?.detalhes.edital).toMatchObject({ lido: false, pontos: 0 });
+    expect(comEdital.nota?.detalhes.edital.lido).toBe(true);
+    expect(comEdital.nota?.nota).toBeGreaterThan(semEdital.nota?.nota ?? 0);
+  });
+
+  it("o que a empresa excluiu não conta para a nota", () => {
+    const itens = [item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"), item("INTRODUTOR URETERAL"), item("EVACUADOR DE ELLIK")];
+    const r = triar(itens, comRegra({ exclusoes: ["endoprótese", "introdutor", "ellik"] }));
+    expect(r.nota?.detalhes.itensQueContam).toEqual([]);
+    expect(r.prioridade).toBe(0);
+  });
+
+  it("sem itens (ainda não coletados), não há nota", () => {
+    expect(triar([], comRegra(), "Materiais para urologia").nota).toBeNull();
+  });
+
+  it("regra com defeito é ignorada: o segmento volta a valer pela palavra-chave", () => {
+    const r = triar(
+      [item("SONDA DE FOLEY", { segmentoIds: [URO] })],
+      configuracao({ produtos: [], regras: [{ segmentoId: URO, regra: { pdm: "errado" } }] }),
+    );
+    expect(r).toMatchObject({ prioridade: 1, nota: null });
+  });
+});
+
+describe("dicionário produto → nome-padrão", () => {
+  const REGRA = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
+  const comRegra = (extras: Partial<ConfiguracaoDaTriagem> = {}) =>
+    configuracao({ regras: [{ segmentoId: URO, regra: REGRA }], ...extras });
+
+  it("liga cada produto ao nome-padrão dele pelo nome do produto", () => {
+    const { regras } = prepararTriagem(comRegra());
+    const nomes = Object.fromEntries(
+      [...regras[0].produtosPorNome].map(([nome, produtos]) => [nome, produtos.map((p) => p.codigo).sort()]),
+    );
+    expect(nomes["endoprotese luminal"]).toEqual(["1", "2"]);
+    expect(nomes["introdutor ureteral"]).toEqual(["5"]);
+    expect(nomes["eletrodo bisturi eletrico"]).toEqual(["6"]);
+  });
+
+  it("\"Endoprótese luminal\" do edital casa com o \"Cateter duplo J\" do catálogo quando a medida confirma", () => {
+    const r = triar([item("ENDOPRÓTESE LUMINAL, aplicação: ureteral, modelo: duplo J, calibre: 6 FR, comprimento: 26 CM")], comRegra());
+    expect(r.itens).toHaveLength(1);
+    expect(r.itens[0]).toMatchObject({ produtoId: "p2", nivel: "compativel", score: 90 });
+    expect(r.itens[0].detalhe).toMatchObject({ nomePadrao: "endoprotese luminal", medidasConfirmadas: expect.arrayContaining([expect.anything()]) });
+    expect(r.itens[0].detalhe.soONome).toBeUndefined();
+    expect(r.prioridade).toBe(3);
+  });
+
+  it("sem medida para comparar, fica para verificar", () => {
+    const r = triar([item("ENDOPRÓTESE LUMINAL, aplicação: ureteral, modelo: duplo J")], comRegra());
+    expect(r.itens[0]).toMatchObject({ nivel: "verificar", score: 74 });
+    expect(r.itens[0].detalhe.nomePadrao).toBe("endoprotese luminal");
+    expect(r.prioridade).toBe(2);
+  });
+
+  it("medida diferente da de todos os produtos: verificar, com a diferença", () => {
+    const r = triar([item("ENDOPRÓTESE LUMINAL, aplicação: ureteral, modelo: duplo J, calibre: 8 FR, comprimento: 30 CM")], comRegra());
+    expect(r.itens[0].nivel).toBe("verificar");
+    expect(r.itens[0].detalhe.medidasDiferentes.length).toBeGreaterThan(0);
+  });
+
+  it("item só com o nome-padrão (sem descritivo): verificar, e avisa para conferir no edital", () => {
+    const r = triar([item("INTRODUTOR URETERAL")], comRegra());
+    expect(r.itens[0]).toMatchObject({ produtoId: "p5", nivel: "verificar" });
+    expect(r.itens[0].detalhe).toMatchObject({ nomePadrao: "introdutor ureteral", soONome: true });
+  });
+
+  it("endoprótese de outra área (biliar, vascular) não casa com o duplo J", () => {
+    const r = triar(
+      [item("ENDOPRÓTESE LUMINAL, aplicação: biliar, 10 FR"), item("ENDOPRÓTESE LUMINAL, aplicação: vascular, 6 FR")],
+      comRegra(),
+    );
+    expect(r.itens).toEqual([]);
+  });
+
+  it("serviço não casa pelo dicionário", () => {
+    const r = triar([item("ENDOPRÓTESE LUMINAL, ureteral, duplo J, 6 FR x 26 cm", { servico: true })], comRegra());
+    expect(r.itens).toEqual([]);
+  });
+
+  it("quando o item e o produto já têm o nome em comum, quem julga é o texto", () => {
+    const r = triar([item("CATETER URETERAL DUPLO J 6FR X 26CM")], comRegra());
+    expect(r.itens[0]).toMatchObject({ produtoId: "p2", nivel: "compativel" });
+    expect(r.itens[0].detalhe.nomePadrao).toBeUndefined();
+  });
+
+  it("sem regra no segmento, o item de nome-padrão não casa (como antes)", () => {
+    expect(triar([item("ENDOPRÓTESE LUMINAL, ureteral, duplo J, 6 FR x 26 cm")]).itens).toEqual([]);
   });
 });

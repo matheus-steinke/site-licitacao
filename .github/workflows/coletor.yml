@@ -1,7 +1,7 @@
 name: Coletor do PNCP
 
 # Busca licitações da área da saúde no PNCP, grava no Supabase, faz a triagem por organização e
-# lê os editais (alertas de amostra, comodato e visita técnica).
+# lê os editais (alertas de amostra, comodato e visita técnica, e os termos da nota do segmento).
 # Configuração (uma vez), em Settings > Secrets and variables > Actions:
 #   - Secret   SUPABASE_SERVICE_ROLE_KEY: chave "service_role"/"secret" do Supabase
 #   - Variable SUPABASE_URL: https://SEU-PROJETO.supabase.co
@@ -98,6 +98,17 @@ jobs:
         run: |
           command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
           pnpm editais
+
+      # A nota do segmento conta os termos achados no texto do edital. Esta segunda passada da
+      # triagem refaz só as licitações cujo edital acabou de ser lido, para a nota não esperar a
+      # próxima rodada. Sem edital novo, termina em segundos.
+      - name: Triagem depois dos editais (nota com o texto do edital)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 12
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: pnpm triagem
 
       # Para as licitações que vieram sem o link do portal da disputa, pergunta ao PNCP quem
       # publicou (a busca não traz esse nome). O site usa para mostrar a plataforma deduzida ou

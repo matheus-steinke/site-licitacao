@@ -19,6 +19,8 @@ export type OportunidadeDoEmail = {
   itensCompativeis: number;
   itensAVerificar: number;
   itensDoSegmento: number;
+  /** Nota da licitação no segmento, quando fica em "alta" ou "revisar". */
+  nota?: { valor: number; faixa: "alta" | "revisar" } | null;
   /** O que o edital exige com frase clara ("Exige amostra", "Prevê comodato"). */
   destaques?: string[];
 };
@@ -51,13 +53,19 @@ export function resumoDosItens(op: OportunidadeDoEmail): string {
   if (op.itensCompativeis > 0) partes.push(plural(op.itensCompativeis, "item compatível com o seu catálogo", "itens compatíveis com o seu catálogo"));
   if (op.itensAVerificar > 0) partes.push(plural(op.itensAVerificar, "item a verificar", "itens a verificar"));
   if (partes.length === 0 && op.itensDoSegmento > 0) partes.push(plural(op.itensDoSegmento, "item dos seus segmentos", "itens dos seus segmentos"));
+  if (op.nota) {
+    const nota = `nota ${op.nota.valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} (${op.nota.faixa})`;
+    // Sem item reconhecido, a licitação entrou pelo objeto: a nota é a explicação.
+    partes.push(partes.length === 0 ? `Objeto do seu segmento, ${nota}` : nota);
+  }
   return partes.join(", ");
 }
 
-/** As do catálogo primeiro; dentro de cada grupo, a disputa mais próxima. */
+/** As do catálogo primeiro; dentro de cada grupo, nota alta antes de revisar e, depois, a disputa mais próxima. */
 export function ordenar(oportunidades: OportunidadeDoEmail[]): OportunidadeDoEmail[] {
   const instante = (op: OportunidadeDoEmail) => (op.dataDisputa ? new Date(op.dataDisputa).getTime() : Number.MAX_SAFE_INTEGER);
-  return [...oportunidades].sort((a, b) => b.prioridade - a.prioridade || instante(a) - instante(b));
+  const daNota = (op: OportunidadeDoEmail) => (op.nota?.faixa === "alta" ? 2 : op.nota?.faixa === "revisar" ? 1 : 0);
+  return [...oportunidades].sort((a, b) => b.prioridade - a.prioridade || daNota(b) - daNota(a) || instante(a) - instante(b));
 }
 
 export function montarEmailDiario(dados: {

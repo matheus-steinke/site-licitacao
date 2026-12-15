@@ -20,6 +20,13 @@ describe("resumoDosItens", () => {
   });
   it("sem catálogo, fala dos segmentos", () => {
     expect(resumoDosItens(op({ prioridade: 1, itensCompativeis: 0, itensAVerificar: 0, itensDoSegmento: 1 }))).toBe("1 item dos seus segmentos");
+    // Com a nota do segmento.
+    expect(
+      resumoDosItens(op({ prioridade: 1, itensCompativeis: 0, itensAVerificar: 0, itensDoSegmento: 4, nota: { valor: 64, faixa: "alta" } })),
+    ).toBe("4 itens dos seus segmentos, nota 64 (alta)");
+    expect(
+      resumoDosItens(op({ prioridade: 1, itensCompativeis: 0, itensAVerificar: 0, itensDoSegmento: 0, nota: { valor: 30, faixa: "revisar" } })),
+    ).toBe("Objeto do seu segmento, nota 30 (revisar)");
   });
 });
 

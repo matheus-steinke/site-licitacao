@@ -49,6 +49,7 @@ export async function enviarEmailDeTeste(dados: { orgId: string; empresa: string
     .eq("org_id", dados.orgId).eq("status", "nova").gte("prioridade", 1).eq("exemplo", false)
     .gte("data_disputa", agora.toISOString())
     .order("prioridade", { ascending: false })
+    .order("nota_ordem", { ascending: false })
     .order("data_disputa", { ascending: true })
     .limit(MAXIMO_NO_EMAIL);
   if (error) {

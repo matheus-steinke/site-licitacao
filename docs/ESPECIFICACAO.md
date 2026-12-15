@@ -46,6 +46,7 @@ Idioma da interface: português do Brasil. Fuso: America/Sao_Paulo. Moeda: R$ (f
   Ginecologia/Obstetrícia, Anestesia, UTI/Terapia Intensiva, Curativos, Materiais de consumo hospitalar,
   Equipamentos médico-hospitalares, Laboratório/Diagnóstico.
 - Exemplo de exclusão: "Urologia" não deve casar com "sonda de Foley" se o cliente marcar Foley como exclusão.
+- Regra da nota (aprovada pelo dono do projeto em 15/12/2026, opcional por segmento, editável pelo ADMIN em Admin > Segmentos, em JSON): termos do objeto (fortes e médios), nomes-padrão dos itens com peso, com o que confirma, o que exclui e os nomes comerciais de cada um, termos procurados no texto do edital, pesos e as linhas de corte ("alta" e "revisar"). Segmento sem regra continua valendo só pelas palavras-chave. A primeira regra é a de Urologia (carga inicial em `config/busca_urologia.json`).
 
 ### 3. Coletor do PNCP (global, sem IA)
 - APIs públicas do PNCP (sem login):
@@ -61,8 +62,9 @@ Idioma da interface: português do Brasil. Fuso: America/Sao_Paulo. Moeda: R$ (f
 - Sem duplicar. Com retentativa, pausa entre chamadas e registro de erros (tabela de log das rodadas).
 - Licitação que o PNCP informa ter sido excluída (resposta 410 no detalhe) fica no sistema marcada como "Excluída do PNCP" (situação 99, código nosso) e deixa de ser conferida. (Aprovado em 25/11/2026.)
 - Filtro "área da saúde": manter só compras com pelo menos um item que case com algum segmento.
+  - Nos segmentos com regra de nota (15/12/2026): o item também casa com o segmento quando pontua na regra (nome-padrão do catálogo federal confirmado pelo descritivo, ou nome comercial em qualquer ponto da descrição), mesmo sem palavra-chave; e a licitação é mantida quando o objeto e os itens já a colocam em "revisar" ou acima. A busca no PNCP passa a incluir os nomes-padrão e os nomes comerciais da regra. O coletor guarda se cada item é material ou serviço (informação do PNCP).
 - Retenção (aprovada em 24/11/2026, para o banco caber no plano gratuito): os itens das licitações com disputa encerrada há mais de 30 dias que nenhuma organização aprovou são apagados. A licitação (objeto, datas, situação, arquivos), as oportunidades e as decisões ficam; as aprovadas guardam os itens. O prazo é configurável.
-- Leitura do edital (aprovada em 26/11/2026, depois de uma medição com 60 editais): baixar o edital e o termo de referência, extrair o texto (pdftotext) e procurar frases sobre amostra, comodato e visita técnica, para os alertas do item 5. Guardar só os trechos encontrados, não o texto inteiro (não cabe no plano gratuito do banco).
+- Leitura do edital (aprovada em 26/11/2026, depois de uma medição com 60 editais): baixar o edital e o termo de referência, extrair o texto (pdftotext) e procurar frases sobre amostra, comodato e visita técnica, para os alertas do item 5. Guardar só os trechos encontrados, não o texto inteiro (não cabe no plano gratuito do banco). A mesma leitura procura os termos de edital das regras de nota (item 2) e guarda só a lista dos termos achados (15/12/2026).
 
 ### 4. Catálogo e tabela de preços (por organização)
 - Tela "Catálogo" com tabela editável (incluir, editar, excluir, buscar).
@@ -89,6 +91,13 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Resultado da oportunidade: score, itens compatíveis (item, descrição, qtd, unidade, valor de referência, produto sugerido, preço proposta, lance mínimo), alertas e valor estimado.
 - Valor de referência abaixo do LANCE MÍNIMO do cliente: alerta "referência abaixo do seu mínimo".
 - Os limites do score devem ficar fáceis de ajustar (configuração).
+- Nota do segmento (aprovada pelo dono do projeto em 15/12/2026; continua sem IA). Para os segmentos da empresa que têm regra de nota, cada licitação recebe uma nota em 3 camadas: objeto; nomes dos itens (nome-padrão com confirmação e exclusão pelo descritivo, e nomes comerciais nos itens de texto livre); termos achados no texto do edital. A nota mede "esta licitação é do segmento", não "há um item que eu vendo".
+  - A nota substitui só o nível "só segmento": sem item do catálogo, a licitação só é oportunidade pelo segmento quando a nota fica em "revisar" ou acima. O casamento item a item com o catálogo continua igual, e a licitação geral com um item do catálogo continua aparecendo por ele.
+  - Nesses segmentos, "item do segmento" é o item que pontua na regra; a palavra-chave sozinha (sonda de Foley numa licitação geral) não conta.
+  - Licitação só com itens de serviço não recebe nota de produto.
+  - Exclusiva ME/EPP (mais da metade dos itens do segmento): a nota cai, mas a licitação nunca sai da lista só por isso (fica, no mínimo, em "revisar").
+  - Dicionário produto → nome-padrão: o produto do catálogo cujo nome traz um nome comercial da regra ("Cateter duplo J") casa com o item que o edital chama pelo nome-padrão ("Endoprótese luminal"). Só é "compatível" com medida confirmada; sem medida para comparar ou com medida diferente fica "verificar"; item só com o nome, sem descritivo, leva o aviso "confira no edital".
+  - A tela mostra de onde veio cada ponto. Edital ainda não lido aparece como "ainda não lido", nunca como "não cita".
 
 ### 6. Busca
 - Barra de pesquisa por PALAVRA-CHAVE (busca no objeto e na descrição dos itens).
@@ -101,10 +110,12 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Lista em formato caixa de entrada: card com data/hora da disputa, órgão, UF, nº, objeto resumido, nº de itens compatíveis, valor estimado e alertas.
 - Plataforma da disputa no canto superior direito do card, aqui e na Busca (pedido pelo dono do projeto em 11/12/2026): o nome do portal em que o pregão acontece (Compras.gov.br, BLL Compras, Licitanet etc.), tirado do link que o órgão informa ao PNCP. Quando o órgão não informa o link, o sistema busca no PNCP quem enviou a licitação e mostra uma de três coisas: (a) a plataforma deduzida por uma regra aprovada, sempre seguida do aviso "confira no edital" (primeira regra, aprovada pelo dono do projeto em 11/12/2026: licitações do Estado de Santa Catarina, como as da Secretaria de Estado da Saúde, aparecem como "Portal de Compras SC (e-LIC)"); (b) "Publicada por X", quando não há regra, porque quem publica muitas vezes é só o sistema de gestão da prefeitura e não o portal da disputa; (c) "Plataforma não informada", quando nem isso se sabe. O sistema não chuta: toda dedução vem marcada.
 - Status por organização: Nova → Aprovada (agendada) / Descartada; depois da data: Disputada; opcional Ganha/Perdida.
+- Nota do segmento no card ("Nota 64 · alta" ou "revisar"), quando a empresa tem segmento com regra de nota (item 5). Entre as novas, a ordem é: com item do catálogo primeiro; dentro de cada nível, nota alta, depois revisar; por fim, a data da disputa. (15/12/2026.)
 - Ações: Aprovar, Descartar (com motivo), abrir o detalhe.
 - Página de detalhe: dados do edital, tabela de itens compatíveis e não compatíveis, alertas, link do PNCP e lista de arquivos com download. Nessa ordem na tela: os alertas (com os trechos do edital) ficam depois dos outros itens do edital e antes dos arquivos (pedido pelo dono do projeto em 11/12/2026).
   - Na página de detalhe, os itens dos segmentos de interesse da empresa ficam destacados ("pintados"), com uma cor por segmento, para o distribuidor identificar rápido quais itens são de cada segmento. (Pedido em 24/11/2026.)
   - No cartão da lista, cada segmento de interesse presente na licitação aparece com a mesma cor e a quantidade de itens. (Pedido em 24/11/2026.)
+  - Na página de detalhe, o quadro "Nota do segmento" explica cada ponto: o que o objeto cita, quais itens são de cada nome de produto (confirmados, só com o nome, sem confirmação, de outra área), os termos achados no edital e o que rebaixou a nota. (15/12/2026.)
 
 ### 8. Dashboard (botão "Dashboard" no menu)
 - Cartões:

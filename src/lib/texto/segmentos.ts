@@ -16,6 +16,8 @@ export type SegmentoBruto = {
   palavras_chave: string[];
   sinonimos: string[];
   exclusoes: string[];
+  /** Regra da nota do segmento (JSON de segmentos.regra_nota), quando há. */
+  regra_nota?: unknown;
 };
 
 export type SegmentoPreparado = {
@@ -57,15 +59,36 @@ export function casarSegmentos(
   return casamentos;
 }
 
+/** Mude quando o jeito de classificar pela regra da nota mudar (não os termos: o código). */
+export const VERSAO_DA_CLASSIFICACAO_PELA_NOTA = 1;
+
+/** JSON com as chaves em ordem, para duas regras iguais darem o mesmo texto. */
+function emOrdem(valor: unknown): unknown {
+  if (Array.isArray(valor)) return valor.map(emOrdem);
+  if (valor && typeof valor === "object") {
+    return Object.fromEntries(
+      Object.entries(valor as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([chave, v]) => [chave, emOrdem(v)]),
+    );
+  }
+  return valor;
+}
+
 /**
  * Texto que identifica a regra de classificação em vigor: a versão do casamento mais os
- * termos de todos os segmentos. Se dois momentos têm a mesma assinatura, classificar de
- * novo daria o mesmo resultado.
+ * termos de todos os segmentos e, quando há, a regra da nota. Se dois momentos têm a mesma
+ * assinatura, classificar de novo daria o mesmo resultado.
  */
 export function assinaturaDaClassificacao(segmentos: SegmentoBruto[]): string {
   const ordenar = (termos: string[]) => [...termos].map((t) => t.trim().toLowerCase()).sort();
   const base = [...segmentos]
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((s) => [s.id, ordenar(s.palavras_chave), ordenar(s.sinonimos), ordenar(s.exclusoes)]);
-  return JSON.stringify([VERSAO_DO_CASAMENTO, base]);
+  const regras = [...segmentos]
+    .filter((s) => s.regra_nota !== null && s.regra_nota !== undefined)
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .map((s) => [s.id, emOrdem(s.regra_nota)]);
+  // Sem nenhuma regra, a assinatura é a de sempre: nada é classificado de novo à toa.
+  return JSON.stringify(regras.length > 0 ? [VERSAO_DO_CASAMENTO, base, VERSAO_DA_CLASSIFICACAO_PELA_NOTA, regras] : [VERSAO_DO_CASAMENTO, base]);
 }

@@ -10,6 +10,9 @@ import {
   type Termo,
   type TextoPreparado,
 } from "../texto/normalizar";
+import type { ConfiguracaoDaNota } from "../nota/configuracao";
+import { avaliarItem, calcularNota, itemConta, type Faixa, type ItemParaNota, type NotaDaLicitacao } from "../nota/nota";
+import { lerRegras } from "../nota/segmentos";
 import { compararMedidas, extrairMedidas, normalizarParaMedidas, type MedidasExtraidas } from "./medidas";
 import { FRACAS, marcasDoCatalogo, prepararProduto, type ProdutoBruto, type ProdutoPreparado } from "./produto";
 
@@ -17,7 +20,7 @@ import { FRACAS, marcasDoCatalogo, prepararProduto, type ProdutoBruto, type Prod
  * Mude este número sempre que a regra da triagem mudar: as organizações são triadas de
  * novo quando a versão gravada nelas é diferente desta.
  */
-export const VERSAO_DA_TRIAGEM = 2;
+export const VERSAO_DA_TRIAGEM = 3;
 
 export const LIMITES_PADRAO = { compativel: 60, verificar: 50 };
 
@@ -32,6 +35,8 @@ export type ConfiguracaoDaTriagem = {
   /** Termos que a empresa não fornece. */
   exclusoes: string[];
   produtos: ProdutoBruto[];
+  /** Regra da nota (segmentos.regra_nota) dos segmentos de interesse que têm uma. */
+  regras?: { segmentoId: string; regra: unknown }[];
 };
 
 export type ItemDaCompra = {
@@ -43,9 +48,16 @@ export type ItemDaCompra = {
   exclusivoMeEpp: boolean;
   /** Segmentos com que o item casou na coleta (compra_item_segmentos). */
   segmentoIds: string[];
+  /** O PNCP marca o item como serviço. */
+  servico?: boolean;
 };
 
-export type CompraParaTriar = { objeto: string; itens: ItemDaCompra[] };
+export type CompraParaTriar = {
+  objeto: string;
+  itens: ItemDaCompra[];
+  /** Termos das regras de nota achados no edital pelo coletor; null = edital ainda não lido. */
+  edital?: string[] | null;
+};
 
 export type Nivel = "compativel" | "verificar";
 
@@ -64,6 +76,13 @@ export type DetalheDoCasamento = {
   palavrasDeOutroProduto: string[];
   /** Outros produtos do catálogo que também passaram do limite para este item. */
   outrosProdutos: number;
+  /**
+   * O item casou pelo dicionário do segmento: ele é do nome-padrão (ex.: "endoprotese luminal")
+   * a que este produto pertence ("Cateter duplo J"). Só a medida diz se é este produto.
+   */
+  nomePadrao?: string;
+  /** O item veio só com o nome-padrão, sem descritivo: confira no edital qual produto é. */
+  soONome?: boolean;
 };
 
 export type ItemTriado = {
@@ -86,8 +105,21 @@ export type Alerta =
   // "nivel" só aparece quando o texto do edital foi lido (src/lib/edital): frase clara de exigência.
   | { tipo: "amostra" | "comodato" | "visita_tecnica" | "exclusiva_me_epp"; nivel?: "exige" };
 
-/** 3 = tem item compatível com o catálogo; 2 = só itens a verificar; 1 = só o segmento; 0 = nada. */
+/**
+ * 3 = tem item compatível com o catálogo; 2 = só itens a verificar; 1 = só o segmento (nos
+ * segmentos com regra de nota: nota em "revisar" ou acima); 0 = nada.
+ */
 export type Prioridade = 0 | 1 | 2 | 3;
+
+/** A nota da licitação para a empresa: a maior entre os segmentos dela que têm regra. */
+export type NotaDaTriagem = {
+  segmentoId: string;
+  nota: number;
+  faixa: Faixa;
+  /** As linhas de corte da regra usada (para a tela dizer "alta: 40 ou mais"). */
+  faixas: { alta: number; revisar: number };
+  detalhes: NotaDaLicitacao;
+};
 
 export type ResultadoDaTriagem = {
   prioridade: Prioridade;
@@ -104,11 +136,22 @@ export type ResultadoDaTriagem = {
   /** Soma de quantidade x valor de referência dos itens compatíveis. */
   valorEstimado: number;
   alertas: Alerta[];
+  /** null = a empresa não tem segmento com regra de nota, ou a licitação veio sem itens. */
+  nota: NotaDaTriagem | null;
+};
+
+/** A regra de um segmento da empresa e os produtos dela ligados a cada nome-padrão. */
+export type RegraPreparada = {
+  segmentoId: string;
+  config: ConfiguracaoDaNota;
+  /** Nome-padrão → produtos do catálogo que são daquele tipo (pelo nome do produto). */
+  produtosPorNome: Map<string, ProdutoPreparado[]>;
 };
 
 export type TriagemPreparada = {
-  configuracao: Omit<ConfiguracaoDaTriagem, "produtos" | "exclusoes" | "segmentoIds">;
+  configuracao: Omit<ConfiguracaoDaTriagem, "produtos" | "exclusoes" | "segmentoIds" | "regras">;
   segmentoIds: Set<string>;
+  regras: RegraPreparada[];
   exclusoes: Termo[];
   produtos: ProdutoPreparado[];
   /** Palavra do nome -> produtos que a têm no nome. */
@@ -131,6 +174,21 @@ export function prepararTriagem(configuracao: ConfiguracaoDaTriagem): TriagemPre
     for (const { palavra } of produto.nucleo) indexar(porPalavra, palavra, produto);
     for (const termo of produto.palavrasChave) indexar(porChave, termo.palavras[0], produto);
   }
+  // Dicionário produto → nome-padrão: o nome do produto é lido como se fosse um item. "Cateter
+  // duplo J" pertence a "endoprotese luminal" porque "duplo j" é termo comercial desse nome.
+  const regras: RegraPreparada[] = lerRegras(
+    (configuracao.regras ?? []).map((r) => ({ id: r.segmentoId, regra_nota: r.regra })),
+  ).map(({ segmentoId, config }) => {
+    const produtosPorNome = new Map<string, ProdutoPreparado[]>();
+    configuracao.produtos.forEach((bruto, indice) => {
+      const achado = avaliarItem(config, bruto.nome);
+      if (!achado || !itemConta(config, achado)) return;
+      const lista = produtosPorNome.get(achado.regra.nome);
+      if (lista) lista.push(produtos[indice]);
+      else produtosPorNome.set(achado.regra.nome, [produtos[indice]]);
+    });
+    return { segmentoId, config, produtosPorNome };
+  });
   return {
     configuracao: {
       porte: configuracao.porte,
@@ -138,6 +196,7 @@ export function prepararTriagem(configuracao: ConfiguracaoDaTriagem): TriagemPre
       limiteVerificar: configuracao.limiteVerificar,
     },
     segmentoIds: new Set(configuracao.segmentoIds),
+    regras,
     exclusoes: prepararTermos(configuracao.exclusoes),
     produtos,
     porPalavra,
@@ -344,6 +403,41 @@ function avaliar(
   };
 }
 
+/**
+ * O dicionário do segmento diz que o item e o produto são do mesmo tipo (mesmo nome-padrão);
+ * falta saber se é este produto, e isso só a medida diz. Medida confirmada: compatível.
+ * Sem medida para comparar, ou medida diferente: fica para verificar.
+ */
+function avaliarPeloNomePadrao(
+  produto: ProdutoPreparado,
+  medidasDoItem: () => MedidasExtraidas,
+  limites: { limiteCompativel: number; limiteVerificar: number },
+  nomePadrao: string,
+  soONome: boolean,
+): Candidato {
+  const { confirmadas, diferentes } = compararMedidas(produto.medidas, medidasDoItem());
+  const fatorDaMedida =
+    diferentes.length > 0 ? (confirmadas.length > 0 ? 0.75 : 0.6) : confirmadas.length > 0 ? 1 : 0.825;
+  const score = Math.round(100 * 0.9 * fatorDaMedida);
+  let nivel: Nivel | null = null;
+  if (score >= limites.limiteCompativel && confirmadas.length > 0 && diferentes.length === 0) nivel = "compativel";
+  else if (score >= limites.limiteVerificar) nivel = "verificar";
+  return {
+    produto,
+    score,
+    nivel,
+    detalhe: {
+      cobertura: 0,
+      similaridade: 0,
+      medidasConfirmadas: confirmadas,
+      medidasDiferentes: diferentes,
+      palavrasDeOutroProduto: [],
+      nomePadrao,
+      ...(soONome ? { soONome: true } : {}),
+    },
+  };
+}
+
 /** Do melhor para o pior: nível, score, medidas confirmadas, cobertura e, por fim, o código. */
 function comparar(a: Candidato, b: Candidato): number {
   const peso = (c: Candidato) => (c.nivel === "compativel" ? 2 : c.nivel === "verificar" ? 1 : 0);
@@ -393,6 +487,11 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
   let valorEstimado = 0;
   const lotes = new Map<string, { todos: number[]; compativeis: Set<number> }>();
   let citaComodato = false;
+  // Nos segmentos com regra de nota, quem diz se o item é do segmento é a regra, não a palavra-chave.
+  const comRegra = new Set(triagem.regras.map((regra) => regra.segmentoId));
+  const paraANota: ItemParaNota[] = [];
+  /** Itens que já contaram por palavra-chave de um segmento sem regra (para não contar duas vezes). */
+  const porPalavraChave = new Set<number>();
 
   for (const item of compra.itens) {
     const lote = extrairLote(item.descricao);
@@ -406,9 +505,11 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     // O que a empresa não fornece não conta nem para o catálogo nem para o segmento.
     if (triagem.exclusoes.some((termo) => contemTermo(texto, termo, { proximas: false }))) continue;
 
-    const doSegmento = item.segmentoIds.filter((id) => triagem.segmentoIds.has(id));
+    paraANota.push({ numero: item.numero, descricao: item.descricao, exclusivoMeEpp: item.exclusivoMeEpp, servico: item.servico });
+    const doSegmento = item.segmentoIds.filter((id) => triagem.segmentoIds.has(id) && !comRegra.has(id));
     if (doSegmento.length > 0) {
       itensDoSegmento++;
+      porPalavraChave.add(item.numero);
       for (const id of new Set(doSegmento)) porSegmento.set(id, (porSegmento.get(id) ?? 0) + 1);
     }
 
@@ -420,7 +521,20 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
         for (const produto of triagem.porChave.get(palavra) ?? []) candidatos.add(produto);
       }
     }
-    if (candidatos.size === 0) continue;
+    // Pelo dicionário do segmento: produtos do mesmo nome-padrão do item ("Endoprótese luminal"
+    // no edital, "Cateter duplo J" no catálogo).
+    const peloNomePadrao = new Map<ProdutoPreparado, { nome: string; soONome: boolean }>();
+    if (item.servico !== true) {
+      for (const regra of triagem.regras) {
+        const achado = avaliarItem(regra.config, item.descricao);
+        if (!achado || !itemConta(regra.config, achado)) continue;
+        const { soONome } = achado;
+        for (const produto of regra.produtosPorNome.get(achado.regra.nome) ?? []) {
+          if (!peloNomePadrao.has(produto)) peloNomePadrao.set(produto, { nome: achado.regra.nome, soONome });
+        }
+      }
+    }
+    if (candidatos.size === 0 && peloNomePadrao.size === 0) continue;
 
     const palavrasDoItem = [...texto.posicoes.keys()];
     let medidas: MedidasExtraidas | null = null;
@@ -436,6 +550,13 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     for (const produto of candidatos) {
       const candidato = avaliar(produto, texto, palavrasDoItem, medidasDoItem, configuracao, comeco, vocabulario);
       if (candidato?.nivel) avaliados.push(candidato);
+    }
+    for (const [produto, { nome, soONome }] of peloNomePadrao) {
+      // O dicionário só cobre a diferença de vocabulário. Quando o item e o produto já têm o
+      // nome em comum, quem julga é o texto (inclusive para dizer que não é o mesmo produto).
+      if (candidatos.has(produto)) continue;
+      const candidato = avaliarPeloNomePadrao(produto, medidasDoItem, configuracao, nome, soONome);
+      if (candidato.nivel) avaliados.push(candidato);
     }
     if (avaliados.length === 0) continue;
     avaliados.sort(comparar);
@@ -496,7 +617,35 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     if (padrao.test(objeto) || (tipo === "comodato" && citaComodato)) alertas.push({ tipo });
   }
 
-  const prioridade: Prioridade = compativeis.length > 0 ? 3 : itens.length > 0 ? 2 : itensDoSegmento > 0 ? 1 : 0;
+  // A nota por segmento com regra: a licitação entra no nível "só segmento" quando a nota fica
+  // em "revisar" ou acima. Sem itens (fora da área, ou ainda não coletados) não há nota.
+  let nota: NotaDaTriagem | null = null;
+  let entraPelaNota = false;
+  const itensPorPalavraChave = itensDoSegmento;
+  if (compra.itens.length > 0) {
+    for (const regra of triagem.regras) {
+      const detalhes = calcularNota(
+        regra.config,
+        { objeto: compra.objeto, itens: paraANota, termosDoEdital: compra.edital ?? null },
+        { empresaMeEpp: configuracao.porte === "me_epp" },
+      );
+      if (detalhes.itensQueContam.length > 0) {
+        for (const numero of detalhes.itensQueContam) {
+          if (porPalavraChave.has(numero)) continue;
+          porPalavraChave.add(numero);
+          itensDoSegmento++;
+        }
+        porSegmento.set(regra.segmentoId, detalhes.itensQueContam.length);
+      }
+      if (detalhes.faixa !== "descartar") entraPelaNota = true;
+      if (!nota || detalhes.nota > nota.nota) {
+        nota = { segmentoId: regra.segmentoId, nota: detalhes.nota, faixa: detalhes.faixa, faixas: { ...regra.config.faixas }, detalhes };
+      }
+    }
+  }
+
+  const prioridade: Prioridade =
+    compativeis.length > 0 ? 3 : itens.length > 0 ? 2 : itensPorPalavraChave > 0 || entraPelaNota ? 1 : 0;
   return {
     prioridade,
     score: itens.reduce((maior, item) => Math.max(maior, item.score), 0),
@@ -508,5 +657,6 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     itensPorSegmento: Object.fromEntries([...porSegmento].sort(([a], [b]) => a.localeCompare(b))),
     valorEstimado: Number(valorEstimado.toFixed(2)),
     alertas: prioridade === 0 ? [] : alertas,
+    nota,
   };
 }

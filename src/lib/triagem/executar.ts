@@ -27,8 +27,11 @@ type CompraDoLote = {
     quantidade: number | null;
     valor: number | null;
     me_epp: boolean;
+    servico?: boolean;
     segmentos: string[];
   }[];
+  /** Termos das regras de nota achados no edital; null = edital ainda não lido para isso. */
+  edital?: string[] | null;
 };
 
 type Lote = { config_em: string; marca_ate: string | null; restantes: number; compras: CompraDoLote[] };
@@ -53,7 +56,7 @@ export async function situacaoDaTriagem(supabase: Cliente, orgId: string): Promi
 export async function carregarConfiguracao(supabase: Cliente, orgId: string): Promise<ConfiguracaoDaTriagem> {
   const [org, segmentos, exclusoes] = await Promise.all([
     supabase.from("organizacoes").select("porte, score_compativel, score_verificar").eq("id", orgId).single(),
-    supabase.from("organizacao_segmentos").select("segmento_id").eq("org_id", orgId),
+    supabase.from("organizacao_segmentos").select("segmento_id, segmentos(regra_nota)").eq("org_id", orgId),
     supabase.from("organizacao_exclusoes").select("termo").eq("org_id", orgId),
   ]);
   const erro = org.error ?? segmentos.error ?? exclusoes.error;
@@ -79,6 +82,9 @@ export async function carregarConfiguracao(supabase: Cliente, orgId: string): Pr
     segmentoIds: (segmentos.data ?? []).map((s) => s.segmento_id),
     exclusoes: (exclusoes.data ?? []).map((e) => e.termo),
     produtos,
+    regras: (segmentos.data ?? []).flatMap((s) =>
+      s.segmentos?.regra_nota ? [{ segmentoId: s.segmento_id, regra: s.segmentos.regra_nota }] : [],
+    ),
   };
 }
 
@@ -94,6 +100,9 @@ function paraOBanco(compraId: string, r: ResultadoDaTriagem) {
     itens_por_segmento: r.itensPorSegmento,
     valor_estimado: r.valorEstimado,
     alertas: r.alertas,
+    nota: r.nota?.nota ?? null,
+    nota_faixa: r.nota?.faixa ?? null,
+    nota_detalhes: r.nota ? { segmento_id: r.nota.segmentoId, faixas: r.nota.faixas, ...r.nota.detalhes } : null,
     itens: r.itens.map((item) => ({
       item_id: item.itemId,
       produto_id: item.produtoId,
@@ -150,6 +159,7 @@ export async function triarLote(
       compra.id,
       triarCompra(triagem, {
         objeto: compra.objeto,
+        edital: compra.edital ?? null,
         itens: compra.itens.map((item) => ({
           id: item.id,
           numero: item.numero,
@@ -157,6 +167,7 @@ export async function triarLote(
           quantidade: item.quantidade,
           valorUnitario: item.valor,
           exclusivoMeEpp: item.me_epp,
+          servico: item.servico === true,
           segmentoIds: item.segmentos,
         })),
       }),

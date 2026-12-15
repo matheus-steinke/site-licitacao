@@ -4,6 +4,7 @@
 // dependências, para os testes.
 
 import { lerEdital, VERSAO_DAS_REGRAS, type DocumentoDoEdital, type LeituraDoEdital } from "../src/lib/edital/regras";
+import { acharTermosNoEdital } from "../src/lib/nota/segmentos";
 import { letras, PdftotextAusente, type TextoExtraido } from "./edital-texto";
 
 export type ArquivoDoEdital = { sequencial: number; titulo: string | null; tipo: string | null; url: string };
@@ -17,10 +18,17 @@ export type LeituraParaGravar = LeituraDoEdital & {
   arquivosLidos: number;
   arquivosTotal: number;
   erro: string | null;
+  /** Termos das regras de nota achados no texto (para a camada 3 da nota). */
+  termos: string[];
+  /** Assinatura da lista procurada; null = nenhuma regra de nota em vigor. */
+  termosAssinatura: string | null;
 };
 
+/** O que procurar no edital por causa das regras de nota dos segmentos. */
+export type TermosProcurados = { lista: string[]; assinatura: string | null };
+
 export type RepositorioDeEditais = {
-  pendentes(versao: number, limite: number): Promise<{ restantes: number; compras: EditalPendente[] }>;
+  pendentes(versao: number, limite: number, termosAssinatura: string | null): Promise<{ restantes: number; compras: EditalPendente[] }>;
   gravar(leitura: LeituraParaGravar): Promise<void>;
 };
 
@@ -143,6 +151,8 @@ export type Dependencias = {
   agora?: () => number;
   pausa?: (ms: number) => Promise<void>;
   registrar?: (mensagem: string) => void;
+  /** Termos das regras de nota a procurar no texto. Sem isto, a leitura só gera os alertas. */
+  termos?: TermosProcurados;
 };
 
 export type OpcoesDaLeitura = {
@@ -198,17 +208,27 @@ async function lerUma(pendente: EditalPendente, deps: Dependencias, pausaMs: num
     }
   }
 
+  const procurados = deps.termos ?? { lista: [], assinatura: null };
   const base = {
     compraId: pendente.compra_id,
     assinatura: pendente.assinatura,
     versao: VERSAO_DAS_REGRAS,
     arquivosTotal: escolhidos.length,
+    termos: [] as string[],
+    termosAssinatura: procurados.assinatura,
   };
   const erro =
     falhas.length > 0 ? `${falhas.length} de ${escolhidos.length} arquivo(s) com falha. ${[...new Set(falhas)].slice(0, 3).join(" ")}` : null;
   if (documentos.length > 0) {
     return {
-      leitura: { ...base, status: "lido", ...lerEdital(documentos), arquivosLidos: documentos.length, erro },
+      leitura: {
+        ...base,
+        status: "lido",
+        ...lerEdital(documentos),
+        termos: acharTermosNoEdital(documentos.map((d) => d.texto), procurados.lista),
+        arquivosLidos: documentos.length,
+        erro,
+      },
       soFalhaTransitoria: false,
     };
   }
@@ -247,7 +267,7 @@ export async function lerEditais(deps: Dependencias, opcoes: OpcoesDaLeitura = {
   };
 
   laco: for (;;) {
-    const { restantes, compras } = await deps.repositorio.pendentes(VERSAO_DAS_REGRAS, lote);
+    const { restantes, compras } = await deps.repositorio.pendentes(VERSAO_DAS_REGRAS, lote, deps.termos?.assinatura ?? null);
     resumo.restantes = restantes;
     const novas = compras.filter((c) => !vistas.has(c.compra_id));
     if (novas.length === 0) break;
@@ -288,6 +308,6 @@ export async function lerEditais(deps: Dependencias, opcoes: OpcoesDaLeitura = {
     contar(anterior);
   }
   // Conta de novo o que ficou na fila, já sem o que foi gravado agora.
-  resumo.restantes = (await deps.repositorio.pendentes(VERSAO_DAS_REGRAS, 1)).restantes;
+  resumo.restantes = (await deps.repositorio.pendentes(VERSAO_DAS_REGRAS, 1, deps.termos?.assinatura ?? null)).restantes;
   return resumo;
 }

@@ -85,6 +85,8 @@ export type ItemNaRegra = {
   termos: string[];
   /** Achado por um termo comercial no texto livre, e não pelo nome-padrão no começo. */
   porTermoComercial: boolean;
+  /** A descrição é só o nome-padrão, sem descritivo (itens do Compras.gov.br). */
+  soONome: boolean;
 };
 
 const ORDEM: SituacaoDoPdm[] = ["confirmado", "sem_descritivo", "sem_confirmacao", "excluido"];
@@ -120,8 +122,8 @@ function peloTermoComercial(descricao: string, pdms: RegraDoPdm[]): ItemNaRegra 
   if (!melhor) return null;
   const excluem = termosPresentes(descricao, melhor.regra.exclui);
   return excluem.length > 0
-    ? { regra: melhor.regra, situacao: "excluido", termos: excluem, porTermoComercial: true }
-    : { regra: melhor.regra, situacao: "confirmado", termos: melhor.termos, porTermoComercial: true };
+    ? { regra: melhor.regra, situacao: "excluido", termos: excluem, porTermoComercial: true, soONome: false }
+    : { regra: melhor.regra, situacao: "confirmado", termos: melhor.termos, porTermoComercial: true, soONome: false };
 }
 
 /**
@@ -133,7 +135,12 @@ export function avaliarItem(config: ConfiguracaoDaNota, descricao: string): Item
   const texto = semPrefixoDeLote(normalizarParaNota(descricao));
   const achado = pdmDoItem(texto, config.pdms);
   const peloNome: ItemNaRegra | null = achado
-    ? { regra: achado.regra, ...situacaoDoItem(achado.regra, achado.descritivo), porTermoComercial: false }
+    ? {
+        regra: achado.regra,
+        ...situacaoDoItem(achado.regra, achado.descritivo),
+        porTermoComercial: false,
+        soONome: !/[a-z0-9]/.test(achado.descritivo),
+      }
     : null;
   if (peloNome && peloNome.situacao !== "sem_confirmacao") return peloNome;
   const comercial = peloTermoComercial(texto, config.pdms);

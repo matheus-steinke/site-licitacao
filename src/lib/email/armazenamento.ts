@@ -14,11 +14,11 @@ const SITUACOES_ENCERRADAS = "(2,3,99)";
 export const ENVIO_NAO_CONCLUIDO = "O envio não foi concluído.";
 
 export const COLUNAS_DA_OPORTUNIDADE =
-  "id, orgao_nome, modalidade_nome, numero_compra, uf, municipio, data_disputa, objeto, prioridade, itens_compativeis, itens_a_verificar, itens_do_segmento, alertas_do_edital";
+  "id, orgao_nome, modalidade_nome, numero_compra, uf, municipio, data_disputa, objeto, prioridade, itens_compativeis, itens_a_verificar, itens_do_segmento, alertas_do_edital, nota, nota_faixa";
 
 type LinhaDaLista = Pick<
   Database["public"]["Views"]["oportunidades_lista"]["Row"],
-  "id" | "orgao_nome" | "modalidade_nome" | "numero_compra" | "uf" | "municipio" | "data_disputa" | "objeto" | "prioridade" | "itens_compativeis" | "itens_a_verificar" | "itens_do_segmento" | "alertas_do_edital"
+  "id" | "orgao_nome" | "modalidade_nome" | "numero_compra" | "uf" | "municipio" | "data_disputa" | "objeto" | "prioridade" | "itens_compativeis" | "itens_a_verificar" | "itens_do_segmento" | "alertas_do_edital" | "nota" | "nota_faixa"
 >;
 
 export function paraOportunidadeDoEmail(linha: LinhaDaLista): OportunidadeDoEmail {
@@ -35,6 +35,10 @@ export function paraOportunidadeDoEmail(linha: LinhaDaLista): OportunidadeDoEmai
     itensCompativeis: linha.itens_compativeis ?? 0,
     itensAVerificar: linha.itens_a_verificar ?? 0,
     itensDoSegmento: linha.itens_do_segmento ?? 0,
+    nota:
+      linha.nota !== null && (linha.nota_faixa === "alta" || linha.nota_faixa === "revisar")
+        ? { valor: Number(linha.nota), faixa: linha.nota_faixa }
+        : null,
     // Só o que o edital exige com frase clara; as citações ficam para a tela.
     destaques: lerAlertasDoEdital(linha.alertas_do_edital)
       .filter((alerta) => alerta.nivel === "exige")
@@ -122,6 +126,7 @@ export function criarArmazenamentoDoEmail(supabase: SupabaseClient<Database>): A
         .not("situacao_id", "in", SITUACOES_ENCERRADAS)
         .gte("data_disputa", agora).gt("criado_em", desde).lte("criado_em", ate)
         .order("prioridade", { ascending: false })
+        .order("nota_ordem", { ascending: false })
         .order("data_disputa", { ascending: true })
         .limit(1000);
       if (error) falhar("listar as oportunidades novas", error.message);

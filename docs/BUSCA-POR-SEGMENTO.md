@@ -1,9 +1,11 @@
 # Nota por segmento em 3 camadas (medição de 15/12/2026)
 
-**Situação: medido e testado, ainda não ligado ao site.** O cálculo existe como módulo
-(`src/lib/nota`) e comandos de medição. O coletor, a triagem e as telas continuam como
-estavam. Ligar ao site depende de decisões do dono do projeto (fim deste documento) e muda a
-especificação.
+**Situação: ligado ao site em 15/12/2026 (etapa 14).** O dono do projeto aprovou as seis
+propostas do fim deste documento. A regra de cada segmento mora no banco
+(`segmentos.regra_nota`) e é editada em Admin > Segmentos; o arquivo
+`config/busca_urologia.json` é a carga inicial e a bancada de medição (`pnpm nota:teste` e
+`pnpm nota:amostra`): mudar o arquivo não muda o site. Como a nota entra no coletor, na
+triagem e nas telas: decisões 156 a 162 de [`ARQUITETURA.md`](ARQUITETURA.md).
 
 Origem: relatório "Palavras-chave para encontrar os pregões da Medhcir no PNCP"
 (14/12/2026), com 20 pregões reais de que a empresa participou.
@@ -108,7 +110,7 @@ hospitalares" em SP (2 duplo J em 7 itens, nota 10), Chapadão do Sul/MS (ureter
 cistoscópio e ressectoscópio em 53 itens, nota 12), município do PA (3 duplo J em 510 itens).
 A nota mede "este pregão é de urologia", não "há um item que eu vendo".
 
-## Decisões pendentes (dono do projeto)
+## Decisões do dono do projeto (aprovadas em 15/12/2026: "ligar como proposto")
 
 1. **Onde a configuração mora no site.** O arquivo `config/` serve à medição. No site, os
    termos de segmento são editados em Admin > Segmentos. Proposta: a regra de nota passa a

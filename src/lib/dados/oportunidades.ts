@@ -6,6 +6,9 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/tipos";
 import { contemTermo, prepararTermos, prepararTexto } from "@/lib/texto/normalizar";
 import { lerAlertasDoEdital, lerTrechosDoEdital } from "@/lib/edital/regras";
+import { lerNotaGravada } from "@/lib/nota/explicar";
+import { avaliarItem, itemConta, type Faixa } from "@/lib/nota/nota";
+import { lerRegras } from "@/lib/nota/segmentos";
 import { combinarAlertas, lerAlertas } from "@/lib/triagem/alertas";
 import type { AlertaDeItem, DetalheDoCasamento, Nivel } from "@/lib/triagem/motor";
 
@@ -48,6 +51,9 @@ function resumir(linha: Linha, agora: number) {
     segmentoIds: linha.segmento_ids ?? [],
     itensPorSegmento: lerContagem(linha.itens_por_segmento),
     valorEstimado: Number(linha.valor_estimado ?? 0),
+    /** Nota da licitação no segmento da empresa que tem regra de nota (null = sem nota). */
+    nota: linha.nota === null || linha.nota === undefined ? null : Number(linha.nota),
+    notaFaixa: (linha.nota_faixa ?? null) as Faixa | null,
     alertas: combinarAlertas(lerAlertas(linha.alertas), lerAlertasDoEdital(linha.alertas_do_edital)),
     controlePncp: linha.controle_pncp ?? "",
     numeroCompra: linha.numero_compra,
@@ -101,7 +107,13 @@ export async function listarOportunidades(orgId: string, aba: AbaDeOportunidades
   };
 
   let lista = filtrar(aba, false);
-  if (aba === "novas") lista = lista.order("prioridade", { ascending: false }).order("data_disputa", { ascending: true });
+  // Novas: primeiro as que têm item do catálogo; dentro de cada nível, nota alta antes de revisar.
+  if (aba === "novas") {
+    lista = lista
+      .order("prioridade", { ascending: false })
+      .order("nota_ordem", { ascending: false })
+      .order("data_disputa", { ascending: true });
+  }
   else if (aba === "agendadas") lista = lista.order("data_disputa", { ascending: true });
   else if (aba === "disputadas") lista = lista.order("data_disputa", { ascending: false });
   else lista = lista.order("decidido_em", { ascending: false });
@@ -225,6 +237,9 @@ export async function obterLicitacao(orgId: string, compraId: string) {
     total_itens: c.itens[0]?.count ?? 0,
     link_sistema_origem: c.link_sistema_origem,
     publicado_por: c.publicado_por,
+    nota: null,
+    nota_faixa: null,
+    nota_ordem: 0,
   };
   return { detalhe: await carregarDetalhe(supabase, orgId, linha, null) } as const;
 }
@@ -236,7 +251,7 @@ async function carregarDetalhe(supabase: Cliente, orgId: string, linha: Linha, o
   const compraId = linha.compra_id as string;
   const deInteresse = await listarSegmentosDeInteresse(orgId);
   const idsDaEmpresa = deInteresse.map((s) => s.id);
-  const [casados, itens, arquivos, compra, doSegmento, exclusoes, edital] = await Promise.all([
+  const [casados, itens, arquivos, compra, doSegmento, exclusoes, edital, notaGravada, comRegra] = await Promise.all([
     oportunidadeId === null
       ? Promise.resolve({ data: [], error: null })
       : supabase
@@ -272,7 +287,7 @@ async function carregarDetalhe(supabase: Cliente, orgId: string, linha: Linha, o
           .from("compra_item_segmentos")
           .select(
             `segmento_id,
-             item:compra_itens!inner (id, compra_id, numero_item, descricao, quantidade, unidade, valor_unitario_estimado)`,
+             item:compra_itens!inner (id, compra_id, numero_item, descricao, quantidade, unidade, valor_unitario_estimado, material_ou_servico)`,
           )
           .eq("item.compra_id", compraId)
           .in("segmento_id", idsDaEmpresa)
@@ -280,18 +295,39 @@ async function carregarDetalhe(supabase: Cliente, orgId: string, linha: Linha, o
     supabase.from("organizacao_exclusoes").select("termo").eq("org_id", orgId),
     // Leitura automática do edital (dado global, feito pelo coletor): trechos dos alertas.
     supabase.from("compra_editais").select("status, trechos, lido_em, arquivos_lidos, arquivos_total").eq("compra_id", compraId).maybeSingle(),
+    // De onde veio cada ponto da nota (gravado pela triagem).
+    oportunidadeId === null
+      ? Promise.resolve({ data: null, error: null })
+      : supabase.from("oportunidades").select("nota_detalhes").eq("id", oportunidadeId).maybeSingle(),
+    // Segmentos da empresa com regra de nota: neles, o item é do segmento quando pontua na regra.
+    idsDaEmpresa.length === 0
+      ? Promise.resolve({ data: [], error: null })
+      : supabase.from("segmentos").select("id, nome, regra_nota").in("id", idsDaEmpresa).not("regra_nota", "is", null),
   ]);
   const falha =
-    casados.error ?? itens.error ?? arquivos.error ?? compra.error ?? doSegmento.error ?? exclusoes.error ?? edital.error;
+    casados.error ??
+    itens.error ??
+    arquivos.error ??
+    compra.error ??
+    doSegmento.error ??
+    exclusoes.error ??
+    edital.error ??
+    notaGravada.error ??
+    comRegra.error;
   if (falha) throw new Error(`Falha ao carregar os itens da oportunidade: ${falha.message}`);
 
   // Segmentos por item. O que a empresa excluiu não conta, como na triagem.
   const termosExcluidos = prepararTermos((exclusoes.data ?? []).map((e) => e.termo));
   const segmentosDoItem = new Map<string, string[]>();
   const itensDeSegmento = new Map<string, OutroItem>();
+  const regras = new Map(lerRegras(comRegra.data ?? []).map((regra) => [regra.segmentoId, regra.config]));
   for (const linhaDoSegmento of doSegmento.data ?? []) {
     const item = linhaDoSegmento.item;
     if (!item) continue;
+    // Como na triagem: no segmento com regra de nota, a palavra-chave sozinha (sonda de Foley
+    // numa licitação geral) não faz o item ser do segmento.
+    const regra = regras.get(linhaDoSegmento.segmento_id);
+    if (regra && (item.material_ou_servico === "S" || !itemConta(regra, avaliarItem(regra, item.descricao)))) continue;
     if (!segmentosDoItem.has(item.id)) {
       const texto = prepararTexto(item.descricao);
       if (termosExcluidos.some((termo) => contemTermo(texto, termo, { proximas: false }))) continue;
@@ -380,6 +416,8 @@ async function carregarDetalhe(supabase: Cliente, orgId: string, linha: Linha, o
     segmentosDaEmpresa,
     totalDeOutros: Math.max(0, resumo.totalItens - compativeis.length),
     arquivos: arquivos.data ?? [],
+    /** A nota com a explicação de cada ponto (null: sem nota, ou gravada num formato antigo). */
+    notaDetalhes: lerNotaGravada(notaGravada.data?.nota_detalhes),
     /** null: o coletor ainda não leu o edital desta licitação. */
     edital: edital.data
       ? {

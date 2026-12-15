@@ -141,4 +141,23 @@ describe("assinaturaDaClassificacao", () => {
     expect(assinaturaDaClassificacao(semSinonimo)).not.toBe(assinaturaDaClassificacao(base));
     expect(assinaturaDaClassificacao(base.slice(0, 1))).not.toBe(assinaturaDaClassificacao(base));
   });
+
+  it("a regra da nota entra na assinatura; segmento sem regra não muda a de antes", () => {
+    const semRegra = base.map((s) => ({ ...s, regra_nota: null }));
+    expect(assinaturaDaClassificacao(semRegra)).toBe(assinaturaDaClassificacao(base));
+
+    const regra = { segmento: "A", pdm: [{ nome: "introdutor ureteral", peso: 10 }], faixas: { alta: 40, revisar: 20 } };
+    const comRegra = base.map((s) => (s.id === "a" ? { ...s, regra_nota: regra } : s));
+    expect(assinaturaDaClassificacao(comRegra)).not.toBe(assinaturaDaClassificacao(base));
+    // A ordem das chaves do JSON não importa (o banco devolve em outra ordem).
+    const outraOrdem = { faixas: { revisar: 20, alta: 40 }, pdm: [{ peso: 10, nome: "introdutor ureteral" }], segmento: "A" };
+    expect(assinaturaDaClassificacao(base.map((s) => (s.id === "a" ? { ...s, regra_nota: outraOrdem } : s)))).toBe(
+      assinaturaDaClassificacao(comRegra),
+    );
+    // Mudou um peso: classifica de novo.
+    const outroPeso = { ...regra, pdm: [{ nome: "introdutor ureteral", peso: 8 }] };
+    expect(assinaturaDaClassificacao(base.map((s) => (s.id === "a" ? { ...s, regra_nota: outroPeso } : s)))).not.toBe(
+      assinaturaDaClassificacao(comRegra),
+    );
+  });
 });

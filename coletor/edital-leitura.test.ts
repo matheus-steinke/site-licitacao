@@ -12,6 +12,7 @@ import {
   type ArquivoDoEdital,
   type EditalPendente,
   type LeituraParaGravar,
+  type TermosProcurados,
 } from "./edital-leitura";
 import { PdftotextAusente } from "./edital-texto";
 
@@ -34,15 +35,18 @@ const TEXTO_QUE_CITA = "Edital. Caso o termo de referência exija a apresentaç�
 const TEXTO_SEM_ALERTA = "Aquisição de cateteres e sondas para as unidades de saúde do município, conforme o termo. ".repeat(5);
 
 /** Fila em memória: o que foi gravado sem erro sai; o resto continua pendente. */
-function cenario(fila: EditalPendente[], conteudos: Record<string, string | Error>) {
+function cenario(fila: EditalPendente[], conteudos: Record<string, string | Error>, termos?: TermosProcurados) {
   const gravadas: LeituraParaGravar[] = [];
   const baixadas: string[] = [];
   const pausas: number[] = [];
+  const assinaturasPedidas: (string | null)[] = [];
   let relogio = 0;
   const deps = {
+    termos,
     repositorio: {
-      async pendentes(versao: number, limite: number) {
+      async pendentes(versao: number, limite: number, termosAssinatura: string | null) {
         expect(versao).toBe(VERSAO_DAS_REGRAS);
+        assinaturasPedidas.push(termosAssinatura);
         const abertas = fila.filter((p) => !gravadas.some((g) => g.compraId === p.compra_id));
         return { restantes: abertas.length, compras: abertas.slice(0, limite) };
       },
@@ -70,7 +74,7 @@ function cenario(fila: EditalPendente[], conteudos: Record<string, string | Erro
     },
     registrar: () => {},
   };
-  return { deps, gravadas, baixadas, pausas, avancar: (ms: number) => (relogio += ms) };
+  return { deps, gravadas, baixadas, pausas, assinaturasPedidas, avancar: (ms: number) => (relogio += ms) };
 }
 
 describe("escolherArquivos", () => {
@@ -239,5 +243,40 @@ describe("lerEditais", () => {
     const c = cenario([pendente("a", [arquivo("a", 1)])], { [url("a", 1)]: "SEM PDFTOTEXT" });
     await expect(lerEditais(c.deps, { pausaMs: 0 })).rejects.toBeInstanceOf(PdftotextAusente);
     expect(c.gravadas).toEqual([]);
+  });
+});
+
+describe("termos da regra de nota no edital", () => {
+  const TEXTO_DE_UROLOGIA =
+    "Termo de referência. Cateter DUPLO J 6FR, fibra para litotripsia a laser (Hólmio) e bainha de acesso ureteral. ".repeat(4);
+  const termos: TermosProcurados = { lista: ["duplo j", "holmio", "litotrip", "nefrostomia"], assinatura: "abc123" };
+
+  it("guarda só os termos achados no texto, na ordem da lista, com a assinatura do que procurou", async () => {
+    const { deps, gravadas, assinaturasPedidas } = cenario(
+      [pendente("a", [arquivo("a", 1), arquivo("a", 2, "Termo de Referência")]), pendente("b", [arquivo("b", 1)])],
+      { [url("a", 1)]: TEXTO_SEM_ALERTA, [url("a", 2)]: TEXTO_DE_UROLOGIA, [url("b", 1)]: TEXTO_SEM_ALERTA },
+      termos,
+    );
+    await lerEditais(deps);
+    expect(gravadas.find((g) => g.compraId === "a")).toMatchObject({
+      status: "lido",
+      termos: ["duplo j", "holmio", "litotrip"],
+      termosAssinatura: "abc123",
+    });
+    expect(gravadas.find((g) => g.compraId === "b")).toMatchObject({ status: "lido", termos: [], termosAssinatura: "abc123" });
+    expect(new Set(assinaturasPedidas)).toEqual(new Set(["abc123"]));
+  });
+
+  it("edital sem texto não tem termos, mas registra o que foi procurado", async () => {
+    const { deps, gravadas } = cenario([pendente("a", [arquivo("a", 1)])], { [url("a", 1)]: "IMAGEM" }, termos);
+    await lerEditais(deps);
+    expect(gravadas[0]).toMatchObject({ status: "sem_texto", termos: [], termosAssinatura: "abc123" });
+  });
+
+  it("sem regra de nota em vigor, a leitura segue como antes", async () => {
+    const { deps, gravadas, assinaturasPedidas } = cenario([pendente("a", [arquivo("a", 1)])], { [url("a", 1)]: TEXTO_DE_UROLOGIA });
+    await lerEditais(deps);
+    expect(gravadas[0]).toMatchObject({ status: "lido", termos: [], termosAssinatura: null });
+    expect(new Set(assinaturasPedidas)).toEqual(new Set([null]));
   });
 });
