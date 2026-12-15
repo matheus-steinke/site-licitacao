@@ -83,6 +83,9 @@ como segredo do GitHub Actions.
 | `pnpm editais` | Lê o edital das licitações abertas e guarda os alertas e os trechos (veja Leitura do edital) |
 | `pnpm publicadores` | Busca no PNCP quem publicou as licitações sem link do portal da disputa (veja a seção Busca) |
 | `pnpm eventos` | Confere no PNCP as licitações que estão no Quadro (data, situação, arquivos, resultado dos itens) e cria os alertas (veja Monitoramento) |
+| `pnpm nota:teste` | Mostra a nota em 3 camadas (objeto, nomes dos itens, edital) de 20 pregões reais de urologia. Medição, ainda não ligada ao site: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
+| `pnpm nota:amostra` | Calcula a mesma nota em editais abertos do PNCP e lista os de nota mais alta, para ajustar `config/busca_urologia.json`. Só consulta o PNCP |
+| `pnpm nota:referencia` | Baixa de novo os 20 pregões de referência do teste da nota |
 | `pnpm integracoes` | Sincroniza Google Agenda e Drive de cada organização (veja a seção Integrações) |
 | `pnpm email-diario` | Envia o e-mail diário das empresas que estão na hora (veja a seção E-mails) |
 | `pnpm validar-serpro` | Confere as chaves do Integra Compras e mede o atraso do chat do Compras.gov (validação da etapa 11; veja `docs/MONITORAMENTO.md`) |

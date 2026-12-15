@@ -786,6 +786,18 @@ decisões técnicas.
     começa pela validação 13.0 (pregão real, sem enviar nada, com a leitura dos termos de
     uso) e só segue com o relatório dela. Detalhes em `docs/PROPOSTA-E-DISPUTA.md`.
 
+## Medição da nota por segmento (15/12/2026)
+
+155. **Nota em 3 camadas, medida e ainda não ligada ao site.** A pedido do dono do projeto, a
+    partir do relatório de palavras-chave de 14/12/2026: objeto da compra, nomes-padrão dos
+    itens (PDM do CATMAT, com confirmação e exclusão pelo descritivo) e termos no texto do
+    edital, com pesos e faixas em `config/busca_urologia.json`. Módulo puro em `src/lib/nota`
+    e comandos `pnpm nota:teste`, `nota:amostra` e `nota:referencia` (só consultam o PNCP).
+    Nos 20 pregões reais do relatório: 19 em alta ou revisar; a regra de hoje não reconhece
+    nenhum item de urologia em 14 deles. Em 1.030 editais abertos: 6 alta, 5 revisar. O
+    coletor, a triagem e as telas não mudaram; como ligar (onde mora a configuração, o que a
+    nota substitui, serviços, ME/EPP) está em aberto, em `docs/BUSCA-POR-SEGMENTO.md`.
+
 ## Identidade visual (09/12/2026)
 
 109. **Paleta azul acinzentada,** escolhida pelo dono do projeto: `#3C5A73` (botões, item
