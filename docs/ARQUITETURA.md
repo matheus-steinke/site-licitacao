@@ -881,6 +881,12 @@ decisões técnicas.
     em `nota_detalhes` e a tela explica a linha ("O único item de material é do segmento").
     Os dois campos são opcionais: segmento sem eles não tem piso. Os 20 pregões do relatório
     não mudaram (17 alta, 2 revisar, 1 descartar).
+    Em produção (15/12/2026, 21h UTC): ligar a regra foi a primeira reclassificação leve de
+    verdade. A rodada reclassificou 1.118 licitações pelos itens guardados e baixou 355 (as
+    que ainda não tinham `material_ou_servico` e as novas); a fase de itens levou 10 minutos
+    (antes, a rodada inteira de 45 não bastava) e o site não registrou erro. A rodada
+    seguinte baixou 8. Na MEDHCIR entraram pelo piso as duas licitações esperadas (kit de
+    nefrostomia em SP e fibra de laser no ES), com nota 20.
 
 ## Identidade visual (09/12/2026)
 
