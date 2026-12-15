@@ -163,8 +163,17 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
 - Filtros: busca, responsável e "ações vencidas ou de hoje".
 - Fora deste item: sincronização com planilhas externas, resumo da próxima ação por IA e histórico de quem moveu cada cartão.
 
+### 13. Proposta e disputa no Compras.gov.br (incluído pelo dono do projeto em 15/12/2026)
+Plano e decisões em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md). Só o Compras.gov.br; o Licitações-e fica de fora por enquanto.
+- **Proposta:** a empresa prepara a proposta no site (por item compatível: produto, marca, modelo, preço unitário e valor final mínimo, vindos do catálogo) e uma extensão do navegador (Chrome e Edge) leva esses dados para a tela de cadastro do Compras.gov.br. A pessoa revisa e clica no envio final.
+- **Disputa:** os lances são dados pelo robô oficial do Compras.gov.br, a partir do valor final mínimo informado na proposta. A extensão acompanha a sala de disputa e o site mostra a posição por item e avisa no sino.
+- A senha do gov.br nunca passa pelo site: a extensão trabalha na sessão que a pessoa abriu e se liga à empresa por um código.
+- Antes de construir há uma validação com um pregão real (sem enviar nada), que inclui ler os termos de uso do portal.
+- Robô de lances próprio só com plano e aprovação próprios, se o acompanhamento da disputa mostrar necessidade.
+- Continuam fora: anexar documentos, responder no chat e negociação.
+
 ## Fora do MVP (não fazer agora; deixe pontos de extensão)
-IA/LLM, montagem de proposta, cadastro em portais de disputa, robô de lances, gestão de atas e empenhos (saldo, consumo, pedidos), cobrança/assinatura (só deixe o campo "plano" na organização). O acompanhamento do pós-disputa pelo quadro (item 12) e pelo monitoramento (item 11) deixou de estar fora. Aviso do chat por Telegram e por e-mail fica fora (13/12/2026): o aviso fora do site é o disparo da tarefa do Claude, que não põe IA dentro do site.
+IA/LLM, proposta e disputa em outros portais que não o Compras.gov.br (item 13), robô de lances próprio sem aprovação específica (item 13), gestão de atas e empenhos (saldo, consumo, pedidos), cobrança/assinatura (só deixe o campo "plano" na organização). O acompanhamento do pós-disputa pelo quadro (item 12) e pelo monitoramento (item 11) deixou de estar fora. O preparo da proposta e o cadastro no Compras.gov.br por extensão do navegador (item 13) deixaram de estar fora em 15/12/2026. Aviso do chat por Telegram e por e-mail fica fora (13/12/2026): o aviso fora do site é o disparo da tarefa do Claude, que não põe IA dentro do site.
 
 ## Requisitos gerais
 - Interface responsiva (funcionar bem no celular), simples e rápida.

@@ -292,7 +292,7 @@ funcionando.
 | 11.2 Alertas sem IA (construída em 13/12/2026) | Classificação de cada mensagem (urgente, importante, informativa), prazo lido do texto, sino com som e notificação do navegador, selo no cartão, palavras-chave da empresa. Veja "Alertas do chat (11.2)" |
 | 11.3 Aviso fora do sistema (construída em 13/12/2026) | O alerta urgente dispara a tarefa agendada do Claude da empresa. Telegram e e-mail saíram do plano em 13/12/2026. Veja "Disparo da tarefa do Claude (11.3)" |
 | 11.4 Eventos do PNCP (construída em 14/12/2026) | Mudança de data e situação, arquivos novos e resultado na linha do tempo do cartão, para todos os portais, com alerta no sino. Veja "Eventos do PNCP (11.4)" |
-| 11.5 Licitações-e | Protótipo de extensão de navegador; tem plano e aprovação próprios |
+| 11.5 Licitações-e | Deixada de fora em 15/12/2026 por decisão do dono do projeto: a próxima etapa é a proposta e a disputa no Compras.gov.br (etapa 13, [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md)). Quando voltar, tem plano e aprovação próprios |
 
 ### O que é monitorado (decisões de 10/12/2026)
 
@@ -671,6 +671,8 @@ tipo não separa o que importa e o volume é baixo, o alerta vale para qualquer 
   depois): sino com os 5 alertas, selo no cartão, link para o cartão, linha do tempo com as 9
   linhas, itens do resultado com destaque do catálogo e da vitória, resultado cancelado,
   marcar como visto, sem erros no console.
+- Rodada do coletor em produção já com a criação de alertas (15/12/2026, 00:00): passo
+  "Eventos do PNCP" com sucesso, 2 de 2 licitações conferidas, nenhuma novidade, nenhum erro.
 - **Ainda não testado com dado real:** um resultado, uma mudança de data ou um arquivo novo
   de verdade numa licitação do Quadro (as duas que estão lá ainda não tiveram novidade depois
   da primeira leitura). Acontece sozinho quando o órgão publicar.
@@ -679,7 +681,9 @@ tipo não separa o que importa e o volume é baixo, o alerta vale para qualquer 
 
 Aviso do chat por Telegram e por e-mail saiu do plano em 13/12/2026.
 
-Responder no chat, enviar documentos e dar lances continuam fora do MVP.
+Responder no chat e enviar documentos continuam fora do MVP. A proposta e os lances no
+Compras.gov.br passaram a ter etapa própria em 15/12/2026 (etapa 13,
+[`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md)).
 
 ## Decisões que cabem ao dono do projeto
 

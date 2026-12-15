@@ -98,8 +98,9 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 8 | Integrações Google Agenda e Drive | Aprovar e ver evento e pastas criados |
 | 9 | E-mail diário, convite por e-mail, excluir conta, testes de RLS, README final | Receber o e-mail; revisão geral |
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
-| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas | Receber o aviso de uma mensagem do pregoeiro em segundos |
+| 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5; nada construído ainda | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 
 ## Decisões aprovadas
 
@@ -771,6 +772,19 @@ decisões técnicas.
     em 70 pregões disputados entre 23 e 27/11: 16 já tinham resultado e 7 tiveram arquivo
     depois da disputa (42 arquivos; 25 eram "Outros Documentos": atas, adjudicação,
     homologação, contratos), por isso o alerta de arquivo vale para todos os tipos.
+
+## Decisões tomadas na etapa 13 (proposta e disputa)
+
+154. **Plano da etapa 13 (15/12/2026):** o dono do projeto mudou o escopo: em vez do
+    Licitações-e (11.5, deixado de fora por enquanto), a próxima etapa é o cadastro de
+    proposta e a disputa no Compras.gov.br, por extensão do navegador. Aprovado: (1) o robô
+    oficial do portal (valor final mínimo por item, IN SEGES/ME 73/2022, art. 19) é o motor
+    dos lances, e um robô próprio só entra depois, com plano e aprovação próprios; (2) a
+    pessoa clica no envio final da proposta; (3) extensão só para Chrome e Edge; (4)
+    instalação privada, fora da loja do Chrome. A senha do gov.br nunca passa pelo site: a
+    extensão usa a sessão aberta pela pessoa e se liga à empresa por um código. A etapa
+    começa pela validação 13.0 (pregão real, sem enviar nada, com a leitura dos termos de
+    uso) e só segue com o relatório dela. Detalhes em `docs/PROPOSTA-E-DISPUTA.md`.
 
 ## Identidade visual (09/12/2026)
 
