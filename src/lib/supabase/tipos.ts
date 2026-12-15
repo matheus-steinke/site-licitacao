@@ -1660,6 +1660,9 @@ export type Database = {
           onboarding_concluido_em: string | null
           plano: string
           porte: Database["public"]["Enums"]["porte_empresa"]
+          proposta_grupo_marca: string | null
+          proposta_grupo_modelo: string | null
+          proposta_grupo_valor: number | null
           razao_social: string
           score_compativel: number
           score_verificar: number
@@ -1682,6 +1685,9 @@ export type Database = {
           onboarding_concluido_em?: string | null
           plano?: string
           porte: Database["public"]["Enums"]["porte_empresa"]
+          proposta_grupo_marca?: string | null
+          proposta_grupo_modelo?: string | null
+          proposta_grupo_valor?: number | null
           razao_social: string
           score_compativel?: number
           score_verificar?: number
@@ -1704,6 +1710,9 @@ export type Database = {
           onboarding_concluido_em?: string | null
           plano?: string
           porte?: Database["public"]["Enums"]["porte_empresa"]
+          proposta_grupo_marca?: string | null
+          proposta_grupo_modelo?: string | null
+          proposta_grupo_valor?: number | null
           razao_social?: string
           score_compativel?: number
           score_verificar?: number
@@ -1865,6 +1874,186 @@ export type Database = {
             columns: ["segmento_id"]
             isOneToOne: false
             referencedRelation: "segmentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposta_itens: {
+        Row: {
+          atualizado_em: string
+          catalogo_lance_minimo: number | null
+          catalogo_preco: number | null
+          criado_em: string
+          descricao: string
+          entra: boolean
+          exclusivo_me_epp: boolean
+          marca_fabricante: string | null
+          modelo: string | null
+          nivel: string | null
+          numero_item: number
+          org_id: string
+          origem: string
+          produto_id: string | null
+          proposta_id: string
+          quantidade: number | null
+          quantidade_ofertada: number | null
+          unidade: string | null
+          valor_estimado: number | null
+          valor_final_minimo: number | null
+          valor_unitario: number | null
+        }
+        Insert: {
+          atualizado_em?: string
+          catalogo_lance_minimo?: number | null
+          catalogo_preco?: number | null
+          criado_em?: string
+          descricao: string
+          entra?: boolean
+          exclusivo_me_epp?: boolean
+          marca_fabricante?: string | null
+          modelo?: string | null
+          nivel?: string | null
+          numero_item: number
+          org_id: string
+          origem: string
+          produto_id?: string | null
+          proposta_id: string
+          quantidade?: number | null
+          quantidade_ofertada?: number | null
+          unidade?: string | null
+          valor_estimado?: number | null
+          valor_final_minimo?: number | null
+          valor_unitario?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          catalogo_lance_minimo?: number | null
+          catalogo_preco?: number | null
+          criado_em?: string
+          descricao?: string
+          entra?: boolean
+          exclusivo_me_epp?: boolean
+          marca_fabricante?: string | null
+          modelo?: string | null
+          nivel?: string | null
+          numero_item?: number
+          org_id?: string
+          origem?: string
+          produto_id?: string | null
+          proposta_id?: string
+          quantidade?: number | null
+          quantidade_ofertada?: number | null
+          unidade?: string | null
+          valor_estimado?: number | null
+          valor_final_minimo?: number | null
+          valor_unitario?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_itens_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_itens_produto_id_org_id_fkey"
+            columns: ["produto_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "proposta_itens_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "proposta_itens_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_resumo"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
+      propostas: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          criado_por: string | null
+          id: string
+          oportunidade_id: string
+          org_id: string
+          pronta_em: string | null
+          pronta_por: string | null
+          situacao: string
+        }
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          oportunidade_id: string
+          org_id: string
+          pronta_em?: string | null
+          pronta_por?: string | null
+          situacao?: string
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          oportunidade_id?: string
+          org_id?: string
+          pronta_em?: string | null
+          pronta_por?: string | null
+          situacao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["oportunidade_id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
             referencedColumns: ["id"]
           },
         ]
@@ -2273,6 +2462,63 @@ export type Database = {
           },
         ]
       }
+      propostas_resumo: {
+        Row: {
+          atualizado_em: string | null
+          id: string | null
+          itens: number | null
+          itens_que_entram: number | null
+          oportunidade_id: string | null
+          org_id: string | null
+          pronta_em: string | null
+          situacao: string | null
+          valor_total: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "monitoramento_situacao"
+            referencedColumns: ["oportunidade_id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_aprovadas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "oportunidades_lista"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_oportunidade_id_org_id_fkey"
+            columns: ["oportunidade_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "quadro_cartoes"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "propostas_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quadro_cartoes: {
         Row: {
           acao_padrao: string | null
@@ -2546,6 +2792,28 @@ export type Database = {
       }
       monitoramento_rodada_iniciar: {
         Args: { p_maximo?: number; p_passe: string }
+        Returns: Json
+      }
+      proposta_adicionar_itens: {
+        Args: {
+          p_numeros: number[]
+          p_padrao_do_grupo?: boolean
+          p_produto?: string
+          p_proposta: string
+        }
+        Returns: number
+      }
+      proposta_marcar: {
+        Args: { p_pronta: boolean; p_proposta: string }
+        Returns: Json
+      }
+      proposta_preparar: { Args: { p_oportunidade: string }; Returns: string }
+      proposta_remover_item: {
+        Args: { p_numero: number; p_proposta: string }
+        Returns: undefined
+      }
+      proposta_salvar_item: {
+        Args: { p_campos: Json; p_numero: number; p_proposta: string }
         Returns: Json
       }
       quadro_atualizar_cartao: {
