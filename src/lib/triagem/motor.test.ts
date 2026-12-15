@@ -444,13 +444,39 @@ describe("nota do segmento na triagem", () => {
   });
 
   it("os termos achados no edital somam; edital não lido fica marcado", () => {
-    const itens = () => [item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"), item("INTRODUTOR URETERAL")];
+    const itens = () => [
+      item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"),
+      item("INTRODUTOR URETERAL"),
+      item("SERINGA 10 ML"),
+      item("LUVA CIRÚRGICA"),
+      item("GAZE ESTÉRIL"),
+    ];
     const preparada = prepararTriagem(comRegra());
     const semEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens() });
     const comEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens(), edital: ["duplo j", "ureteroscop"] });
     expect(semEdital.nota?.detalhes.edital).toMatchObject({ lido: false, pontos: 0 });
     expect(comEdital.nota?.detalhes.edital.lido).toBe(true);
     expect(comEdital.nota?.nota).toBeGreaterThan(semEdital.nota?.nota ?? 0);
+  });
+
+  it("licitação pequena em que metade ou mais dos itens é do segmento entra como revisar", () => {
+    const kit = () => item("CONJUNTO NEFROSTOMIA PERCUTÂNEA, cateter 6 FR, agulha de punção");
+    const unico = triar([kit()], comRegra(), "KIT PARA ACESSO PERCUTANEO");
+    expect(unico.nota).toMatchObject({ nota: 20, faixa: "revisar" });
+    expect(unico.nota?.detalhes.maioria).toEqual({ itens: 1, total: 1, pontos: 13 });
+    expect(unico.prioridade).toBe(1);
+    // Um item entre quatro: continua fora.
+    const geral = triar([kit(), item("SERINGA 10 ML"), item("LUVA CIRÚRGICA"), item("GAZE ESTÉRIL")], comRegra(), "INSUMOS HOSPITALARES");
+    expect(geral.nota).toMatchObject({ nota: 7, faixa: "descartar" });
+    expect(geral.prioridade).toBe(0);
+    // O que a empresa excluiu continua na conta do total: tirar a seringa da triagem não faz a licitação virar "pequena".
+    const comExclusao = triar(
+      [kit(), item("SERINGA 10 ML"), item("LUVA CIRÚRGICA"), item("GAZE ESTÉRIL")],
+      comRegra({ exclusoes: ["seringa", "luva", "gaze"] }),
+      "INSUMOS HOSPITALARES",
+    );
+    expect(comExclusao.nota?.detalhes.maioria).toEqual({ itens: 1, total: 4, pontos: 0 });
+    expect(comExclusao.prioridade).toBe(0);
   });
 
   it("o que a empresa excluiu não conta para a nota", () => {

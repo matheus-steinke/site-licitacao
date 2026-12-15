@@ -622,11 +622,13 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
   let nota: NotaDaTriagem | null = null;
   let entraPelaNota = false;
   const itensPorPalavraChave = itensDoSegmento;
+  // O piso "metade ou mais dos itens" olha a licitação inteira, com o que a empresa excluiu.
+  const itensDeMaterial = compra.itens.filter((item) => item.servico !== true).length;
   if (compra.itens.length > 0) {
     for (const regra of triagem.regras) {
       const detalhes = calcularNota(
         regra.config,
-        { objeto: compra.objeto, itens: paraANota, termosDoEdital: compra.edital ?? null },
+        { objeto: compra.objeto, itens: paraANota, termosDoEdital: compra.edital ?? null, itensDeMaterial },
         { empresaMeEpp: configuracao.porte === "me_epp" },
       );
       if (detalhes.itensQueContam.length > 0) {

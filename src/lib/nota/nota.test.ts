@@ -7,7 +7,9 @@ import { avaliarItem, calcularNota, faixaDaNota, type ItemParaNota } from "./not
 import { contemInicioDePalavra, normalizarParaNota, semPrefixoDeLote, trechosEmVolta } from "./texto";
 
 const bruta = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
-const config = lerConfiguracaoDaNota(bruta);
+const comPiso = lerConfiguracaoDaNota(bruta);
+// As camadas são conferidas sem o piso pela maioria dos itens (que tem os testes dele, abaixo).
+const config = lerConfiguracaoDaNota({ ...bruta, pontuacao: { ...bruta.pontuacao, maioria_dos_itens: 0 } });
 
 const item = (numero: number, descricao: string, beneficio: string | null = "Não se aplica"): ItemParaNota => ({ numero, descricao, beneficio });
 const nota = (objeto: string, itens: ItemParaNota[], textoDoEdital: string | null = null, empresaMeEpp = false) =>
@@ -255,8 +257,71 @@ describe("rebaixamentos e faixas", () => {
   });
 });
 
+describe("piso pela maioria dos itens", () => {
+  const piso = (objeto: string, itens: ItemParaNota[], extras: { itensDeMaterial?: number } = {}) =>
+    calcularNota(comPiso, { objeto, itens, ...extras });
+  const kit = "Conjunto Nefrostomia Percutânea diâmetro do cateter: cerca de 6 fr";
+
+  it("o único item é do segmento: a nota sobe para a linha de revisar", () => {
+    const r = piso("KIT PARA ACESSO PERCUTANEO", [item(1, kit)]);
+    expect(r.maioria).toEqual({ itens: 1, total: 1, pontos: 13 });
+    expect(r).toMatchObject({ nota: 20, faixa: "revisar" });
+    // Sem o piso, o mesmo pregão ficava fora.
+    expect(nota("KIT PARA ACESSO PERCUTANEO", [item(1, kit)])).toMatchObject({ nota: 7, faixa: "descartar", maioria: { pontos: 0 } });
+  });
+
+  it("vale com metade ou mais dos itens de material; abaixo disso, não", () => {
+    const metade = piso("Insumos hospitalares", [item(1, kit), item(2, "Seringa 10 ml")]);
+    expect(metade.maioria).toEqual({ itens: 1, total: 2, pontos: 13 });
+    expect(metade.faixa).toBe("revisar");
+    const umDeQuatro = piso("Insumos hospitalares", [item(1, kit), item(2, "Seringa 10 ml"), item(3, "Luva cirúrgica"), item(4, "Gaze")]);
+    expect(umDeQuatro.maioria).toEqual({ itens: 1, total: 4, pontos: 0 });
+    expect(umDeQuatro).toMatchObject({ nota: 7, faixa: "descartar" });
+  });
+
+  it("item de serviço não entra na conta, e licitação só de serviço continua sem nota", () => {
+    const r = piso("Insumos", [item(1, kit), { numero: 2, descricao: "Instalação do equipamento", servico: true }]);
+    expect(r.maioria).toMatchObject({ itens: 1, total: 1 });
+    expect(r.faixa).toBe("revisar");
+    const servico = piso("Serviços", [{ numero: 1, descricao: kit, servico: true }]);
+    expect(servico).toMatchObject({ nota: 0, faixa: "descartar", maioria: { itens: 0, total: 0, pontos: 0 } });
+  });
+
+  it("só conta item confirmado: de outra área, sem confirmação ou só com o nome não contam", () => {
+    expect(piso("", [item(1, "Endoprótese Luminal tipo uso: biliar")]).faixa).toBe("descartar");
+    expect(piso("", [item(1, "Sistema Extrator material: aço")]).faixa).toBe("descartar");
+    const soONome = piso("", [item(1, "Endoprótese Luminal")]);
+    expect(soONome.pdms[0].situacao).toBe("sem_descritivo");
+    expect(soONome).toMatchObject({ nota: 8, faixa: "descartar", maioria: { itens: 0 } });
+  });
+
+  it("nome que outras áreas também compram (peso abaixo do mínimo) não conta", () => {
+    const fioGuia = piso("FIOS-GUIA", [item(1, "Fio Guia aplicação: vascular, material: nitinol, revestimento: hidrofílico, diâmetro: 0,035")]);
+    expect(fioGuia.pdms[0]).toMatchObject({ nome: "fio guia", situacao: "confirmado" });
+    expect(fioGuia).toMatchObject({ nota: 2, faixa: "descartar", maioria: { itens: 0, total: 1, pontos: 0 } });
+    expect(piso("", [item(1, "Introdutor Percutâneo tipo: arterial")]).faixa).toBe("descartar");
+    // Sem o peso mínimo na regra, todo nome confirmado conta.
+    const semMinimo = lerConfiguracaoDaNota({ ...bruta, pontuacao: { ...bruta.pontuacao, maioria_peso_minimo: undefined } });
+    expect(calcularNota(semMinimo, { objeto: "", itens: [item(1, "Introdutor Percutâneo tipo: arterial")] }).faixa).toBe("revisar");
+  });
+
+  it("a conta é sobre a licitação inteira, mesmo quando parte dos itens foi tirada antes", () => {
+    expect(piso("", [item(1, kit)], { itensDeMaterial: 4 })).toMatchObject({ faixa: "descartar", maioria: { itens: 1, total: 4, pontos: 0 } });
+    expect(piso("", [item(1, kit)], { itensDeMaterial: 2 }).faixa).toBe("revisar");
+  });
+
+  it("é a última conta: segura em revisar mesmo com o desconto de ME/EPP, e não mexe em quem já passou", () => {
+    const exclusiva = piso("", [{ numero: 1, descricao: "Introdutor ureteral", exclusivoMeEpp: true }]);
+    expect(exclusiva.exclusivos.pontos).toBe(-8);
+    expect(exclusiva).toMatchObject({ nota: 20, faixa: "revisar", maioria: { pontos: 18 } });
+    const alta = piso("Material para urologia", [item(1, "Introdutor ureteral")]);
+    expect(alta).toMatchObject({ nota: 40, faixa: "alta", maioria: { itens: 1, total: 1, pontos: 0 } });
+  });
+});
+
 describe("configuração", () => {
   it("o arquivo config/busca_urologia.json é válido e fica normalizado", () => {
+    expect(comPiso.pontuacao).toMatchObject({ maioria_dos_itens: 0.5, maioria_peso_minimo: 3 });
     expect(config.segmento).toBe("urologia");
     expect(config.pdms.map((x) => x.nome)).toContain("fibra optica - uso medico");
     expect(config.pdms.find((x) => x.nome === "introdutor ureteral")).toEqual({

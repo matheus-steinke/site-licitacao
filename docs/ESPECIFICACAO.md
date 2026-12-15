@@ -96,6 +96,7 @@ Para cada licitação nova nas UFs do cliente, comparar CADA item com o catálog
   - Nesses segmentos, "item do segmento" é o item que pontua na regra; a palavra-chave sozinha (sonda de Foley numa licitação geral) não conta.
   - Licitação só com itens de serviço não recebe nota de produto.
   - Exclusiva ME/EPP (mais da metade dos itens do segmento): a nota cai, mas a licitação nunca sai da lista só por isso (fica, no mínimo, em "revisar").
+  - Licitação pequena e voltada ao segmento (aprovado pelo dono do projeto em 15/12/2026, "entrar como revisar"): quando metade ou mais dos itens de material da licitação é do segmento, a nota fica, no mínimo, em "revisar", mesmo com poucos pontos (ex.: pregão de um item só, de kit de nefrostomia). Só contam os itens confirmados pela regra e de nome característico do segmento (peso mínimo configurável na regra): nome que outras áreas também compram, como fio-guia, não conta. O total é o da licitação inteira, incluindo o que a empresa excluiu.
   - Dicionário produto → nome-padrão: o produto do catálogo cujo nome traz um nome comercial da regra ("Cateter duplo J") casa com o item que o edital chama pelo nome-padrão ("Endoprótese luminal"). Só é "compatível" com medida confirmada; sem medida para comparar ou com medida diferente fica "verificar"; item só com o nome, sem descritivo, leva o aviso "confira no edital".
   - A tela mostra de onde veio cada ponto. Edital ainda não lido aparece como "ainda não lido", nunca como "não cita".
 

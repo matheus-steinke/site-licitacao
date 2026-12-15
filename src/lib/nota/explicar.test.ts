@@ -50,10 +50,11 @@ describe("explicação da nota", () => {
   });
 
   it("edital não lido não é dado como lido sem achados", () => {
-    const linhas = explicarNota(gravada("Material hospitalar", [item(1, "INTRODUTOR URETERAL")])!);
+    const outros = [item(2, "SERINGA 10 ML"), item(3, "LUVA CIRÚRGICA")];
+    const linhas = explicarNota(gravada("Material hospitalar", [item(1, "INTRODUTOR URETERAL"), ...outros])!);
     expect(linhas.find((l) => l.texto === "Edital ainda não lido")).toMatchObject({ pontos: null });
     expect(linhas[0]).toMatchObject({ pontos: 0, texto: "O objeto da licitação não cita o segmento" });
-    const lido = explicarNota(gravada("Material hospitalar", [item(1, "INTRODUTOR URETERAL")], [])!);
+    const lido = explicarNota(gravada("Material hospitalar", [item(1, "INTRODUTOR URETERAL"), ...outros], [])!);
     expect(lido.at(-1)).toMatchObject({ pontos: 0, texto: "A leitura automática não achou termos do segmento no texto do edital" });
   });
 
@@ -71,6 +72,29 @@ describe("explicação da nota", () => {
     const servico = explicarNota(gravada("Serviços de urologia", [item(1, "Consulta em urologia", { servico: true })])!);
     expect(servico).toHaveLength(1);
     expect(servico[0].texto).toContain("serviço");
+  });
+
+  it("explica o piso pela maioria dos itens, e a soma das linhas continua sendo a nota", () => {
+    const unico = gravada("KIT PARA ACESSO PERCUTANEO", [item(1, "CONJUNTO NEFROSTOMIA PERCUTÂNEA, 6 FR")])!;
+    expect(unico).toMatchObject({ nota: 20, faixa: "revisar" });
+    const linhas = explicarNota(unico);
+    expect(linhas.at(-1)).toMatchObject({ pontos: 13, texto: "O único item de material é do segmento" });
+    expect(linhas.at(-1)?.detalhe).toContain("mínimo de “revisar”");
+    expect(linhas.reduce((soma, l) => soma + (l.pontos ?? 0), 0)).toBe(20);
+
+    const dois = explicarNota(gravada("Insumos", [item(1, "INTRODUTOR URETERAL"), item(2, "EVACUADOR DE ELLIK"), item(3, "SERINGA")])!);
+    expect(dois.at(-1)).toMatchObject({ pontos: 2, texto: "2 dos 3 itens de material são do segmento" });
+    // Quem já passou da linha não ganha a explicação.
+    const alta = explicarNota(gravada("Material para urologia", [item(1, "INTRODUTOR URETERAL")])!);
+    expect(alta.some((l) => l.texto.includes("itens de material") || l.texto.includes("único item"))).toBe(false);
+  });
+
+  it("nota gravada antes do piso (sem o campo) continua sendo lida", () => {
+    const detalhes = JSON.parse(JSON.stringify(calcularNota(config, { objeto: "Material para urologia", itens: [item(1, "INTRODUTOR URETERAL")] })));
+    delete detalhes.maioria;
+    const antiga = lerNotaGravada({ segmento_id: "seg", faixas: config.faixas, ...detalhes });
+    expect(antiga).toMatchObject({ nota: 40, faixa: "alta" });
+    expect(explicarNota(antiga!).length).toBeGreaterThan(0);
   });
 
   it("muitos itens: mostra os primeiros e conta o resto", () => {

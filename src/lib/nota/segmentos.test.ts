@@ -38,11 +38,20 @@ describe("regras de nota dos segmentos", () => {
       item(3, "ENDOPRÓTESE LUMINAL, biliar"),
       item(4, "SONDA DE FOLEY 2 VIAS"),
       item(5, "Cirurgia para implante de cateter duplo J", true),
+      item(6, "SERINGA 10 ML"),
     ]);
     expect([...porItem.keys()].sort()).toEqual([1, 2]);
     expect(porItem.get(1)).toEqual([URO]);
     // Dois itens de um só nome-padrão numa licitação geral não bastam para a licitação entrar pela nota.
     expect(pelaNota).toEqual([]);
+  });
+
+  it("licitação pequena em que metade ou mais dos itens é do segmento entra pela nota", () => {
+    const { porItem, pelaNota } = classificarPelasRegras(regras, "KIT PARA ACESSO PERCUTANEO", [
+      item(1, "CONJUNTO NEFROSTOMIA PERCUTÂNEA, 6 FR"),
+    ]);
+    expect([...porItem.keys()]).toEqual([1]);
+    expect(pelaNota).toEqual([URO]);
   });
 
   it("a licitação inteira entra quando o objeto e os itens já dão \"revisar\"", () => {

@@ -34,7 +34,9 @@
     "pdms_distintos_bonus": 5,
     "edital_por_termo": 2,
     "edital_maximo_de_termos": 10,
-    "exclusao_dominante": -10
+    "exclusao_dominante": -10,
+    "maioria_dos_itens": 0.5,
+    "maioria_peso_minimo": 3
   },
   "faixas": {"alta": 40, "revisar": 20}
 }

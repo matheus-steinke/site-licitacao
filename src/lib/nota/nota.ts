@@ -32,6 +32,12 @@ export type LicitacaoParaNota = {
    * os que estão em "edital_confirma". null = edital ainda não lido. Usado quando não há texto.
    */
   termosDoEdital?: string[] | null;
+  /**
+   * Quantos itens de material a licitação inteira tem, quando `itens` já veio sem alguns (a
+   * triagem tira o que a empresa excluiu). É o total usado no piso pela maioria dos itens;
+   * sem o campo, vale a contagem de `itens`.
+   */
+  itensDeMaterial?: number;
 };
 
 export type OpcoesDaNota = {
@@ -72,6 +78,11 @@ export type NotaDaLicitacao = {
   /** Itens que somaram e são exclusivos ME/EPP, sobre o total dos que somaram. */
   exclusivos: { itens: number; total: number; pontos: number };
   exclusao: { excluidos: number; confirmados: number; pontos: number };
+  /**
+   * Piso pela maioria dos itens: itens de material confirmados no segmento (de nome com o
+   * peso mínimo da regra), sobre o total de itens de material. `pontos` é quanto a nota subiu para chegar à linha de "revisar".
+   */
+  maioria: { itens: number; total: number; pontos: number };
   /** Números dos itens que somaram pontos (os que contam como "do segmento"). */
   itensQueContam: number[];
   /** Todos os itens são serviço: a licitação não recebe nota (fica em 0). */
@@ -174,13 +185,17 @@ export function calcularNota(
   // Camada 2: nomes-padrão dos itens.
   const porNome = new Map<string, { regra: RegraDoPdm; itens: Record<SituacaoDoPdm, number[]>; termos: Set<string> }>();
   const itensQueSomam: ItemParaNota[] = [];
+  let materiais = 0;
+  let itensConfirmados = 0;
   // Só serviço (consulta médica, manutenção): não é venda de material, não recebe nota.
   const soServico = licitacao.itens.length > 0 && licitacao.itens.every((item) => item.servico === true);
   for (const item of licitacao.itens) {
     if (item.servico === true) continue;
+    materiais++;
     const achado = avaliarItem(config, item.descricao);
     if (!achado) continue;
     const { situacao, termos } = achado;
+    if (situacao === "confirmado" && achado.regra.peso >= (p.maioria_peso_minimo ?? 0)) itensConfirmados++;
     let registro = porNome.get(achado.regra.nome);
     if (!registro) {
       registro = {
@@ -239,7 +254,16 @@ export function calcularNota(
   const pontosDosExclusivos = rebaixaPorExclusivo
     ? Math.min(0, Math.max(semRebaixar + config.pesoDoRebaixamento, piso) - semRebaixar)
     : 0;
-  const nota = soServico ? 0 : semRebaixar + pontosDosExclusivos;
+  const antesDaMaioria = soServico ? 0 : semRebaixar + pontosDosExclusivos;
+  // Licitação pequena e quase toda do segmento (um pregão só de kit de nefrostomia): poucos
+  // itens somam poucos pontos, mas o pregão é do segmento. Fica, no mínimo, em "revisar".
+  // Só contam os itens confirmados (o que veio só com o nome não dá essa certeza) e de nome
+  // característico do segmento (peso mínimo da regra): fio-guia sozinho também é pregão vascular.
+  const itensDeMaterial = Math.max(materiais, licitacao.itensDeMaterial ?? 0);
+  const fracao = p.maioria_dos_itens ?? 0;
+  const temMaioria = !soServico && fracao > 0 && itensConfirmados > 0 && itensConfirmados >= itensDeMaterial * fracao;
+  const pontosDaMaioria = temMaioria ? Math.max(0, config.faixas.revisar - antesDaMaioria) : 0;
+  const nota = antesDaMaioria + pontosDaMaioria;
 
   return {
     nota: Math.round(nota * 10) / 10,
@@ -253,5 +277,6 @@ export function calcularNota(
     edital: { lido, termos: termosDoEdital, pontos: pontosDoEdital },
     exclusivos: { itens: exclusivosItens, total: itensQueSomam.length, pontos: pontosDosExclusivos },
     exclusao: { excluidos, confirmados, pontos: pontosDaExclusao },
+    maioria: { itens: itensConfirmados, total: itensDeMaterial, pontos: Math.round(pontosDaMaioria * 10) / 10 },
   };
 }

@@ -389,6 +389,9 @@ Com a regra, para as empresas que escolheram o segmento:
 - a licitação sem item do catálogo só vira oportunidade quando a nota fica em "revisar" ou
   "alta" (a nota aparece no cartão e a explicação de cada ponto, no detalhe);
 - item do segmento é o que pontua na regra, não o que tem só a palavra-chave;
+- a licitação pequena em que metade ou mais dos itens de material é do segmento fica, no
+  mínimo, em "revisar" (campos `maioria_dos_itens` e `maioria_peso_minimo` da pontuação; sem
+  eles, não há esse piso);
 - o produto do catálogo cujo nome traz um nome comercial da regra casa com o item que o
   edital chama pelo nome-padrão (no máximo "verificar" quando a medida não confirma).
 

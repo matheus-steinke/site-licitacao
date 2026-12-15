@@ -40,6 +40,12 @@ Rebaixamentos: -8 quando mais da metade dos itens que somaram é exclusiva ME/EP
 para empresa ME/EPP); -10 quando há mais itens excluídos (biliar, vascular) do que
 confirmados.
 
+Piso (15/12/2026): quando metade ou mais dos itens de material é do segmento, a nota fica,
+no mínimo, em 20 ("revisar"). Serve para o pregão pequeno e todo do segmento, que soma poucos
+pontos (um item só, de kit de nefrostomia). Contam os itens confirmados e de nome com peso 3
+ou mais; fio-guia, introdutor percutâneo, eletrodo de bisturi e agulha de biópsia não contam,
+porque outras áreas compram com o mesmo descritivo.
+
 Faixas: 40 ou mais, **alta**; de 20 a 39, **revisar**; abaixo de 20, **descartar**.
 
 Os textos são comparados em minúsculas e sem acento; os termos valem como começo de palavra
@@ -59,6 +65,7 @@ Pontos da fórmula do relatório que precisaram de uma definição:
 | "Termo de exclusão dominante" | Mais itens excluídos do que confirmados |
 | Item só com o nome, sem descritivo | Conta com o peso cheio (`pdm_sem_descritivo: 1`; dá para reduzir) |
 | Listas `catmat_semente` e `ncm_semente` | Guardadas no arquivo, ainda sem efeito na nota |
+| Piso pela maioria dos itens | `maioria_dos_itens: 0.5` (fração dos itens de material) e `maioria_peso_minimo: 3` (peso mínimo do nome para contar). Sem os campos, não há piso |
 
 ## Comandos
 

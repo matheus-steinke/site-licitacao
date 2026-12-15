@@ -60,6 +60,18 @@ const esquema = z.object({
     edital_por_termo: z.number(),
     edital_maximo_de_termos: z.number().int().min(0),
     exclusao_dominante: z.number(),
+    /**
+     * Licitação pequena em que o segmento é a maior parte: quando pelo menos esta fração dos
+     * itens de material é do segmento (confirmados pela regra), a nota fica, no mínimo, na
+     * linha de "revisar". 0,5 = metade ou mais. Sem o campo (ou 0), não há esse piso.
+     */
+    maioria_dos_itens: z.number().min(0).max(1).optional(),
+    /**
+     * Peso mínimo do nome-padrão para o item contar nesse piso. Serve para deixar de fora os
+     * nomes que outras áreas também compram (fio-guia e introdutor percutâneo, na Urologia,
+     * aparecem em pregão vascular com o mesmo descritivo). Sem o campo, todo nome conta.
+     */
+    maioria_peso_minimo: z.number().min(0).optional(),
   }),
   faixas: z.object({ alta: z.number(), revisar: z.number() }).refine((f) => f.alta >= f.revisar, {
     message: "A faixa alta precisa começar acima da faixa revisar.",

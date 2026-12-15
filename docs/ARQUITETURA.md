@@ -865,6 +865,22 @@ decisões técnicas.
     retificação no PNCP e falha do banco no caminho leve. Medido em produção com 150
     licitações e 14.507 itens, sem gravar: 1,7 s para ler e 0,6 s para gravar no total
     (cerca de 15 ms por licitação), nenhuma marca regravada e nenhuma triagem refeita.
+167. **Piso pela maioria dos itens (aprovado em 15/12/2026, "entrar como revisar").** Um
+    pregão pequeno e todo do segmento soma poucos pontos (um item de "conjunto nefrostomia
+    percutânea" dá 7) e ficava fora da lista. Agora, quando pelo menos a fração
+    `pontuacao.maioria_dos_itens` (0,5 na Urologia) dos itens de material é do segmento, a
+    nota sobe para a linha de "revisar"; nunca passa disso por esse motivo. É a última conta,
+    depois dos rebaixamentos. Contam só os itens confirmados (não o que veio só com o nome,
+    nem o de outra área) e de nome com peso a partir de `pontuacao.maioria_peso_minimo` (3
+    na Urologia). O peso mínimo veio da medição na amostra de 1.030 licitações abertas: sem
+    ele, o piso trazia 6 licitações, 4 delas vasculares (fio-guia 0,035" e introdutor
+    percutâneo arterial, que o catálogo federal descreve do mesmo jeito para as duas áreas);
+    com ele, só as 2 certas (kit de nefrostomia em SP e fibra de laser no ES). Na triagem, o
+    total é o da licitação inteira: os itens que a empresa excluiu continuam na conta
+    (`itensDeMaterial`), para uma licitação geral não virar "pequena". O campo `maioria` vai
+    em `nota_detalhes` e a tela explica a linha ("O único item de material é do segmento").
+    Os dois campos são opcionais: segmento sem eles não tem piso. Os 20 pregões do relatório
+    não mudaram (17 alta, 2 revisar, 1 descartar).
 
 ## Identidade visual (09/12/2026)
 

@@ -32,6 +32,8 @@ const esquema = z.object({
   edital: z.object({ lido: z.boolean(), termos: textos, pontos: z.number() }),
   exclusivos: z.object({ itens: z.number(), total: z.number(), pontos: z.number() }),
   exclusao: z.object({ excluidos: z.number(), confirmados: z.number(), pontos: z.number() }),
+  // Nota gravada antes de existir o piso pela maioria dos itens não traz o campo.
+  maioria: z.object({ itens: z.number(), total: z.number(), pontos: z.number() }).optional().catch(undefined),
   itensQueContam: numeros,
 });
 
@@ -130,6 +132,15 @@ export function explicarNota(nota: NotaGravada): LinhaDaNota[] {
   } else if (nota.exclusivos.itens > 0 && nota.exclusivos.itens * 2 > nota.exclusivos.total && nota.exclusivos.total > 0) {
     // Empresa ME/EPP (não rebaixa) ou licitação no piso de "revisar".
     linhas.push({ pontos: null, texto: `Exclusiva para ME/EPP em ${nota.exclusivos.itens} de ${nota.exclusivos.total} itens do segmento` });
+  }
+  // O que segura a licitação na lista.
+  if (nota.maioria && nota.maioria.pontos > 0) {
+    const { itens, total } = nota.maioria;
+    linhas.push({
+      pontos: nota.maioria.pontos,
+      texto: total === 1 ? "O único item de material é do segmento" : `${itens} dos ${total} itens de material são do segmento`,
+      detalhe: "Licitação pequena e voltada ao segmento: a nota sobe para o mínimo de “revisar”.",
+    });
   }
   return linhas;
 }
