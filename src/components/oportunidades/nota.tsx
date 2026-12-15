@@ -52,7 +52,7 @@ export function ExplicacaoDaNota({ nota, segmento }: { nota: NotaGravada; segmen
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
         Mede o quanto a licitação é do seu segmento, não se há um item que você vende.
-        {nota.faixas ? ` Alta: ${formatarNota(nota.faixas.alta)} ou mais. Revisar: de ${formatarNota(nota.faixas.revisar)} a ${formatarNota(nota.faixas.alta)}.` : ""}
+        {nota.faixas ? ` Alta: a partir de ${formatarNota(nota.faixas.alta)}. Revisar: a partir de ${formatarNota(nota.faixas.revisar)}.` : ""}
         {nota.faixa === "descartar" ? " Com nota baixa, a licitação aparece aqui pelos itens do seu catálogo." : ""}
       </p>
       <ul className="mt-3 divide-y text-sm">

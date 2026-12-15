@@ -92,13 +92,18 @@ export type ConfiguracaoDaNota = {
   faixas: ConfiguracaoBruta["faixas"];
 };
 
+const mensagensEmPortugues = z.locales.pt().localeError;
+
 const limpar = (lista: string[]) => [...new Set(lista.map(normalizarParaNota).filter(Boolean))];
 
 /** Valida o JSON da configuração e devolve os termos já normalizados. Erro com a lista do que está errado. */
 export function lerConfiguracaoDaNota(json: unknown): ConfiguracaoDaNota {
-  const lido = esquema.safeParse(json);
+  // As mensagens saem em português: quem edita a regra em Admin > Segmentos lê o erro na tela.
+  const lido = esquema.safeParse(json, { error: mensagensEmPortugues });
   if (!lido.success) {
-    const problemas = lido.error.issues.map((i) => `${i.path.join(".") || "(raiz)"}: ${i.message}`);
+    const problemas = lido.error.issues.map(
+      (i) => `${i.path.join(".") || "(raiz)"}: ${i.message.replace('um valor "undefined"', "nada (o campo está faltando)")}`,
+    );
     throw new Error(`Configuração da nota inválida. ${problemas.join("; ")}`);
   }
   const c = lido.data;
