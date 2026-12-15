@@ -14,6 +14,13 @@ const regraDoPdm = z.object({
   confirma: termos.optional(),
   /** Palavras do descritivo que mostram outro uso (ex.: biliar). O item deixa de contar. */
   exclui: termos.optional(),
+  /**
+   * Nomes comerciais do mesmo produto ("duplo j" para a endoprótese luminal). Valem em três
+   * lugares: confirmam o item que começa pelo nome-padrão; fazem contar o item de texto livre
+   * (órgãos estaduais e municipais) que cita o termo em qualquer ponto da descrição; e ligam
+   * os produtos do catálogo da empresa ao nome-padrão (produto cujo nome traz o termo).
+   */
+  comerciais: termos.optional(),
 });
 
 const esquema = z.object({
@@ -61,12 +68,20 @@ const esquema = z.object({
 
 export type ConfiguracaoBruta = z.infer<typeof esquema>;
 
-export type RegraDoPdm = { nome: string; peso: number; confirma: string[] | null; exclui: string[] };
+export type RegraDoPdm = {
+  nome: string;
+  peso: number;
+  confirma: string[] | null;
+  exclui: string[];
+  comerciais: string[];
+};
 
 /** A configuração pronta para comparar: tudo em minúsculas e sem acento. */
 export type ConfiguracaoDaNota = {
   segmento: string;
   objetoForte: string[];
+  /** Palavras inteiras para a busca do PNCP, como foram escritas (com acento). */
+  objetoForteBusca: string[];
   objetoMedio: string[];
   /** Do nome mais comprido para o mais curto: "cateter balao" antes de um eventual "cateter". */
   pdms: RegraDoPdm[];
@@ -93,12 +108,14 @@ export function lerConfiguracaoDaNota(json: unknown): ConfiguracaoDaNota {
       peso: regra.peso,
       confirma: regra.confirma && regra.confirma.length > 0 ? limpar(regra.confirma) : null,
       exclui: limpar(regra.exclui ?? []),
+      comerciais: limpar(regra.comerciais ?? []),
     }))
     .filter((regra) => regra.nome)
     .sort((a, b) => b.nome.length - a.nome.length);
   return {
     segmento: c.segmento,
     objetoForte: limpar(c.objeto_forte),
+    objetoForteBusca: [...new Set(c.objeto_forte_busca)],
     objetoMedio: limpar(c.objeto_medio),
     pdms,
     editalConfirma: limpar(c.edital_confirma),
@@ -107,4 +124,20 @@ export function lerConfiguracaoDaNota(json: unknown): ConfiguracaoDaNota {
     pontuacao: c.pontuacao,
     faixas: c.faixas,
   };
+}
+
+/**
+ * O que procurar no PNCP para achar os editais do segmento: os nomes-padrão, as palavras
+ * inteiras do objeto e os termos comerciais com mais de uma palavra. A busca do PNCP só acha
+ * palavra inteira, então começo de palavra ("nefrostom") e nome com barra ("probe p/ ...") ficam
+ * de fora; termo comercial de uma palavra só ("basket", "amplatz") também, porque traz muita
+ * licitação de outra área. Quem quiser buscar um deles põe nas palavras-chave do segmento.
+ */
+export function termosDeDescoberta(config: ConfiguracaoDaNota): string[] {
+  const termos = [
+    ...config.objetoForteBusca,
+    ...config.pdms.filter((pdm) => !pdm.nome.includes("/")).map((pdm) => pdm.nome),
+    ...config.pdms.flatMap((pdm) => pdm.comerciais.filter((termo) => /\s/.test(termo))),
+  ];
+  return [...new Set(termos.map((termo) => termo.trim()).filter(Boolean))];
 }

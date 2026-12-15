@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { lerConfiguracaoDaNota } from "./configuracao";
-import { calcularNota, faixaDaNota, type ItemParaNota } from "./nota";
+import { lerConfiguracaoDaNota, termosDeDescoberta } from "./configuracao";
+import { avaliarItem, calcularNota, faixaDaNota, type ItemParaNota } from "./nota";
 import { contemInicioDePalavra, normalizarParaNota, semPrefixoDeLote, trechosEmVolta } from "./texto";
 
 const bruta = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
@@ -119,7 +119,77 @@ describe("camada 2: nomes-padrão dos itens", () => {
   });
 });
 
+describe("camada 2: termos comerciais no item de texto livre", () => {
+  it("item que cita o termo comercial conta para o nome-padrão correspondente", () => {
+    const r = nota("", [item(1, "CATETER URETERAL DUPLO J 6FR X 26CM, POLIURETANO"), item(2, "Bainha de acesso ureteral 12/14 Fr")]);
+    expect(r.pdms.map((x) => [x.nome, x.situacao, x.pontos])).toEqual([
+      ["introdutor ureteral", "confirmado", 10],
+      ["endoprotese luminal", "confirmado", 8],
+    ]);
+    expect(r.itensQueContam).toEqual([1, 2]);
+    // "duplo j" (peso 8) vence "cateter ureteral" (peso 6): o item conta uma vez só.
+    expect(avaliarItem(config, "Cateter ureteral duplo J")).toMatchObject({ situacao: "confirmado", porTermoComercial: true, termos: ["duplo j"] });
+  });
+
+  it("o termo de exclusão do mesmo nome-padrão tira o item", () => {
+    const r = nota("", [item(1, "Cesta extratora de cálculos para CPRE, via biliar")]);
+    expect(r.pdms[0]).toMatchObject({ nome: "sistema extrator", situacao: "excluido", pontos: 0 });
+    expect(r.itensQueContam).toEqual([]);
+  });
+
+  it("o termo comercial confirma o item que começa pelo nome-padrão", () => {
+    expect(avaliarItem(config, "Endoprótese luminal, tipo: duplo jota, 6 FR")).toMatchObject({ situacao: "confirmado", porTermoComercial: false });
+    // Nome-padrão de um, termo comercial de outro: vale o termo comercial.
+    expect(avaliarItem(config, "Cateter vias urinárias, modelo duplo J")).toMatchObject({
+      regra: { nome: "endoprotese luminal" },
+      situacao: "confirmado",
+      porTermoComercial: true,
+    });
+  });
+
+  it("item sem nome-padrão nem termo comercial não entra", () => {
+    expect(avaliarItem(config, "Sonda de Foley 2 vias nº 16")).toBeNull();
+    expect(avaliarItem(config, "Cateter guia Amplatz Left para hemodinâmica")).toBeNull();
+  });
+
+  it("termos para a busca do PNCP: nomes-padrão, objeto e comerciais com mais de uma palavra", () => {
+    const termos = termosDeDescoberta(config);
+    expect(termos).toEqual(expect.arrayContaining(["urologia", "cálculo renal", "sistema extrator", "duplo j", "bainha de acesso ureteral"]));
+    expect(termos).not.toContain("ellik");
+    expect(termos).not.toContain("probe p/ litotripsia");
+    expect(new Set(termos).size).toBe(termos.length);
+  });
+});
+
+describe("licitação só de serviço", () => {
+  const servico = (numero: number, descricao: string): ItemParaNota => ({ numero, descricao, servico: true });
+
+  it("não recebe nota quando todos os itens são serviço", () => {
+    const r = nota("Serviços médicos em urologia e litotripsia", [servico(1, "Consulta em urologia"), servico(2, "Litotripsia extracorpórea")]);
+    expect(r).toMatchObject({ nota: 0, faixa: "descartar", soServico: true });
+    expect(r.objeto.pontos).toBe(30);
+  });
+
+  it("com algum material a nota vale, e o item de serviço não soma", () => {
+    const r = nota("urologia", [servico(1, "Introdutor ureteral - locação"), item(2, "Evacuador de Ellik")]);
+    expect(r.soServico).toBe(false);
+    expect(r.pdms.map((x) => x.nome)).toEqual(["evacuador de ellik"]);
+    expect(r.nota).toBe(38);
+  });
+
+  it("licitação ainda sem itens não é tratada como serviço", () => {
+    expect(nota("urologia", []).soServico).toBe(false);
+  });
+});
+
 describe("camada 3: texto do edital", () => {
+  it("aceita os termos já achados pelo coletor no lugar do texto", () => {
+    const r = calcularNota(config, { objeto: "", itens: [], termosDoEdital: ["Duplo J", "holmium", "termo que saiu da regra"] });
+    expect(r.edital).toEqual({ lido: true, termos: ["duplo j", "holmium"], pontos: 4 });
+    expect(calcularNota(config, { objeto: "", itens: [], termosDoEdital: [] }).edital).toEqual({ lido: true, termos: [], pontos: 0 });
+    expect(calcularNota(config, { objeto: "", itens: [], termosDoEdital: null }).edital.lido).toBe(false);
+  });
+
   it("cada termo comercial soma 2, até 10 termos", () => {
     const r = nota("", [], "Cateter DUPLO J (pigtail), kit de nefrostomia e fibra laser para Holmium.");
     expect(r.edital).toEqual({ lido: true, termos: ["duplo j", "pigtail", "nefrostom", "fibra laser", "holmium"], pontos: 10 });
@@ -141,6 +211,19 @@ describe("rebaixamentos e faixas", () => {
     const r = nota("urologia", [item(1, "Introdutor ureteral", exclusivo), item(2, "Evacuador de Ellik", exclusivo), item(3, "Ureterorrenoscópio", "Sem benefício")]);
     expect(r.exclusivos).toEqual({ itens: 2, total: 3, pontos: -8 });
     expect(r.nota).toBe(30 + 28 + 5 - 8);
+  });
+
+  it("o rebaixamento nunca tira da lista: para, no mínimo, na linha de revisar", () => {
+    // 10 (objeto médio) + 10 + 5... sem rebaixar daria 26; com -8 cairia para 18 (descartar).
+    const r = calcularNota(config, {
+      objeto: "material médico hospitalar",
+      itens: [{ numero: 1, descricao: "Introdutor ureteral", exclusivoMeEpp: true }, { numero: 2, descricao: "Cateter vias urinárias, ureteral", exclusivoMeEpp: true }],
+    });
+    expect(r.exclusivos).toEqual({ itens: 2, total: 2, pontos: -6 });
+    expect(r).toMatchObject({ nota: 20, faixa: "revisar" });
+    // Quem já estaria em descartar continua sendo rebaixado por inteiro.
+    const baixa = calcularNota(config, { objeto: "", itens: [{ numero: 1, descricao: "Introdutor ureteral", exclusivoMeEpp: true }] });
+    expect(baixa).toMatchObject({ nota: 2, faixa: "descartar" });
   });
 
   it("não rebaixa com metade ou menos, nem item exclusivo que não soma", () => {
@@ -176,7 +259,13 @@ describe("configuração", () => {
   it("o arquivo config/busca_urologia.json é válido e fica normalizado", () => {
     expect(config.segmento).toBe("urologia");
     expect(config.pdms.map((x) => x.nome)).toContain("fibra optica - uso medico");
-    expect(config.pdms.find((x) => x.nome === "introdutor ureteral")).toEqual({ nome: "introdutor ureteral", peso: 10, confirma: null, exclui: [] });
+    expect(config.pdms.find((x) => x.nome === "introdutor ureteral")).toEqual({
+      nome: "introdutor ureteral",
+      peso: 10,
+      confirma: null,
+      exclui: [],
+      comerciais: ["bainha de acesso ureteral", "bainha ureteral"],
+    });
     expect(config.beneficioQueRebaixa).toBe("exclusiva");
     expect(config.pesoDoRebaixamento).toBe(-8);
   });

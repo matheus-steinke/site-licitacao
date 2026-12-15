@@ -11,7 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { lerConfiguracaoDaNota } from "../src/lib/nota/configuracao";
+import { lerConfiguracaoDaNota, termosDeDescoberta } from "../src/lib/nota/configuracao";
 import { calcularNota, type ItemParaNota, type NotaDaLicitacao } from "../src/lib/nota/nota";
 import { criarDownload } from "./edital-leitura";
 import { textoDoEditalNoPncp } from "./nota-edital";
@@ -49,7 +49,6 @@ async function principal() {
   const pasta = argumento("saida", ".nota-amostra");
   const editais = Number(argumento("editais", "60"));
   const bruto = JSON.parse(readFileSync(caminhoDaConfig, "utf8")) as {
-    objeto_forte_busca?: string[];
     pdm: Record<string, unknown>;
     edital_confirma: string[];
     objeto_medio: string[];
@@ -60,7 +59,7 @@ async function principal() {
 
   // A busca do PNCP procura palavras inteiras: os começos de palavra da camada 1 ("urolog")
   // não servem. Entram os nomes-padrão, os termos comerciais e os termos médios do objeto.
-  const termos = [...new Set([...Object.keys(bruto.pdm), ...bruto.edital_confirma, ...bruto.objeto_medio, ...(bruto.objeto_forte_busca ?? [])])];
+  const termos = [...new Set([...termosDeDescoberta(config), ...Object.keys(bruto.pdm), ...bruto.edital_confirma, ...bruto.objeto_medio])];
 
   const falhas: string[] = [];
   const pncp = criarClientePncp({ pausaMs: 300, aoFalhar: (f) => f.definitiva && falhas.push(`${f.url}: ${f.mensagem}`) });
@@ -110,7 +109,12 @@ async function principal() {
     } else {
       try {
         const lidos = await pncp.itens(candidata.cnpj, candidata.ano, candidata.sequencial);
-        itens = lidos.map((i) => ({ numero: i.numeroItem, descricao: i.descricao ?? "", beneficio: i.tipoBeneficioNome ?? null }));
+        itens = lidos.map((i) => ({
+          numero: i.numeroItem,
+          descricao: i.descricao ?? "",
+          beneficio: i.tipoBeneficioNome ?? null,
+          servico: i.materialOuServico === "S",
+        }));
         writeFileSync(guardado, JSON.stringify(itens));
       } catch {
         continue;

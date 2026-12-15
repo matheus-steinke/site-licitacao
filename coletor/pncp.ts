@@ -381,6 +381,8 @@ export type ItemPncp = {
   valorTotal?: number | null;
   tipoBeneficio?: number | null;
   tipoBeneficioNome?: string | null;
+  /** "M" = material; "S" = serviço. */
+  materialOuServico?: string | null;
   situacaoCompraItemNome?: string | null;
   informacaoComplementar?: string | null;
   [campo: string]: unknown;
