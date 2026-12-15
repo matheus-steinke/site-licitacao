@@ -70,7 +70,9 @@ export const CONFIGURACAO_PADRAO: ConfiguracaoDaRodada = {
   fonte: "auto",
   modalidades: [6, 8],
   diasAFrente: 30,
-  paralelas: 4,
+  // Duas de cada vez: com quatro, uma reclassificação grande (regra mudou) ocupava o banco
+  // inteiro e as telas do site estouravam o tempo (15/12/2026).
+  paralelas: 2,
   paralelasNaBusca: 2,
   maximoDeCompras: 1500,
   maximoDeVerificacoes: 400,

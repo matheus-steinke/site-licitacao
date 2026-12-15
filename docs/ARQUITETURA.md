@@ -847,6 +847,14 @@ decisões técnicas.
     de enfermagem genérico. Ponto em aberto, levado ao dono da regra: licitação pequena com
     um único item de urologia (ex.: só um "Conjunto Nefrostomia Percutânea", peso 7) fica
     abaixo de 20 e sai da lista.
+165. **Site lento durante a reclassificação (15/12/2026).** A regra nova e, em seguida, a
+    mudança da "caneta" fizeram o coletor baixar e regravar os itens de todas as licitações
+    abertas duas vezes (rodadas de 46 min com 842, 804 e 386 regravadas). Com 4 gravações
+    em paralelo no banco do plano gratuito, as telas de Oportunidades passaram do limite de
+    8 segundos (medido: uma conta simples levava 5,0 s com o coletor gravando e 0,7 s sem).
+    O coletor passou a gravar 2 de cada vez (`COLETOR_PARALELAS` muda isso). Em aberto:
+    reclassificar pelos itens já guardados, sem baixar nem regravar, para que mudar a regra
+    não pese no site.
 
 ## Identidade visual (09/12/2026)
 
