@@ -2454,9 +2454,19 @@ export type Database = {
         Args: { p_compra: string; p_nome: string }
         Returns: undefined
       }
+      coletor_itens_guardados: { Args: { p_controle: string }; Returns: Json }
       coletor_marcar_excluida: { Args: { p_controle: string }; Returns: boolean }
       coletor_publicadores_pendentes: {
         Args: { p_limite?: number }
+        Returns: Json
+      }
+      coletor_reclassificar_compra: {
+        Args: {
+          p_controle: string
+          p_itens: Json
+          p_segmento_ids: string[]
+          p_versao: string
+        }
         Returns: Json
       }
       coletor_remover_itens_antigos: {

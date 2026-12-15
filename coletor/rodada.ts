@@ -25,6 +25,7 @@ import {
   type CompraParaVerificar,
   type Gravacao,
   type ItemComSegmentos,
+  type ItemGuardado,
   type Repositorio,
   type TotaisDaRodada,
 } from "./repositorio";
@@ -333,6 +334,74 @@ export async function executarRodada(
       }
     };
 
+    // Segmentos de cada item e da licitação. Vale para os itens recém-baixados e para os
+    // guardados (reclassificação leve): a conta é a mesma.
+    const classificar = (objeto: string | null, itens: ItemGuardado[]) => {
+      const porItem = new Map<number, string[]>();
+      for (const item of itens) {
+        // Na descrição de um item tudo se refere ao mesmo produto: não exige proximidade.
+        const casamentos = casarSegmentos(prepararTexto(item.descricao), segmentos, { proximas: false });
+        porItem.set(item.numero_item, casamentos.map((c) => c.segmentoId));
+      }
+      // Pela regra da nota: o item que soma pontos entra no segmento, e a licitação inteira
+      // entra quando o objeto e os itens já a deixam em "revisar" ou acima.
+      const pelasRegras = classificarPelasRegras(
+        regras,
+        objeto,
+        itens.map((item) => ({
+          numero: item.numero_item,
+          descricao: item.descricao,
+          exclusivoMeEpp: item.exclusivo_me_epp,
+          servico: item.material_ou_servico === "S",
+        })),
+      );
+      for (const [numero, extras] of pelasRegras.porItem) {
+        porItem.set(numero, [...new Set([...(porItem.get(numero) ?? []), ...extras])]);
+      }
+      const segmentoIds = [...new Set([...[...porItem.values()].flat(), ...pelasRegras.pelaNota])];
+      return { porItem, segmentoIds };
+    };
+
+    // Reclassificação leve: só a regra mudou, então os itens guardados servem. Não baixa do
+    // PNCP e não regrava os itens; grava só as marcas de segmento que mudaram.
+    // Devolve false quando é preciso baixar (ver os motivos abaixo).
+    let reclassificadas = 0;
+    const reclassificarPelosGuardados = async (compra: CompraColetada): Promise<boolean> => {
+      try {
+        const guardados = await repositorio.itensGuardados(compra.controle_pncp);
+        if (!guardados || guardados.length === 0) return false;
+        // Item coletado antes de existir "material ou serviço": baixa uma vez para preencher.
+        if (guardados.some((item) => item.material_ou_servico === null)) return false;
+        const { porItem, segmentoIds } = classificar(compra.objeto, guardados);
+        // Sairia da saúde: o caminho completo decide, porque também apaga os itens.
+        if (segmentoIds.length === 0) return false;
+        const resultado = await repositorio.reclassificarCompra({
+          controle_pncp: compra.controle_pncp,
+          segmento_ids: segmentoIds,
+          versao,
+          itens: [...porItem].flatMap(([numero_item, segmento_ids]) =>
+            segmento_ids.length > 0 ? [{ numero_item, segmento_ids }] : [],
+          ),
+        });
+        if (!resultado.feito) return false;
+        falhasSeguidasDeBanco = 0;
+        reclassificadas++;
+        // O cabeçalho (data, situação) é gravado como numa compra sem novidade nos itens.
+        const cabecalho = await gravar({ compra });
+        contar(cabecalho);
+        if (resultado.mudou && cabecalho?.resultado !== "atualizada") totais.compras_atualizadas++;
+        return true;
+      } catch (erro) {
+        // Falha do banco aqui não derruba a rodada: a compra segue pelo caminho completo.
+        totais.erros++;
+        const mensagem = resumirErro(erro instanceof Error ? erro.message : String(erro));
+        if (totais.erros <= MAXIMO_DE_ERROS_REGISTRADOS) {
+          await repositorio.registrarErro(rodadaId, { etapa: "banco", mensagem });
+        }
+        return false;
+      }
+    };
+
     const processar = async (compra: CompraColetada, forcarItens = false) => {
       const conhecida = conhecidas.get(compra.controle_pncp);
       const retificada =
@@ -352,6 +421,10 @@ export async function executarRodada(
         return;
       }
 
+      const soARegraMudou =
+        regraMudou && !forcarItens && !retificada && !semItens && conhecida?.area_saude === true;
+      if (soARegraMudou && !semTempo() && (await reclassificarPelosGuardados(compra))) return;
+
       if (baixadas >= cfg.maximoDeCompras || semTempo() || itensForaDoAr()) {
         totais.compras_pendentes++;
         // Sem os itens novos, grava só o cabeçalho; o que já estava classificado continua
@@ -366,10 +439,7 @@ export async function executarRodada(
         const brutos = await pncp.itens(compra.orgao_cnpj, compra.ano, compra.sequencial);
         itens = brutos.flatMap((bruto) => {
           const item = mapearItem(bruto);
-          if (!item) return [];
-          // Na descrição de um item tudo se refere ao mesmo produto: não exige proximidade.
-          const casamentos = casarSegmentos(prepararTexto(item.descricao), segmentos, { proximas: false });
-          return [{ ...item, segmento_ids: casamentos.map((c) => c.segmentoId) }];
+          return item ? [{ ...item, segmento_ids: [] }] : [];
         });
         falhasSeguidasDeItens = 0;
       } catch (erro) {
@@ -380,23 +450,8 @@ export async function executarRodada(
         return;
       }
 
-      // Pela regra da nota: o item que soma pontos entra no segmento, e a licitação inteira
-      // entra quando o objeto e os itens já a deixam em "revisar" ou acima.
-      const pelasRegras = classificarPelasRegras(
-        regras,
-        compra.objeto,
-        itens.map((item) => ({
-          numero: item.numero_item,
-          descricao: item.descricao,
-          exclusivoMeEpp: item.exclusivo_me_epp,
-          servico: item.material_ou_servico === "S",
-        })),
-      );
-      for (const item of itens) {
-        const extras = pelasRegras.porItem.get(item.numero_item);
-        if (extras) item.segmento_ids = [...new Set([...item.segmento_ids, ...extras])];
-      }
-      const segmentoIds = [...new Set([...itens.flatMap((item) => item.segmento_ids), ...pelasRegras.pelaNota])];
+      const { porItem, segmentoIds } = classificar(compra.objeto, itens);
+      for (const item of itens) item.segmento_ids = porItem.get(item.numero_item) ?? [];
       const areaSaude = segmentoIds.length > 0;
       let arquivos: ArquivoColetado[] | undefined;
       if (areaSaude) {
@@ -424,7 +479,8 @@ export async function executarRodada(
     await emParalelo(fila, cfg.paralelas, (compra) => processar(compra));
     await descarregarFalhas();
     registrar(
-      `itens: ${baixadas} compras baixadas, ${totais.compras_descartadas} fora da saúde, ${totais.compras_pendentes} pendentes`,
+      `itens: ${baixadas} compras baixadas, ${reclassificadas} reclassificadas pelos itens guardados, ` +
+        `${totais.compras_descartadas} fora da saúde, ${totais.compras_pendentes} pendentes`,
     );
 
     // -----------------------------------------------------------------------

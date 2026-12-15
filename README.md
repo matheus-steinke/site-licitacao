@@ -364,9 +364,16 @@ variável de ambiente: `COLETOR_PAUSA_MS`, `COLETOR_PARALELAS`, `COLETOR_PARALEL
 
 Cada edital guarda com qual regra foi classificado (os termos de todos os segmentos mais a
 versão do casamento de texto). Se você editar um segmento em Admin > Segmentos, a rodada
-seguinte percebe a diferença, baixa de novo os itens dos editais abertos e reclassifica
-tudo, inclusive o que tinha sido descartado. Com muitos editais isso leva mais de uma
-rodada (limite de 1.500 por rodada); até lá vale a classificação anterior.
+seguinte percebe a diferença e reclassifica os editais abertos, inclusive o que tinha sido
+descartado.
+
+A reclassificação é leve: para os editais da saúde, o coletor usa os itens que já estão
+guardados no banco (não baixa do PNCP e não regrava os itens) e grava só as marcas de
+segmento que mudaram. A triagem das empresas é refeita só para os editais em que algo
+mudou. O coletor ainda baixa os itens do PNCP quando: o edital tinha sido descartado (os
+itens dele não ficam guardados), o edital sairia da saúde, os itens foram apagados pela
+retenção ou algum item guardado é de antes de existir o campo "material ou serviço". Esses
+casos seguem o limite de 1.500 por rodada; até lá vale a classificação anterior.
 
 ### Regra da nota de um segmento
 

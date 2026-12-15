@@ -40,6 +40,25 @@ export type Gravacao = {
   falhaItens?: boolean;
 };
 
+/** Item como está guardado no banco: o bastante para classificar de novo. */
+export type ItemGuardado = Pick<ItemColetado, "numero_item" | "descricao" | "exclusivo_me_epp" | "material_ou_servico">;
+
+/** Classificação refeita com os itens guardados (a regra mudou, os itens não). */
+export type Reclassificacao = {
+  controle_pncp: string;
+  segmento_ids: string[];
+  versao: string;
+  /** Só os itens que ficaram com algum segmento; item ausente = sem segmento. */
+  itens: { numero_item: number; segmento_ids: string[] }[];
+};
+
+export type ResultadoDaReclassificacao = {
+  /** false = não deu para reclassificar por aqui (itens apagados, fora da saúde...). */
+  feito: boolean;
+  /** Algum segmento de item ou da licitação mudou (a triagem é refeita). */
+  mudou: boolean;
+};
+
 export type ResultadoGravacao = { resultado: "nova" | "atualizada" | "igual"; alteracoes: number };
 
 export type TotaisDaRodada = {
@@ -67,6 +86,13 @@ export interface Repositorio {
   finalizarRodada(rodadaId: string, totais: TotaisDaRodada): Promise<void>;
   buscarConhecidas(controles: string[]): Promise<Map<string, CompraConhecida>>;
   gravarCompra(gravacao: Gravacao): Promise<ResultadoGravacao>;
+  /**
+   * Itens guardados de uma licitação da saúde, para classificar de novo sem baixar do PNCP.
+   * null = não há o que usar (desconhecida, fora da saúde, itens apagados ou sem itens).
+   */
+  itensGuardados(controle: string): Promise<ItemGuardado[] | null>;
+  /** Grava só o que mudou nas marcas de segmento e a versão da regra; não mexe nos itens. */
+  reclassificarCompra(reclassificacao: Reclassificacao): Promise<ResultadoDaReclassificacao>;
   /** Compras da saúde com disputa a partir de `desde` que não foram conferidas depois de `antesDe`. */
   listarParaVerificar(desde: string, antesDe: string, limite: number): Promise<CompraParaVerificar[]>;
   /** Compras com itens pendentes e disputa a partir de `desde`, não conferidas depois de `antesDe`. */
@@ -275,6 +301,26 @@ export function criarRepositorioSupabase(url: string, chaveDeServico: string): R
       return data as ResultadoGravacao;
     },
 
+    async itensGuardados(controle) {
+      const { data, error } = await tentarNoBanco(() => supabase.rpc("coletor_itens_guardados", { p_controle: controle }));
+      if (error) falhar(`itens guardados de ${controle}`, error.message);
+      return (data as ItemGuardado[] | null) ?? null;
+    },
+
+    async reclassificarCompra({ controle_pncp, segmento_ids, versao, itens }) {
+      // Repetir dá o mesmo resultado: a função só grava a diferença.
+      const { data, error } = await tentarNoBanco(() =>
+        supabase.rpc("coletor_reclassificar_compra", {
+          p_controle: controle_pncp,
+          p_segmento_ids: segmento_ids,
+          p_versao: versao,
+          p_itens: itens,
+        }),
+      );
+      if (error) falhar(`reclassificar ${controle_pncp}`, error.message);
+      return data as ResultadoDaReclassificacao;
+    },
+
     listarParaVerificar: (desde, antesDe, limite) => listarCompras("saude", desde, antesDe, limite),
     listarPendentes: (desde, antesDe, limite) => listarCompras("pendentes", desde, antesDe, limite),
 
@@ -316,6 +362,8 @@ export function criarRepositorioMemoria(segmentos: SegmentoBruto[], agora: () =>
   const fases: string[] = [];
   const erros: ErroDaRodada[] = [];
   const alteracoes: { controle_pncp: string; campo: string; de: unknown; para: unknown }[] = [];
+  /** Reclassificações feitas com os itens guardados (sem baixar do PNCP). */
+  const reclassificacoes: { controle_pncp: string; mudou: boolean }[] = [];
 
   const listar = (saude: boolean, desde: string, antesDe: string, limite: number) =>
     [...compras.values()]
@@ -410,6 +458,36 @@ export function criarRepositorioMemoria(segmentos: SegmentoBruto[], agora: () =>
       antiga.verificado_em = momento;
       return { resultado: mudancas > 0 || itens ? "atualizada" : "igual", alteracoes: mudancas };
     },
+    async itensGuardados(controle) {
+      const c = compras.get(controle);
+      if (!c || c.area_saude !== true || c.itens_removidos_em || c.itens.length === 0) return null;
+      return c.itens.map((item) => ({
+        numero_item: item.numero_item,
+        descricao: item.descricao,
+        exclusivo_me_epp: item.exclusivo_me_epp,
+        material_ou_servico: item.material_ou_servico,
+      }));
+    },
+    async reclassificarCompra({ controle_pncp, segmento_ids, versao, itens }) {
+      const c = compras.get(controle_pncp);
+      if (!c || c.area_saude !== true || c.itens_removidos_em || segmento_ids.length === 0) {
+        return { feito: false, mudou: false };
+      }
+      const chave = (ids: string[]) => [...new Set(ids)].sort().join(",");
+      const novos = new Map(itens.map((item) => [item.numero_item, item.segmento_ids]));
+      let mudou = chave(c.segmento_ids) !== chave(segmento_ids);
+      for (const item of c.itens) {
+        const ids = novos.get(item.numero_item) ?? [];
+        if (chave(item.segmento_ids) !== chave(ids)) {
+          mudou = true;
+          item.segmento_ids = [...new Set(ids)];
+        }
+      }
+      if (chave(c.segmento_ids) !== chave(segmento_ids)) c.segmento_ids = [...new Set(segmento_ids)].sort();
+      c.classificacao_versao = versao;
+      reclassificacoes.push({ controle_pncp, mudou });
+      return { feito: true, mudou };
+    },
     listarParaVerificar: async (desde, antesDe, limite) => listar(true, desde, antesDe, limite),
     listarPendentes: async (desde, antesDe, limite) => listar(false, desde, antesDe, limite),
     async removerItensAntigos(dias, limite) {
@@ -438,5 +516,5 @@ export function criarRepositorioMemoria(segmentos: SegmentoBruto[], agora: () =>
     },
   };
 
-  return { repositorio, compras, rodadas, erros, alteracoes, fases };
+  return { repositorio, compras, rodadas, erros, alteracoes, fases, reclassificacoes };
 }

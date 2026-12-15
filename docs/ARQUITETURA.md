@@ -176,7 +176,8 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
     textos longos.
 32. **Reclassificação automática:** cada compra guarda um resumo da regra com que foi
     classificada (`classificacao_versao`). Se os segmentos ou o casamento mudam, a rodada
-    seguinte baixa os itens de novo e reclassifica, inclusive o que foi descartado.
+    seguinte baixa os itens de novo e reclassifica, inclusive o que foi descartado. (Desde
+    15/12/2026 a licitação da saúde é reclassificada pelos itens guardados: decisão 166.)
 33. **Busca com 2 chamadas simultâneas e segunda passada** nos termos que falham.
 34. **Falha no banco não encerra a rodada:** gravações são repetidas e, se uma falhar de
     vez, a compra fica para a próxima rodada.
@@ -852,9 +853,18 @@ decisões técnicas.
     abertas duas vezes (rodadas de 46 min com 842, 804 e 386 regravadas). Com 4 gravações
     em paralelo no banco do plano gratuito, as telas de Oportunidades passaram do limite de
     8 segundos (medido: uma conta simples levava 5,0 s com o coletor gravando e 0,7 s sem).
-    O coletor passou a gravar 2 de cada vez (`COLETOR_PARALELAS` muda isso). Em aberto:
-    reclassificar pelos itens já guardados, sem baixar nem regravar, para que mudar a regra
-    não pese no site.
+    O coletor passou a gravar 2 de cada vez (`COLETOR_PARALELAS` muda isso).
+166. **Reclassificação leve (aprovada em 15/12/2026).** Quando só a regra muda, os itens no
+    PNCP são os mesmos. Para a licitação da saúde, o coletor lê os itens guardados
+    (`coletor_itens_guardados`), classifica de novo e grava só a diferença nas marcas de
+    segmento, os segmentos da licitação e a versão da regra (`coletor_reclassificar_compra`).
+    Não baixa do PNCP, não regrava `compra_itens` e só marca `conteudo_alterado_em` (triagem
+    de novo) quando algo mudou. Continua baixando: licitação descartada (sem itens
+    guardados), licitação que sairia da saúde (o caminho completo apaga os itens), itens
+    apagados pela retenção, item com `material_ou_servico` vazio (preenche uma vez),
+    retificação no PNCP e falha do banco no caminho leve. Medido em produção com 150
+    licitações e 14.507 itens, sem gravar: 1,7 s para ler e 0,6 s para gravar no total
+    (cerca de 15 ms por licitação), nenhuma marca regravada e nenhuma triagem refeita.
 
 ## Identidade visual (09/12/2026)
 

@@ -791,3 +791,137 @@ describe("rodada com regra de nota no segmento", () => {
     expect(memoria.compras.get(chave(1))?.area_saude).toBe(false);
   });
 });
+
+describe("reclassificação leve (a regra mudou, os itens não)", () => {
+  // Itens já coletados com "material ou serviço" preenchido: dá para reclassificar pelo guardado.
+  const mundo = {
+    busca: { trocarte: [daBusca(1), daBusca(2)] },
+    itens: {
+      1: [
+        { numeroItem: 1, descricao: "TROCARTE 5 MM", materialOuServico: "M" },
+        { numeroItem: 2, descricao: "BOLSA DE COLOSTOMIA", materialOuServico: "M" },
+      ],
+      2: [{ numeroItem: 1, descricao: "TROCARTE 10 MM", materialOuServico: "M" }],
+    },
+  };
+  const baixados = (chamadas: string[]) => chamadas.filter((c) => c.startsWith("itens") || c.startsWith("arquivos"));
+
+  it("usa os itens guardados: não baixa do PNCP e grava só o que mudou", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    await rodar(mundo, memoria);
+    expect(memoria.compras.get(chave(1))).toMatchObject({ area_saude: true, segmento_ids: ["lap"] });
+    const versaoAntiga = memoria.compras.get(chave(1))?.classificacao_versao;
+
+    // O admin acrescenta um termo à Urologia: o item 2 da licitação 1 passa a ser do segmento.
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    const depois = await rodar(mundo, memoria);
+    expect(baixados(depois.chamadas)).toEqual([]);
+    expect(memoria.reclassificacoes).toEqual([
+      { controle_pncp: chave(1), mudou: true },
+      { controle_pncp: chave(2), mudou: false },
+    ]);
+    const compra = memoria.compras.get(chave(1));
+    expect([...(compra?.segmento_ids ?? [])].sort()).toEqual(["lap", "uro"]);
+    expect(compra?.itens.map((i) => [i.numero_item, i.segmento_ids])).toEqual([
+      [1, ["lap"]],
+      [2, ["uro"]],
+    ]);
+    expect(compra?.classificacao_versao).not.toBe(versaoAntiga);
+    // A licitação 2 não mudou de classificação: só a versão da regra é marcada.
+    expect(memoria.compras.get(chave(2))?.classificacao_versao).toBe(compra?.classificacao_versao);
+    expect(depois.totais).toMatchObject({ compras_novas: 0, compras_atualizadas: 1, compras_pendentes: 0, status: "sucesso" });
+
+    // Na rodada seguinte, com a mesma regra, não há o que refazer.
+    const estavel = await rodar(mundo, memoria);
+    expect(baixados(estavel.chamadas)).toEqual([]);
+    expect(memoria.reclassificacoes).toHaveLength(2);
+  });
+
+  it("baixa de novo quando falta 'material ou serviço' em algum item guardado", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    const antigo = { busca: { trocarte: [daBusca(1)] }, itens: { 1: [{ numeroItem: 1, descricao: "TROCARTE 5 MM" }] } };
+    await rodar(antigo, memoria);
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    const depois = await rodar(antigo, memoria);
+    expect(depois.chamadas.filter((c) => c.startsWith("itens"))).toEqual(["itens:1"]);
+    expect(memoria.reclassificacoes).toEqual([]);
+  });
+
+  it("licitação que sairia da saúde segue pelo caminho completo (os itens são apagados)", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    await rodar(mundo, memoria);
+    // O admin tira "trocarte" da Laparoscopia: nada mais casa nas duas licitações.
+    segmentos[1].palavras_chave = ["grampeador"];
+    const depois = await rodar({ ...mundo, busca: { grampeador: [daBusca(1), daBusca(2)] } }, memoria);
+    expect(depois.chamadas.filter((c) => c.startsWith("itens")).sort()).toEqual(["itens:1", "itens:2"]);
+    expect(memoria.reclassificacoes).toEqual([]);
+    expect(memoria.compras.get(chave(1))).toMatchObject({ area_saude: false, itens: [] });
+  });
+
+  it("licitação fora da saúde continua sendo baixada para reavaliar", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    const so = { busca: { trocarte: [daBusca(3)] }, itens: { 3: [{ numeroItem: 1, descricao: "BOLSA DE COLOSTOMIA", materialOuServico: "M" }] } };
+    await rodar(so, memoria);
+    expect(memoria.compras.get(chave(3))?.area_saude).toBe(false);
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    const depois = await rodar(so, memoria);
+    expect(depois.chamadas.filter((c) => c.startsWith("itens"))).toEqual(["itens:3"]);
+    expect(memoria.compras.get(chave(3))).toMatchObject({ area_saude: true, segmento_ids: ["uro"] });
+  });
+
+  it("retificação no PNCP junto com a mudança de regra: baixa os itens", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    await rodar(mundo, memoria);
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    const retificada = { ...mundo, busca: { trocarte: [daBusca(1, { data_atualizacao_pncp: "2026-11-23T10:00:00" }), daBusca(2)] } };
+    const depois = await rodar(retificada, memoria);
+    expect(depois.chamadas.filter((c) => c.startsWith("itens"))).toEqual(["itens:1"]);
+    expect(memoria.reclassificacoes).toEqual([{ controle_pncp: chave(2), mudou: false }]);
+  });
+
+  it("se o banco falhar na reclassificação leve, registra o erro e segue pelo caminho completo", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    await rodar(mundo, memoria);
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    memoria.repositorio.itensGuardados = async () => {
+      throw new Error("Banco (itens guardados de x): canceling statement due to statement timeout");
+    };
+    const depois = await rodar(mundo, memoria, { ...CFG, paralelas: 1 });
+    expect(depois.chamadas.filter((c) => c.startsWith("itens"))).toEqual(["itens:1", "itens:2"]);
+    expect(depois.totais).toMatchObject({ erros: 2, status: "parcial" });
+    expect([...(memoria.compras.get(chave(1))?.segmento_ids ?? [])].sort()).toEqual(["lap", "uro"]);
+  });
+
+  it("com regra de nota: item que passa a pontuar entra no segmento sem baixar nada", async () => {
+    const REGRA = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
+    const segmentos: SegmentoBruto[] = [{ ...structuredClone(SEGMENTOS[0]), regra_nota: REGRA }, structuredClone(SEGMENTOS[1])];
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    const comEletrodo = {
+      busca: { trocarte: [daBusca(1)] },
+      itens: {
+        1: [
+          { numeroItem: 1, descricao: "TROCARTE 5 MM", materialOuServico: "M" },
+          { numeroItem: 2, descricao: "ELETRODO BISTURI ELÉTRICO", informacaoComplementar: "tipo: alça, p/ caneta", materialOuServico: "M" },
+        ],
+      },
+    };
+    await rodar(comEletrodo, memoria);
+    // Com "caneta" na lista de exclusão, o eletrodo não é da urologia.
+    expect(memoria.compras.get(chave(1))?.itens[1].segmento_ids).toEqual([]);
+
+    // O dono da regra tira a exclusão: o item passa a contar, sem baixar os itens de novo.
+    const regra = structuredClone(REGRA);
+    regra.pdm["eletrodo bisturi eletrico"].exclui = regra.pdm["eletrodo bisturi eletrico"].exclui.filter((t: string) => t !== "caneta");
+    segmentos[0].regra_nota = regra;
+    const depois = await rodar(comEletrodo, memoria);
+    expect(baixados(depois.chamadas)).toEqual([]);
+    expect(memoria.compras.get(chave(1))?.itens[1].segmento_ids).toEqual(["uro"]);
+    expect([...(memoria.compras.get(chave(1))?.segmento_ids ?? [])].sort()).toEqual(["lap", "uro"]);
+  });
+});
