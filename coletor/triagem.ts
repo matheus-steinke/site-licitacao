@@ -53,7 +53,7 @@ async function principal() {
       break;
     }
     try {
-      const r = await triarOrganizacao(supabase, org.id, { tempoMaximoMs, maxCompras: 200, maxItens: 20_000 });
+      const r = await triarOrganizacao(supabase, org.id, { tempoMaximoMs, maxCompras: 100, maxItens: 8_000 });
       console.log(
         `triagem: ${org.razao_social}: ${r.feitas} licitações comparadas, ${r.oportunidades} oportunidades, ` +
           `${r.restantes} pendentes (${r.lotes} lote(s))`,

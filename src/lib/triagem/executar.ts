@@ -127,8 +127,51 @@ export type ResultadoDoLote = {
   refazer: boolean;
 };
 
-/** Guarda o catálogo preparado entre um lote e outro, enquanto a configuração não muda. */
-export type MemoriaDaTriagem = { configEm?: string; triagem?: TriagemPreparada };
+/**
+ * Guarda o catálogo preparado entre um lote e outro, enquanto a configuração não muda, e o
+ * tamanho de lote que o banco aguentou (ver `pedirLote`).
+ */
+export type MemoriaDaTriagem = { configEm?: string; triagem?: TriagemPreparada; tamanho?: Required<OpcoesDoLote> };
+
+const LOTE_MINIMO: Required<OpcoesDoLote> = { maxCompras: 10, maxItens: 1_000 };
+
+function estourouOTempo(erro: { code?: string; message: string }): boolean {
+  return erro.code === "57014" || /statement timeout/i.test(erro.message);
+}
+
+/**
+ * Pede o lote ao banco. O banco corta qualquer pedido que passe de 8 segundos; quando isso
+ * acontece (licitações com muitos itens), pede de novo um lote com a metade do tamanho, e os
+ * lotes seguintes já começam do tamanho que funcionou.
+ */
+async function pedirLote(
+  supabase: Cliente,
+  orgId: string,
+  opcoes: OpcoesDoLote,
+  memoria: MemoriaDaTriagem,
+): Promise<Lote> {
+  let tamanho = memoria.tamanho ?? { maxCompras: opcoes.maxCompras ?? 100, maxItens: opcoes.maxItens ?? 10_000 };
+  for (;;) {
+    const pedido = await supabase.rpc("triagem_lote", {
+      p_org: orgId,
+      p_motor: VERSAO_DA_TRIAGEM,
+      p_max_compras: tamanho.maxCompras,
+      p_max_itens: tamanho.maxItens,
+    });
+    if (!pedido.error) {
+      memoria.tamanho = tamanho;
+      return pedido.data as unknown as Lote;
+    }
+    const noMinimo = tamanho.maxCompras <= LOTE_MINIMO.maxCompras && tamanho.maxItens <= LOTE_MINIMO.maxItens;
+    if (!estourouOTempo(pedido.error) || noMinimo) {
+      throw new Error(`Falha ao pedir o lote de triagem: ${pedido.error.message}`);
+    }
+    tamanho = {
+      maxCompras: Math.max(LOTE_MINIMO.maxCompras, Math.floor(tamanho.maxCompras / 2)),
+      maxItens: Math.max(LOTE_MINIMO.maxItens, Math.floor(tamanho.maxItens / 2)),
+    };
+  }
+}
 
 export async function triarLote(
   supabase: Cliente,
@@ -136,14 +179,7 @@ export async function triarLote(
   opcoes: OpcoesDoLote = {},
   memoria: MemoriaDaTriagem = {},
 ): Promise<ResultadoDoLote> {
-  const pedido = await supabase.rpc("triagem_lote", {
-    p_org: orgId,
-    p_motor: VERSAO_DA_TRIAGEM,
-    p_max_compras: opcoes.maxCompras ?? 100,
-    p_max_itens: opcoes.maxItens ?? 10_000,
-  });
-  if (pedido.error) throw new Error(`Falha ao pedir o lote de triagem: ${pedido.error.message}`);
-  const lote = pedido.data as unknown as Lote;
+  const lote = await pedirLote(supabase, orgId, opcoes, memoria);
   if (lote.compras.length === 0 || lote.marca_ate === null) {
     return { feitas: 0, oportunidades: 0, restantes: lote.restantes, refazer: false };
   }

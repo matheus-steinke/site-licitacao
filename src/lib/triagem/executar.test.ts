@@ -41,6 +41,9 @@ function bancoFalso(opcoes: {
     rpc: async (funcao: string, argumentos: Record<string, unknown>) => {
       chamadas.push({ funcao, argumentos });
       if (funcao === "triagem_lote") {
+        // Um "lote" com `erro` imita o banco recusando o pedido (ex.: passou do tempo).
+        const proximo = lotes[0] as { erro?: { code?: string; message: string } } | undefined;
+        if (proximo?.erro) return { data: null, error: (lotes.shift() as { erro: unknown }).erro };
         return { data: lotes.shift() ?? { config_em: "c1", marca_ate: null, restantes: 0, compras: [] }, error: null };
       }
       if (funcao === "triagem_gravar") return { data: gravacoes.shift() ?? { ok: true }, error: null };
@@ -125,6 +128,27 @@ describe("execução da triagem em lotes", () => {
     const { supabase } = bancoFalso({ lotes: [{ ...LOTE, restantes: 50 }, { ...LOTE, restantes: 40 }] });
     const r = await triarOrganizacao(supabase, "org-1", { tempoMaximoMs: 1000, agora: () => (relogio += 600) });
     expect(r).toMatchObject({ lotes: 1, restantes: 50 });
+  });
+
+  it("quando o banco corta o pedido por tempo, pede um lote menor e segue desse tamanho", async () => {
+    const tempo = { erro: { code: "57014", message: "canceling statement due to statement timeout" } };
+    const { supabase, chamadas } = bancoFalso({ lotes: [tempo, tempo, { ...LOTE, restantes: 5 }, LOTE] });
+    const r = await triarOrganizacao(supabase, "org-1", { maxCompras: 100, maxItens: 8000 });
+    expect(r).toEqual({ feitas: 6, oportunidades: 4, restantes: 0, lotes: 2 });
+    const pedidos = chamadas.filter((c) => c.funcao === "triagem_lote").map((c) => [c.argumentos.p_max_compras, c.argumentos.p_max_itens]);
+    expect(pedidos).toEqual([[100, 8000], [50, 4000], [25, 2000], [25, 2000]]);
+  });
+
+  it("desiste com erro claro se nem o lote mínimo passa, ou se o erro é outro", async () => {
+    const tempo = { erro: { message: "canceling statement due to statement timeout" } };
+    const sempre = bancoFalso({ lotes: Array.from({ length: 10 }, () => tempo) });
+    await expect(triarLote(sempre.supabase, "org-1")).rejects.toThrow("Falha ao pedir o lote de triagem");
+    const ultimo = sempre.chamadas.at(-1)!.argumentos;
+    expect([ultimo.p_max_compras, ultimo.p_max_itens]).toEqual([10, 1000]);
+
+    const outro = bancoFalso({ lotes: [{ erro: { message: "Organização não encontrada." } }, LOTE] });
+    await expect(triarLote(outro.supabase, "org-1")).rejects.toThrow("Organização não encontrada.");
+    expect(outro.chamadas).toHaveLength(1);
   });
 
   it("aplica as exclusões da empresa", async () => {
