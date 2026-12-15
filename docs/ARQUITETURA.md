@@ -835,6 +835,18 @@ decisões técnicas.
     "verificar"). `detalhe.nomePadrao` e `detalhe.soONome` explicam o casamento na tela.
 162. **Gatilho:** mudar `regra_nota` atualiza `triagem_config_em` das organizações que têm o
     segmento (trigger `segmentos_mudou_regra`), o que refaz a triagem delas.
+163. **Tamanho do lote da triagem (15/12/2026).** Na primeira rodada com a nota, a
+    reclassificação mexeu em 842 licitações e o pedido de 200 licitações / 20 mil itens passou
+    do limite de 8 segundos do banco (`statement timeout`); a triagem da rodada falhou. O
+    coletor passou a pedir 100 licitações / 8 mil itens e, se o banco cortar o pedido por
+    tempo, a triagem pede a metade (até 10 licitações / mil itens) e segue do tamanho que
+    funcionou. Refeita assim, a triagem comparou 381 licitações em 4 lotes.
+164. **Medição em produção (15/12/2026, MEDHCIR, SC e SP).** Oportunidades novas com disputa
+    futura: antes 38 (2 com item compatível, 12 com item a verificar, 24 "só segmento");
+    depois 15 (2, 13 e nenhuma pela nota). As 24 "só segmento" eram quase todas de material
+    de enfermagem genérico. Ponto em aberto, levado ao dono da regra: licitação pequena com
+    um único item de urologia (ex.: só um "Conjunto Nefrostomia Percutânea", peso 7) fica
+    abaixo de 20 e sai da lista.
 
 ## Identidade visual (09/12/2026)
 
