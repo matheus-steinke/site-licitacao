@@ -1,6 +1,7 @@
 import "server-only";
 
 import { linkDoPncp } from "@/lib/dados/compras";
+import { resumosDasPropostas } from "@/lib/dados/proposta";
 import { numeroComAno, siglaDaModalidade } from "@/lib/integracoes/conteudo";
 import type { CartaoDoQuadro, EtapaDoQuadro, PessoaDaEmpresa, ResultadoDoStatus } from "@/lib/quadro/cartoes";
 import { ehTipoDePrazo, type EtapaConfigurada } from "@/lib/quadro/configuracao";
@@ -15,12 +16,13 @@ export type DadosDoQuadro = { etapas: EtapaDoQuadro[]; cartoes: CartaoDoQuadro[]
 /** Colunas, status, cartões e pessoas da empresa. O RLS garante que só vêm os da própria empresa. */
 export async function carregarQuadro(orgId: string): Promise<DadosDoQuadro> {
   const supabase = await criarClienteServidor();
-  const [etapas, status, membros, pastas] = await Promise.all([
+  const [etapas, status, membros, pastas, propostas] = await Promise.all([
     supabase.from("quadro_etapas").select("id, nome, ordem").eq("org_id", orgId).order("ordem").order("nome"),
     supabase.from("quadro_status").select("id, etapa_id, nome, ordem, resultado, acao_padrao").eq("org_id", orgId).order("ordem").order("nome"),
     supabase.from("membros").select("user_id, nome, email").eq("org_id", orgId).order("criado_em"),
     // Pasta do Drive de cada licitação, quando a integração com o Google criou.
     supabase.from("integracao_vinculos").select("oportunidade_id, link").eq("org_id", orgId).eq("tipo", "pasta").not("link", "is", null),
+    resumosDasPropostas(orgId),
   ]);
   const erro = etapas.error ?? status.error ?? membros.error ?? pastas.error;
   if (erro) throw new Error(`Falha ao carregar o quadro: ${erro.message}`);
@@ -75,6 +77,7 @@ export async function carregarQuadro(orgId: string): Promise<DadosDoQuadro> {
             : linkDoPncp({ orgao_cnpj: l.orgao_cnpj, ano: l.ano, sequencial: l.sequencial }),
         linkDoPortal: l.link_sistema_origem,
         linkDaPasta: pastaDe.get(l.id) ?? null,
+        proposta: propostas.get(l.id) ?? null,
       },
     ];
   });

@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { codigoDaLicitacao } from "@/lib/codigo-da-licitacao";
 import { emailConfigurado } from "@/lib/email/app";
 import { formatarData, formatarDataHora } from "@/lib/formato";
+import { precoParaCampo } from "@/lib/formato-cliente";
 import { MAXIMO_DE_PALAVRAS, TAMANHO_DA_PALAVRA } from "@/lib/monitoramento/alertas-tela";
 import { lerEnvio } from "@/lib/monitoramento/claude-tela";
 import {
@@ -34,6 +35,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import {
   atualizarEmpresa,
   atualizarLimitesDaTriagem,
+  atualizarPadraoDaProposta,
   atualizarPalavrasDeAlerta,
   atualizarSegmentos,
   atualizarUfs,
@@ -406,6 +408,62 @@ export default async function PaginaConfiguracoes() {
                   <p className="text-xs text-muted-foreground">Padrão: 50. Abaixo disso o item não aparece.</p>
                 </div>
               </div>
+            </FormularioAcao>
+          </CardContent>
+        </Card>
+
+        <Card id="proposta" className="scroll-mt-20">
+          <CardHeader>
+            <CardTitle>Proposta: completar o grupo</CardTitle>
+            <CardDescription>
+              Quando o julgamento é por grupo (lote), o portal exige proposta para todos os itens do grupo, mesmo os que a sua empresa não
+              fornece. Defina aqui o valor e a marca que entram nesses itens. Na proposta, eles aparecem como “Completa o grupo” e o valor
+              final mínimo fica igual ao valor, para não haver lance neles.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormularioAcao acao={atualizarPadraoDaProposta} rotulo="Salvar padrão" somenteLeitura={!ehDono}>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="grupo-valor">Valor unitário padrão (R$)</Label>
+                  <Input
+                    id="grupo-valor"
+                    name="valor"
+                    inputMode="decimal"
+                    maxLength={20}
+                    defaultValue={precoParaCampo(org.proposta_grupo_valor === null ? null : Number(org.proposta_grupo_valor))}
+                    disabled={!ehDono}
+                    placeholder="1.000.000,00"
+                    data-testid="grupo-valor"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="grupo-marca">Marca/Fabricante</Label>
+                  <Input
+                    id="grupo-marca"
+                    name="marca"
+                    maxLength={200}
+                    defaultValue={org.proposta_grupo_marca ?? ""}
+                    disabled={!ehDono}
+                    data-testid="grupo-marca"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="grupo-modelo">Modelo/Versão</Label>
+                  <Input
+                    id="grupo-modelo"
+                    name="modelo"
+                    maxLength={200}
+                    defaultValue={org.proposta_grupo_modelo ?? ""}
+                    disabled={!ehDono}
+                    data-testid="grupo-modelo"
+                  />
+                  <p className="text-xs text-muted-foreground">Em branco: repete a marca.</p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Sem padrão definido, o botão “Completar o grupo” não aparece. Deixe os três campos em branco para apagar.
+              </p>
             </FormularioAcao>
           </CardContent>
         </Card>

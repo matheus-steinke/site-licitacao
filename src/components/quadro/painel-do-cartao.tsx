@@ -277,6 +277,29 @@ export function PainelDoCartao({
               </div>
             </div>
 
+            <section className="border-t px-4 py-4" aria-labelledby="painel-proposta-titulo" data-testid="painel-proposta">
+              <h3 id="painel-proposta-titulo" className="mb-2 text-xs font-medium text-muted-foreground">
+                Proposta
+              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm">
+                  {cartao.proposta ? (
+                    <>
+                      <span className="font-medium">{cartao.proposta.situacao === "pronta" ? "Pronta" : "Rascunho"}</span>
+                      {" · "}
+                      {cartao.proposta.itens === 1 ? "1 item" : `${cartao.proposta.itens} itens`}
+                      {cartao.proposta.itens > 0 ? ` · ${formatarMoeda(cartao.proposta.valorTotal)}` : ""}
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">Ainda não preparada.</span>
+                  )}
+                </p>
+                <Link href={`/quadro/${cartao.id}/proposta`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                  {cartao.proposta ? "Abrir proposta" : "Preparar proposta"}
+                </Link>
+              </div>
+            </section>
+
             <section className="border-t px-4 py-4" aria-labelledby="painel-chat-titulo">
               <h3 id="painel-chat-titulo" className="mb-2 text-xs font-medium text-muted-foreground">
                 Chat do pregão

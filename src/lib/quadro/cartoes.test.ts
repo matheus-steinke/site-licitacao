@@ -20,7 +20,7 @@ function cartao(parcial: Partial<CartaoDoQuadro> = {}): CartaoDoQuadro {
     codigo: "PE 780/2026", orgao: "Secretaria de Estado da Saúde", modalidade: "Pregão - Eletrônico", numeroCompra: "780",
     uf: "SC", municipio: "Florianópolis", objeto: "Aquisição de cateteres e sondas", dataDisputa: "2026-12-21T11:00:00Z",
     situacaoId: 1, controlePncp: "82951351000142-1-000780/2026", itensCompativeis: 2,
-    linkPncp: null, linkDoPortal: null, linkDaPasta: null, ...parcial,
+    linkPncp: null, linkDoPortal: null, linkDaPasta: null, proposta: null, ...parcial,
   };
 }
 

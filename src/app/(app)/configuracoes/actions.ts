@@ -17,6 +17,7 @@ import {
   salvarUfs,
   valoresEmpresa,
 } from "@/lib/organizacao-acoes";
+import { lerValorDaProposta } from "@/lib/proposta/conferir";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 const SEM_PERMISSAO = "Só o responsável pela empresa pode fazer isso.";
@@ -92,6 +93,49 @@ export async function atualizarLimitesDaTriagem(
   }
   refresh();
   return { mensagem: "Limites salvos. As oportunidades são recalculadas na próxima vez que você abrir a tela." };
+}
+
+/**
+ * Padrão para cotar o item de um grupo que a empresa não fornece (só o responsável).
+ * Tudo em branco apaga o padrão.
+ */
+export async function atualizarPadraoDaProposta(
+  _anterior: EstadoFormulario,
+  formData: FormData,
+): Promise<EstadoFormulario> {
+  const valores = {
+    valor: String(formData.get("valor") ?? "").slice(0, 40),
+    marca: String(formData.get("marca") ?? "").slice(0, 400),
+    modelo: String(formData.get("modelo") ?? "").slice(0, 400),
+  };
+  const marca = valores.marca.trim();
+  const modelo = valores.modelo.trim();
+  const lido = lerValorDaProposta(valores.valor);
+  if ("erro" in lido) return { erro: lido.erro, valores };
+  const apagar = lido.valor === null && marca === "" && modelo === "";
+  if (!apagar) {
+    if (lido.valor === null || lido.valor <= 0) return { erro: "Informe o valor padrão (maior que zero).", valores };
+    if (marca === "") return { erro: "Informe a marca/fabricante padrão.", valores };
+    if (marca.length > 200 || modelo.length > 200) return { erro: "Marca e modelo: até 200 letras cada.", valores };
+  }
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { erro: SEM_PERMISSAO, valores };
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase
+    .from("organizacoes")
+    .update({
+      proposta_grupo_valor: apagar ? null : lido.valor,
+      proposta_grupo_marca: apagar ? null : marca,
+      proposta_grupo_modelo: apagar || modelo === "" ? null : modelo,
+    })
+    .eq("id", atual.org.id);
+  if (error) {
+    console.error("[configuracoes] padrão da proposta:", error.message);
+    return { erro: FALHA, valores };
+  }
+  refresh();
+  return { mensagem: apagar ? "Padrão apagado." : "Padrão salvo. Vale para os itens incluídos daqui em diante." };
 }
 
 /** Palavras-chave que geram alerta "importante" no chat do pregão (só o responsável). */

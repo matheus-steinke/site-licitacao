@@ -46,6 +46,8 @@ export type CartaoDoQuadro = {
   linkDoPortal: string | null;
   /** Pasta da licitação no Google Drive, quando a integração criou. */
   linkDaPasta: string | null;
+  /** A proposta preparada no site, quando existe: quantos itens entram e quanto somam. */
+  proposta: { situacao: "rascunho" | "pronta"; itens: number; valorTotal: number } | null;
 };
 
 export type Filtros = { busca: string; responsavelId: string; soVencidas: boolean };

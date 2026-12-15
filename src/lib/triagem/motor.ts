@@ -13,6 +13,7 @@ import {
 import type { ConfiguracaoDaNota } from "../nota/configuracao";
 import { avaliarItem, calcularNota, itemConta, type Faixa, type ItemParaNota, type NotaDaLicitacao } from "../nota/nota";
 import { lerRegras } from "../nota/segmentos";
+import { extrairLote } from "./lote";
 import { compararMedidas, extrairMedidas, normalizarParaMedidas, type MedidasExtraidas } from "./medidas";
 import { FRACAS, marcasDoCatalogo, prepararProduto, type ProdutoBruto, type ProdutoPreparado } from "./produto";
 
@@ -454,14 +455,7 @@ function comparar(a: Candidato, b: Candidato): number {
 // Lote, ME/EPP e alertas por palavra
 // ---------------------------------------------------------------------------
 
-/** "LOTE 1 - ...", "Lote 001: ...", "GRUPO 2 - ...", "(L3) ..." no começo da descrição. */
-const LOTE =
-  /^\s*(?:[[(]\s*(?:lote|grupo|l|g)\s*[-.:]?\s*0*(\d{1,4})\s*[\])]|(?:lote|grupo)\s*(?:n[°º.]?\s*)?[-.:]?\s*0*(\d{1,4})\s*[-–—:.)])/i;
-
-export function extrairLote(descricao: string): string | null {
-  const achado = LOTE.exec(descricao);
-  return achado ? (achado[1] ?? achado[2]) : null;
-}
+export { extrairLote };
 
 const ME_EPP = String.raw`(?:mei\b|me\b|me\s*\/\s*epp|microempresas?|epp\b|empresas? de pequeno porte)`;
 const EXCLUSIVO_ME_EPP = new RegExp(
