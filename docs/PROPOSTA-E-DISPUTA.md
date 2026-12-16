@@ -1,10 +1,13 @@
 # Proposta e disputa no Compras.gov.br (etapa 13)
 
 Plano aprovado pelo dono do projeto em 15/12/2026. A parte **13.1 (proposta no site) está
-pronta**: é a única que não depende do portal. A validação (13.0) leu as telas de proposta e
-os textos oficiais em 16/12/2026 e **não confirmou o robô oficial** de lances; falta ver um
-item em disputa. O resultado está na seção "Validação 13.0" e o mapa das telas em
-[`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md).
+pronta**, e a **13.2 (extensão: ligar, mostrar e conferir) também**, testada pelo dono do
+projeto num pregão real em 16/12/2026. A validação (13.0) leu as telas de proposta e os
+textos oficiais em 16/12/2026 e concluiu que **o portal não tem o robô oficial de lances**:
+não há campo de valor final mínimo nem de lance automático, nem na proposta nem na disputa
+(a parte da disputa foi conferida no portal pelo dono do projeto). Lance automático, se
+houver, só por robô próprio (13.5), com plano e aprovação próprios. O resultado está na
+seção "Validação 13.0" e o mapa das telas em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md).
 
 Esta etapa cobre só o **Compras.gov.br**. O Licitações-e (parte 11.5 do monitoramento) ficou
 de fora por enquanto, por decisão do dono do projeto na mesma data.
@@ -47,7 +50,7 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
 | Pergunta | Resposta |
 |---|---|
 | Como é a tela de cadastro de proposta | Por item: quantidade ofertada, valor unitário (4 casas), marca/fabricante (até **50** caracteres) e modelo/versão (até **50**). Os campos têm identificadores estáveis (`data-test`) |
-| Onde fica o valor final mínimo | **Não existe na tela de proposta.** Não foi visto em nenhuma tela. Falta ver um item em disputa |
+| Onde fica o valor final mínimo | **Não existe.** Não está na tela de proposta nem na de disputa, e não há lance automático (disputa conferida no portal pelo dono do projeto, informado em 16/12/2026) |
 | O piso pode mudar durante a disputa | Pela norma, sim (art. 19, § 1º). Na tela, não visto |
 | O portal aceita importar a proposta por planilha | **Não.** Não há importação nem campo de arquivo |
 | A gravação | **Item a item**, pelo botão Salvar de cada item. Não existe "enviar tudo". A proposta salva já vale e pode ser editada até o prazo |
@@ -56,18 +59,20 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
 | Tempo mínimo entre lances | A norma não prevê. A tela mostra "Intervalo mínimo entre Lances" em percentual do valor. Com item em disputa, não visto |
 | Funciona com uma extensão preenchendo | Não testado (nada foi digitado). O preenchimento por teclado, que o dono do projeto já usa, funciona; por programa, o campo de valor tem máscara e precisa de teste |
 
-### O robô oficial não foi confirmado
+### O robô oficial não existe no portal
 
 - A tela de proposta **não tem** campo de valor final mínimo.
 - O [manual oficial do fornecedor](https://www.gov.br/compras/pt-br/acesso-a-informacao/manuais/manual-fase-externa/in-no-73-de-2022-manuais-do-criterio-menor-preco-ou-maior-desconto/Manual_PregoEletrnicofornecedorversao1ajustes.pdf)
   (arquivo de novembro de 2022) diz, no item 5.3: "A possibilidade de parametrização de lances
   prevista no art. 19 da IN SEGES/ME n.º 73, de 2022, ainda será implementada em breve no
   sistema." Não foi encontrada, no site do Compras.gov.br, notícia de que a função entrou.
-- O que falta para fechar: olhar um item **em disputa** e ver se existe ali algum campo de
-  valor final mínimo ou de lance automático.
-- Consequência: a decisão 1 ("o robô oficial é o motor dos lances") fica **sem base** até essa
-  conferência. Se o campo não existir, lance automático só com robô próprio (parte 13.5), que
-  tem plano e aprovação próprios. A decisão é do dono do projeto.
+- **Fechado em 16/12/2026:** o dono do projeto conferiu no portal e informou que **não
+  existe campo de valor final mínimo nem lance automático** na disputa.
+- Consequência: a decisão 1 ("o robô oficial é o motor dos lances") **deixa de valer**. Os
+  lances são dados pela pessoa na sala de disputa. Lance automático só com robô próprio
+  (parte 13.5), que tem plano e aprovação próprios.
+- O **valor final mínimo** continua na proposta do site: é o piso da empresa para cada item,
+  serve de referência para quem dá o lance e será o limite do robô próprio, se ele vier.
 
 ### O que a validação muda no desenho
 
@@ -92,13 +97,16 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
   lido proíbe. O risco que resta é o campo de valor aceitar o preenchimento por programa, que
   se testa na 13.3 sem salvar (preencher e "Desfazer alterações"), com o dono do projeto
   olhando.
-- **Disputa (13.4 e 13.5): esperar** a leitura de um item em disputa. Sem o robô oficial, o
-  que foi aprovado para a disputa precisa ser decidido de novo.
+- **Disputa (13.4 e 13.5):** sem o robô oficial, a 13.4 passa a ser acompanhar a sala com os
+  lances dados pela pessoa, e o lance automático depende da 13.5. As duas precisam antes do
+  mapa da sala com um **item em disputa** (posição, cronômetro, campo e botão de lance), que
+  ainda não foi lido.
 
-### Ainda falta para encerrar a 13.0
+### Ainda falta
 
-- Ler a sala com um item **em disputa**: posição, cronômetro, campo e botão de lance, como a
-  lista se atualiza e se existe valor final mínimo.
+- **Para a 13.4 e a 13.5** (não para a proposta): o mapa da sala com um item **em disputa**:
+  posição, cronômetro, campo e botão de lance e como a lista se atualiza. A pergunta do valor
+  final mínimo está respondida (não existe).
 - O termo de uso da **conta gov.br** (a página pública não abre por acesso automático, que é
   barrado pela proteção do site) e algum termo aceito na área logada, se existir. O conjunto é
   mostrado ao dono do projeto antes da 13.3.
@@ -174,17 +182,18 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 
 | Parte | O que entrega |
 |---|---|
-| 13.0 Validação (**feita em parte**; falta o item em disputa e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
+| 13.0 Validação (**feita**: sem robô oficial no portal; ficaram para depois o mapa da sala em disputa, que só a 13.4 e a 13.5 usam, e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
-| 13.2 Extensão: ligar e mostrar (**plano aprovado em 16/12/2026; entregas 1 e 2 prontas**) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
+| 13.2 Extensão: ligar e mostrar (**pronta**; testada pelo dono do projeto num pregão real em 16/12/2026) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br, mostra a proposta preparada ao lado e confere com a tela, só lendo |
 | 13.3 Preenchimento assistido | A extensão preenche os campos da proposta e marca as declarações conforme o padrão da empresa; a pessoa revisa e clica em Salvar de cada item. O site registra o que foi preenchido |
-| 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são do robô oficial |
-| 13.5 Robô próprio | Só se a 13.4 mostrar necessidade. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
+| 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são dados pela pessoa (o portal não tem robô oficial) |
+| 13.5 Robô próprio | É o único caminho para lance automático. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
 ## Decisões aprovadas (15/12/2026)
 
 1. O **robô oficial** do Compras.gov.br (valor final mínimo) é o motor dos lances. Robô
-   próprio fica para depois, se for preciso.
+   próprio fica para depois, se for preciso. **Deixou de valer em 16/12/2026:** o portal não
+   tem o robô oficial (seção "Validação 13.0").
 2. **A pessoa clica no envio final** da proposta, pelo menos no começo.
 3. A extensão é feita só para **Chrome e Edge**.
 4. **Instalação privada** no começo; a extensão não é publicada na loja do Chrome.
@@ -330,7 +339,7 @@ padrão só fica guardado.
 |---|---|---|
 | 1 | Banco, ligação por código, bloco em Configurações, padrão das declarações e aviso de 50 caracteres | Pronta em 16/12/2026 |
 | 2 | Extensão: ligar com o código, reconhecer o pregão e mostrar a proposta; baixar e instalar pela tela de Configurações | Pronta em 16/12/2026 (versão 0.1.0) |
-| 3 | Comparação item a item com a tela do portal | Pronta em 16/12/2026 (versão 0.2.0), testada com uma imitação da tela. **Falta o teste com um pregão de verdade**, que é do dono do projeto |
+| 3 | Comparação item a item com a tela do portal | Pronta em 16/12/2026 (versão 0.2.0), testada com uma imitação da tela e, no mesmo dia, pelo dono do projeto num pregão real ("deu tudo certo") |
 
 **Fora da 13.2:** preencher campos, clicar em Salvar, disputa, robô próprio, publicação na
 loja e outros navegadores. O valor final mínimo (piso) não é enviado à extensão nesta parte.
@@ -397,9 +406,9 @@ loja e outros navegadores. O valor final mínimo (piso) não é enviado à exten
   nunca aparece "não está nesta página" quando há cartão sem reconhecer.
 - Continua sem digitar, clicar, rolar a página ou chamar o portal. Para ler a página a
   extensão passou a pedir a permissão `scripting`, que só vale no endereço do portal.
-- **Limite conhecido:** a leitura foi feita a partir do mapa das telas de 16/12/2026 e
-  testada numa imitação. Pregão com itens em **grupo** e mudanças de tela do portal podem
-  fazer a conferência dizer "não reconheci"; só o teste num pregão real confirma.
+- **Limite conhecido:** a leitura foi feita a partir do mapa das telas de 16/12/2026. O
+  dono do projeto testou num pregão real no mesmo dia e funcionou. Pregão com itens em
+  **grupo** e mudanças de tela do portal podem fazer a conferência dizer "não reconheci".
 
 **Como foi testada.** Testes das peças (endereço, formatos, conversa com o serviço, manifesto)
 e do serviço em `src/lib/extensao/`; as funções do banco em `supabase/tests/rls_n_extensao.sql`.
@@ -413,7 +422,8 @@ A conferência (0.2.0) tem testes da leitura da tela e da comparação em
 fechados e abertos, digitar sem salvar, salvar, cartão sem reconhecer, tela sem itens, troca
 para a disputa; o teste confere que a página do portal fica idêntica depois das leituras, que
 a extensão não faz nenhuma chamada ao portal e que os pedidos ao site levam só ação, compra
-e versão. Falta o teste com um pregão de verdade, que é do dono do projeto.
+e versão. O dono do projeto testou a extensão num pregão de verdade em 16/12/2026 e
+informou que funcionou.
 
 ## Regras que valem para a etapa toda
 

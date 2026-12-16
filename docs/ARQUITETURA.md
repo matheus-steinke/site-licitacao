@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0; falta o teste do dono com um pregão real); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -940,6 +940,19 @@ decisões técnicas.
     - **Teste.** `tela.test.ts` roda a leitura num DOM simulado (happy-dom, só nesse
       arquivo) sobre `imitacao-do-portal.ts`. A heurística ainda **não foi vista no portal
       real**: pregão com itens em grupo e mudanças de tela podem cair em "não reconheci".
+
+173. **Sem robô oficial no Compras.gov.br (16/12/2026).** O dono do projeto conferiu no
+    portal e informou que a disputa não tem campo de valor final mínimo nem lance
+    automático; a tela de proposta também não tem (13.0) e o manual oficial diz que a função
+    "ainda será implementada".
+    - A decisão 1 de 15/12/2026 ("o robô oficial é o motor dos lances") deixa de valer.
+    - Os lances são dados pela pessoa. A 13.4 (acompanhar a disputa) não conta com lance
+      automático; a 13.5 (robô próprio) é o único caminho para isso e continua dependendo de
+      plano e aprovação próprios.
+    - O valor final mínimo continua na proposta do site como o piso da empresa por item. Ele
+      continua sem ir para a extensão enquanto nenhuma parte precisar dele.
+    - A 13.4 e a 13.5 precisam antes do mapa da sala com um item em disputa (posição,
+      cronômetro, campo e botão de lance), que ainda não foi lido.
 
 ## Medição da nota por segmento (15/12/2026)
 

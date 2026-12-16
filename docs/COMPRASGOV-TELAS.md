@@ -118,9 +118,11 @@ Rota `/seguro/fornecedor/disputa?compra=<código>`.
   ("Não informado" ou "Sigiloso"), **"Intervalo mínimo entre Lances"** (visto em percentual),
   tratamento diferenciado.
 - 10 por página.
-- **Não visto (não havia item em disputa):** posição (ganhando ou perdendo), cronômetro, campo
-  e botão de lance, mensagem de erro de intervalo, como a lista se atualiza durante a disputa
-  e **onde fica o valor final mínimo**, se existir.
+- **Valor final mínimo e lance automático: não existem** na disputa. Conferido no portal pelo
+  dono do projeto e informado em 16/12/2026.
+- **Não visto (não havia item em disputa na leitura):** posição (ganhando ou perdendo),
+  cronômetro, campo e botão de lance, mensagem de erro de intervalo e como a lista se
+  atualiza durante a disputa. Faz falta para as partes 13.4 e 13.5.
 
 ## Mensagens
 
