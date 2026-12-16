@@ -16,6 +16,7 @@ import {
 } from "@/app/(app)/quadro/[id]/proposta/actions";
 import { EscolherProduto, IncluirItens, type ModoDeInclusao } from "@/components/proposta/dialogos";
 import { FichaDoItem, type CamposDoItem } from "@/components/proposta/ficha-do-item";
+import { PlanilhaDaProposta } from "@/components/proposta/planilha";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { DadosDaProposta } from "@/lib/dados/proposta";
@@ -48,6 +49,7 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
       ? atuais.filter((item) => item.numero !== mudanca.numero)
       : atuais.map((item) => (item.numero === mudanca.numero ? { ...item, ...mudanca.campos } : item)),
   );
+  const pronta = proposta?.situacao === "pronta";
   const [, iniciar] = useTransition();
   const [salvando, setSalvando] = useState<Set<number>>(new Set());
   const [ocupado, setOcupado] = useState(false);
@@ -66,7 +68,6 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
   const produtos = useMemo(() => new Map(dados.produtos.map((produto) => [produto.id, produto])), [dados.produtos]);
   const conferencia = useMemo(() => conferirProposta(itens, contexto), [itens, contexto]);
 
-  const pronta = proposta?.situacao === "pronta";
   const itemDoProduto = produtoPara === null ? null : (itens.find((item) => item.numero === produtoPara) ?? null);
 
   const marcar = (numero: number, ativo: boolean) =>
@@ -140,6 +141,12 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
             <ExternalLink aria-hidden />
           </a>
         ) : null}
+        <PlanilhaDaProposta
+          oportunidadeId={licitacao.oportunidadeId}
+          temProposta={proposta !== null}
+          podeImportar={!pronta}
+          semEdital={dados.edital === null}
+        />
       </div>
     </header>
   );
@@ -157,6 +164,10 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
               : `A triagem casou ${plural(compativeis, "item compatível", "itens compatíveis")} com o seu catálogo${
                   aVerificar > 0 ? ` e ${plural(aVerificar, "item a verificar", "itens a verificar")}` : ""
                 }. Os compatíveis entram marcados, com o preço e o lance mínimo do catálogo; os a verificar entram desmarcados, para você conferir no edital.`}
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Prefere planilha? Use “Baixar planilha” aqui em cima, preencha o ID do produto nos itens que entram e traga de volta com “Importar
+            planilha”.
           </p>
           <p className="mt-2 text-sm text-muted-foreground">
             A proposta fica guardada aqui no site, para a sua equipe conferir. Nada é enviado ao portal.
@@ -257,6 +268,12 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
         </div>
       </section>
 
+      {proposta.planilha ? (
+        <p className="mb-2 text-sm text-muted-foreground" data-testid="ultima-planilha">
+          Última planilha importada: {proposta.planilha.arquivo ?? "sem nome"}, em {formatarDataHora(proposta.planilha.em)}
+          {proposta.planilha.por ? `, por ${proposta.planilha.por}` : ""}.
+        </p>
+      ) : null}
       <p className="mb-4 text-sm text-muted-foreground">
         A proposta fica guardada aqui no site: nada é enviado ao portal. O PNCP não informa os grupos (lotes) do edital; o site só reconhece o
         grupo quando a descrição do item começa pelo lote. Confira no edital se algum item faz parte de um grupo.

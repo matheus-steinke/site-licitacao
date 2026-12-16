@@ -4,7 +4,7 @@
 
 import { extrairLote } from "../triagem/lote";
 
-export type OrigemDoItem = "triagem" | "manual" | "grupo";
+export type OrigemDoItem = "triagem" | "manual" | "grupo" | "planilha";
 
 export type ItemDaProposta = {
   numero: number;

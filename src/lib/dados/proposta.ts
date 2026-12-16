@@ -3,6 +3,7 @@ import "server-only";
 import { limparBusca, palavrasDaBusca } from "@/lib/dados/catalogo";
 import { numeroComAno, siglaDaModalidade } from "@/lib/integracoes/conteudo";
 import type { ItemDaProposta, ItemDoEdital, OrigemDoItem } from "@/lib/proposta/conferir";
+import type { ItemDoEditalParaPlanilha, SugestaoDaTriagem } from "@/lib/proposta/planilha";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/tipos";
 import { extrairLote } from "@/lib/triagem/lote";
@@ -49,6 +50,8 @@ export type DadosDaProposta = {
     prontaEm: string | null;
     prontaPor: string | null;
     atualizadoEm: string;
+    /** A última planilha que substituiu a proposta. */
+    planilha: { em: string; por: string | null; arquivo: string | null } | null;
   } | null;
   itens: ItemDaProposta[];
   /** Sem proposta ainda: quantos itens a triagem casou com o catálogo. */
@@ -121,7 +124,10 @@ export async function carregarProposta(
       .eq("org_id", org.id)
       .eq("id", oportunidadeId)
       .maybeSingle(),
-    supabase.from("propostas").select("id, situacao, pronta_em, pronta_por, atualizado_em").eq("org_id", org.id).eq("oportunidade_id", oportunidadeId).maybeSingle(),
+    supabase
+      .from("propostas")
+      .select("id, situacao, pronta_em, pronta_por, atualizado_em, planilha_em, planilha_por, planilha_arquivo")
+      .eq("org_id", org.id).eq("oportunidade_id", oportunidadeId).maybeSingle(),
     supabase.from("oportunidade_itens").select("nivel").eq("org_id", org.id).eq("oportunidade_id", oportunidadeId),
   ]);
   const erro = cartao.error ?? proposta.error ?? sugeridos.error;
@@ -145,7 +151,8 @@ export async function carregarProposta(
   const produtoIds = [...new Set(itens.flatMap((item) => (item.produtoId ? [item.produtoId] : [])))];
   const editalGuardado = !compra.data?.itens_removidos_em && (total.count ?? 0) > 0;
 
-  const [atuais, produtos, quemMarcou] = await Promise.all([
+  const pessoas = [...new Set([proposta.data?.pronta_por, proposta.data?.planilha_por].flatMap((id) => (id ? [id] : [])))];
+  const [atuais, produtos, membros] = await Promise.all([
     editalGuardado && numeros.length > 0
       ? supabase
           .from("compra_itens")
@@ -157,12 +164,16 @@ export async function carregarProposta(
     produtoIds.length > 0
       ? supabase.from("produtos").select(COLUNAS_DO_PRODUTO).eq("org_id", org.id).in("id", produtoIds)
       : Promise.resolve({ data: [], error: null }),
-    proposta.data?.pronta_por
-      ? supabase.from("membros").select("nome, email").eq("org_id", org.id).eq("user_id", proposta.data.pronta_por).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+    pessoas.length > 0
+      ? supabase.from("membros").select("user_id, nome, email").eq("org_id", org.id).in("user_id", pessoas)
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  const erro3 = atuais.error ?? produtos.error ?? quemMarcou.error;
+  const erro3 = atuais.error ?? produtos.error ?? membros.error;
   if (erro3) throw new Error(`Falha ao conferir a proposta: ${erro3.message}`);
+  const nomeDe = (userId: string | null) => {
+    const membro = userId ? (membros.data ?? []).find((m) => m.user_id === userId) : undefined;
+    return membro ? (membro.nome ?? membro.email) : null;
+  };
 
   // Lotes: só os itens cuja descrição começa por "lote", "grupo" ou parêntese/colchete.
   const lotes: [number, string][] = [];
@@ -202,8 +213,11 @@ export async function carregarProposta(
           id: proposta.data.id,
           situacao: proposta.data.situacao === "pronta" ? "pronta" : "rascunho",
           prontaEm: proposta.data.pronta_em,
-          prontaPor: quemMarcou.data ? (quemMarcou.data.nome ?? quemMarcou.data.email) : null,
+          prontaPor: nomeDe(proposta.data.pronta_por),
           atualizadoEm: proposta.data.atualizado_em,
+          planilha: proposta.data.planilha_em
+            ? { em: proposta.data.planilha_em, por: nomeDe(proposta.data.planilha_por), arquivo: proposta.data.planilha_arquivo }
+            : null,
         }
       : null,
     itens,
@@ -225,6 +239,139 @@ export async function carregarProposta(
       org.proposta_grupo_valor !== null && org.proposta_grupo_marca !== null
         ? { valor: Number(org.proposta_grupo_valor), marca: org.proposta_grupo_marca, modelo: org.proposta_grupo_modelo }
         : null,
+  };
+}
+
+/** O que a planilha da proposta precisa: o edital inteiro, o catálogo inteiro e a proposta de hoje. */
+export type DadosParaPlanilha = {
+  /** "PE 90012/2026". */
+  codigo: string;
+  edital: ItemDoEditalParaPlanilha[];
+  /** Só quando pedido (para a planilha de baixar). */
+  sugestoes: SugestaoDaTriagem[];
+  proposta: { id: string; situacao: "rascunho" | "pronta" } | null;
+  itens: ItemDaProposta[];
+  produtos: ProdutoDaProposta[];
+  empresaMeEpp: boolean;
+};
+
+/** Teto de páginas de 1.000 linhas ao ler o edital ou o catálogo inteiros. */
+const MAXIMO_DE_PAGINAS = 50;
+
+/**
+ * Carrega o edital, o catálogo e a proposta para baixar ou importar a planilha.
+ * null quando a licitação não está no quadro da empresa.
+ */
+export async function carregarParaPlanilha(
+  org: Pick<Tables<"organizacoes">, "id" | "porte">,
+  oportunidadeId: string,
+  opcoes: { comSugestoes: boolean },
+): Promise<DadosParaPlanilha | null> {
+  const supabase = await criarClienteServidor();
+  const [cartao, proposta] = await Promise.all([
+    supabase
+      .from("quadro_cartoes")
+      .select("id, compra_id, modalidade_nome, numero_compra, ano")
+      .eq("org_id", org.id)
+      .eq("id", oportunidadeId)
+      .maybeSingle(),
+    supabase.from("propostas").select("id, situacao").eq("org_id", org.id).eq("oportunidade_id", oportunidadeId).maybeSingle(),
+  ]);
+  const erro = cartao.error ?? proposta.error;
+  if (erro) throw new Error(`Falha ao carregar a licitação: ${erro.message}`);
+  const c = cartao.data;
+  if (!c?.id || !c.compra_id) return null;
+  const compraId = c.compra_id;
+
+  const lerEdital = async () => {
+    const itens: (ItemDoEditalParaPlanilha & { id: string })[] = [];
+    for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
+      const { data, error } = await supabase
+        .from("compra_itens")
+        .select("id, numero_item, descricao, unidade, quantidade, valor_unitario_estimado, exclusivo_me_epp")
+        .eq("compra_id", compraId)
+        .order("numero_item")
+        .range(pagina * PAGINA, (pagina + 1) * PAGINA - 1);
+      if (error) throw new Error(`Falha ao ler os itens do edital: ${error.message}`);
+      for (const l of data) {
+        itens.push({
+          id: l.id,
+          numero: l.numero_item,
+          descricao: l.descricao,
+          unidade: l.unidade,
+          quantidade: numero(l.quantidade),
+          valorEstimado: numero(l.valor_unitario_estimado),
+          exclusivoMeEpp: l.exclusivo_me_epp,
+        });
+      }
+      if (data.length < PAGINA) break;
+    }
+    return itens;
+  };
+  const lerCatalogo = async () => {
+    const produtos: ProdutoDaProposta[] = [];
+    for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
+      const { data, error } = await supabase
+        .from("produtos")
+        .select(COLUNAS_DO_PRODUTO)
+        .eq("org_id", org.id)
+        .order("codigo")
+        .range(pagina * PAGINA, (pagina + 1) * PAGINA - 1);
+      if (error) throw new Error(`Falha ao ler o catálogo: ${error.message}`);
+      produtos.push(...data.map(produtoDaLinha));
+      if (data.length < PAGINA) break;
+    }
+    return produtos;
+  };
+  const lerSugestoes = async () => {
+    if (!opcoes.comSugestoes) return [];
+    const { data, error } = await supabase
+      .from("oportunidade_itens")
+      .select("item_id, nivel, produto_id")
+      .eq("org_id", org.id)
+      .eq("oportunidade_id", oportunidadeId)
+      .limit(5000);
+    if (error) throw new Error(`Falha ao ler as sugestões da triagem: ${error.message}`);
+    return data;
+  };
+  const lerProposta = async () => {
+    if (!proposta.data) return [];
+    const { data, error } = await supabase.from("proposta_itens").select("*").eq("proposta_id", proposta.data.id).order("numero_item").limit(5000);
+    if (error) throw new Error(`Falha ao ler a proposta: ${error.message}`);
+    return data.map(itemDaLinha);
+  };
+
+  const [compra, edital, produtos, sugeridos, itens] = await Promise.all([
+    supabase.from("compras").select("itens_removidos_em").eq("id", compraId).maybeSingle(),
+    lerEdital(),
+    lerCatalogo(),
+    lerSugestoes(),
+    lerProposta(),
+  ]);
+  if (compra.error) throw new Error(`Falha ao carregar a licitação: ${compra.error.message}`);
+
+  const numeroDoItem = new Map(edital.map((item) => [item.id, item.numero]));
+  return {
+    codigo: `${siglaDaModalidade(c.modalidade_nome ?? "")} ${numeroComAno(c.numero_compra, c.ano ?? new Date().getFullYear(), "/")}`,
+    // Depois da retenção os itens do edital somem: a planilha não tem de onde sair.
+    edital: compra.data?.itens_removidos_em
+      ? []
+      : edital.map((item) => ({
+          numero: item.numero,
+          descricao: item.descricao,
+          unidade: item.unidade,
+          quantidade: item.quantidade,
+          valorEstimado: item.valorEstimado,
+          exclusivoMeEpp: item.exclusivoMeEpp,
+        })),
+    sugestoes: sugeridos.flatMap((s) => {
+      const n = numeroDoItem.get(s.item_id);
+      return n === undefined ? [] : [{ numero: n, nivel: s.nivel === "compativel" ? ("compativel" as const) : ("verificar" as const), produtoId: s.produto_id }];
+    }),
+    proposta: proposta.data ? { id: proposta.data.id, situacao: proposta.data.situacao === "pronta" ? "pronta" : "rascunho" } : null,
+    itens,
+    produtos,
+    empresaMeEpp: org.porte === "me_epp",
   };
 }
 

@@ -127,6 +127,7 @@ function CampoDeNumero({
 const ROTULO_DA_ORIGEM: Record<string, string> = {
   manual: "Incluído à mão",
   grupo: "Completa o grupo (não fornecemos)",
+  planilha: "Veio da planilha",
 };
 
 /** A ficha de um item da proposta, com os mesmos campos que o portal pede. */

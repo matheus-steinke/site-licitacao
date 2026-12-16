@@ -6,10 +6,19 @@ import { z } from "zod";
 import {
   buscarItensDoEdital,
   buscarProdutosParaProposta,
+  carregarParaPlanilha,
   type ItemParaIncluir,
   type ProdutoDaProposta,
 } from "@/lib/dados/proposta";
 import { obterOrganizacao } from "@/lib/organizacao";
+import {
+  conferirPlanilha,
+  LIMITE_DE_LINHAS,
+  montarLinhasParaBaixar,
+  nomeDoArquivoDaPlanilha,
+  type ConferenciaDaPlanilha,
+  type LinhaParaBaixar,
+} from "@/lib/proposta/planilha";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/tipos";
 
@@ -22,7 +31,7 @@ export type ResultadoDaProposta = { ok: true } | { ok: false; erro: string };
 /** As mensagens das funções do banco já são para o usuário; o resto vira um aviso genérico. */
 function traduzir(mensagem: string, contexto: string): string {
   if (
-    /não encontrad|Só licitações aprovadas|Reabra a proposta|pelo menos um item|Faltam dados|Defina em Configurações|maior que zero|negativo|Itens demais/i.test(
+    /não encontrad|Só licitações aprovadas|Reabra a proposta|pelo menos um item|Faltam dados|Defina em Configurações|maior que zero|negativo|Itens demais|nenhum item para a proposta|item repetido/i.test(
       mensagem,
     )
   ) {
@@ -187,4 +196,140 @@ export async function procurarProdutos(
     console.error("[proposta] buscar produtos:", erro);
     return { ok: false, erro: "Não foi possível buscar no catálogo. Tente de novo." };
   }
+}
+
+const SEM_EDITAL = "Os itens deste edital não estão mais guardados no site, então não dá para usar a planilha nesta licitação.";
+const NAO_ESTA_NO_QUADRO = "Licitação não encontrada no quadro da empresa.";
+
+/** As linhas da planilha para baixar: os itens do edital, com a proposta de hoje (ou a sugestão da triagem). */
+export async function baixarPlanilhaDaProposta(
+  oportunidadeId: string,
+): Promise<{ ok: true; nome: string; linhas: LinhaParaBaixar[] } | { ok: false; erro: string }> {
+  const id = z.uuid().safeParse(oportunidadeId);
+  if (!id.success) return { ok: false, erro: INVALIDO };
+  const atual = await obterOrganizacao();
+  if (!atual) return { ok: false, erro: SEM_EMPRESA };
+  try {
+    const dados = await carregarParaPlanilha(atual.org, id.data, { comSugestoes: true });
+    if (!dados) return { ok: false, erro: NAO_ESTA_NO_QUADRO };
+    if (dados.edital.length === 0) return { ok: false, erro: SEM_EDITAL };
+    return {
+      ok: true,
+      nome: nomeDoArquivoDaPlanilha(dados.codigo),
+      linhas: montarLinhasParaBaixar({
+        edital: dados.edital,
+        sugestoes: dados.sugestoes,
+        proposta: dados.proposta ? dados.itens : null,
+        produtos: dados.produtos,
+        empresaMeEpp: dados.empresaMeEpp,
+      }),
+    };
+  } catch (erro) {
+    console.error("[proposta] baixar planilha:", erro);
+    return { ok: false, erro: "Não foi possível montar a planilha. Tente de novo em instantes." };
+  }
+}
+
+const celula = z.union([z.string().max(300), z.number(), z.null()]);
+const planilha = z.object({
+  oportunidadeId: z.uuid(),
+  linhas: z
+    .array(
+      z.object({
+        linha: z.number().int().min(1).max(5_000_000),
+        item: celula,
+        produto: celula,
+        marca: celula,
+        modelo: celula,
+        quantidade: celula,
+        valor: celula,
+        minimo: celula,
+      }),
+    )
+    .min(1)
+    .max(LIMITE_DE_LINHAS),
+});
+
+type PlanilhaConferida = { ok: true; conferencia: ConferenciaDaPlanilha; pronta: boolean } | { ok: false; erro: string };
+
+async function conferir(dados: z.output<typeof planilha>): Promise<PlanilhaConferida> {
+  const atual = await obterOrganizacao();
+  if (!atual) return { ok: false, erro: SEM_EMPRESA };
+  const contexto = await carregarParaPlanilha(atual.org, dados.oportunidadeId, { comSugestoes: false });
+  if (!contexto) return { ok: false, erro: NAO_ESTA_NO_QUADRO };
+  if (contexto.edital.length === 0) return { ok: false, erro: SEM_EDITAL };
+  return {
+    ok: true,
+    pronta: contexto.proposta?.situacao === "pronta",
+    conferencia: conferirPlanilha(dados.linhas, {
+      edital: new Map(contexto.edital.map((item) => [item.numero, { quantidade: item.quantidade }])),
+      produtos: contexto.produtos,
+      proposta: contexto.itens,
+    }),
+  };
+}
+
+const PRONTA = "A proposta está marcada como pronta. Reabra a proposta para importar uma planilha.";
+
+/** Confere a planilha contra o edital, o catálogo e a proposta de hoje. Não grava nada. */
+export async function conferirPlanilhaDaProposta(
+  entrada: z.input<typeof planilha>,
+): Promise<{ ok: true; conferencia: ConferenciaDaPlanilha } | { ok: false; erro: string }> {
+  const dados = planilha.safeParse(entrada);
+  if (!dados.success) return { ok: false, erro: "Não consegui ler as linhas da planilha. Confira o arquivo e tente de novo." };
+  try {
+    const resultado = await conferir(dados.data);
+    if (!resultado.ok) return resultado;
+    if (resultado.pronta) return { ok: false, erro: PRONTA };
+    return { ok: true, conferencia: resultado.conferencia };
+  } catch (erro) {
+    console.error("[proposta] conferir planilha:", erro);
+    return { ok: false, erro: "Não foi possível conferir a planilha. Tente de novo em instantes." };
+  }
+}
+
+const importacao = planilha.extend({
+  arquivo: z.string().trim().max(200),
+  /** A pessoa viu as linhas com erro e mandou importar sem elas. */
+  semAsLinhasComErro: z.boolean(),
+});
+
+/** A planilha passa a ser a proposta: grava os itens dela e tira os que não vieram. */
+export async function importarPlanilhaDaProposta(
+  entrada: z.input<typeof importacao>,
+): Promise<{ ok: true; itens: number } | { ok: false; erro: string }> {
+  const dados = importacao.safeParse(entrada);
+  if (!dados.success) return { ok: false, erro: INVALIDO };
+  let resultado: PlanilhaConferida;
+  try {
+    resultado = await conferir(dados.data);
+  } catch (erro) {
+    console.error("[proposta] importar planilha:", erro);
+    return { ok: false, erro: FALHA };
+  }
+  if (!resultado.ok) return resultado;
+  if (resultado.pronta) return { ok: false, erro: PRONTA };
+  const { conferencia } = resultado;
+  if (conferencia.itens.length === 0) return { ok: false, erro: "Nenhuma linha da planilha pode entrar na proposta. Corrija os erros e importe de novo." };
+  if (conferencia.linhasComErro > 0 && !dados.data.semAsLinhasComErro) {
+    return { ok: false, erro: "A planilha tem linhas com erro. Confira de novo antes de importar." };
+  }
+
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("proposta_importar", {
+    p_oportunidade: dados.data.oportunidadeId,
+    p_itens: conferencia.itens.map((item) => ({
+      numero: item.numero,
+      produto_id: item.produtoId,
+      marca_fabricante: item.marcaFabricante,
+      modelo: item.modelo,
+      quantidade_ofertada: item.quantidadeOfertada,
+      valor_unitario: item.valorUnitario,
+      valor_final_minimo: item.valorFinalMinimo,
+    })) as Json,
+    p_arquivo: dados.data.arquivo,
+  });
+  if (error) return { ok: false, erro: traduzir(error.message, "importar planilha") };
+  refresh();
+  return { ok: true, itens: conferencia.itens.length };
 }
