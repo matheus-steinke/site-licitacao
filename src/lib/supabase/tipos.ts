@@ -1987,6 +1987,9 @@ export type Database = {
           id: string
           oportunidade_id: string
           org_id: string
+          planilha_arquivo: string | null
+          planilha_em: string | null
+          planilha_por: string | null
           pronta_em: string | null
           pronta_por: string | null
           situacao: string
@@ -1998,6 +2001,9 @@ export type Database = {
           id?: string
           oportunidade_id: string
           org_id: string
+          planilha_arquivo?: string | null
+          planilha_em?: string | null
+          planilha_por?: string | null
           pronta_em?: string | null
           pronta_por?: string | null
           situacao?: string
@@ -2009,6 +2015,9 @@ export type Database = {
           id?: string
           oportunidade_id?: string
           org_id?: string
+          planilha_arquivo?: string | null
+          planilha_em?: string | null
+          planilha_por?: string | null
           pronta_em?: string | null
           pronta_por?: string | null
           situacao?: string
@@ -2806,6 +2815,10 @@ export type Database = {
       proposta_atualizar_pelo_edital: {
         Args: { p_numero: number; p_proposta: string }
         Returns: undefined
+      }
+      proposta_importar: {
+        Args: { p_arquivo?: string; p_itens: Json; p_oportunidade: string }
+        Returns: Json
       }
       proposta_marcar: {
         Args: { p_pronta: boolean; p_proposta: string }

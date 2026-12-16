@@ -263,6 +263,114 @@ select public.proposta_salvar_item(:'proposta', 1, '{"entra": true}');
 reset role;
 
 -- ---------------------------------------------------------------------------
+-- Proposta por planilha: a planilha manda e substitui a proposta
+-- ---------------------------------------------------------------------------
+set local role anon;
+select teste.bloqueia(
+  format($$select public.proposta_importar(%L, '[{"numero":1}]')$$, :'op_s'), 'visitante não importa planilha');
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000093"}';
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1}]')$$, :'op_s'),
+  'Só licitações aprovadas', 'planilha só em licitação aprovada');
+select public.decidir_oportunidade(:'op_s', 'aprovada');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000092"}';
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1}]')$$, :'op_s'),
+  'não encontrada', 'usuário de outra empresa não importa planilha');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000093"}';
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[]')$$, :'op_s'), 'nenhum item', 'planilha vazia não vira proposta');
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1},{"numero":1}]')$$, :'op_s'), 'repetido', 'item repetido na planilha é recusado');
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":99}]')$$, :'op_s'), 'não encontrado no edital', 'item que não existe no edital é recusado');
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1,"produto_id":"%s"}]')$$, :'op_s', :'produto_2'),
+  'não encontrado no catálogo', 'produto de outra empresa é recusado na planilha');
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1,"quantidade_ofertada":0}]')$$, :'op_s'), 'maior que zero', 'quantidade zero é recusada');
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":1,"valor_unitario":-1}]')$$, :'op_s'), 'negativo', 'valor negativo é recusado');
+select teste.espera(
+  (select count(*) from public.propostas where oportunidade_id = :'op_s') = 0,
+  'planilha recusada não deixa proposta pela metade');
+
+-- A primeira planilha cria a proposta.
+select public.proposta_importar(:'op_s', format(
+  '[{"numero":1,"produto_id":"%s","marca_fabricante":" OUTRA ","modelo":"XS","quantidade_ofertada":10,"valor_unitario":10,"valor_final_minimo":5},
+    {"numero":2,"marca_fabricante":"M","modelo":"X","quantidade_ofertada":20,"valor_unitario":33.3333}]', :'produto_s')::jsonb,
+  'cotacao.xlsx') as importada \gset
+select id as proposta_s from public.propostas where oportunidade_id = :'op_s' \gset
+select teste.espera(
+  (:'importada'::jsonb ->> 'itens')::int = 2 and (:'importada'::jsonb ->> 'novos')::int = 2
+  and (:'importada'::jsonb ->> 'sairam')::int = 0 and (:'importada'::jsonb ->> 'proposta') = :'proposta_s',
+  'a primeira planilha cria a proposta e conta os itens');
+select teste.espera(
+  (select situacao = 'rascunho' and planilha_arquivo = 'cotacao.xlsx' and planilha_em is not null
+     and planilha_por = '00000000-0000-0000-0000-000000000093'
+   from public.propostas where id = :'proposta_s'),
+  'a proposta guarda quem importou, quando e o nome do arquivo');
+select teste.espera(
+  (select origem = 'planilha' and produto_id = :'produto_s' and catalogo_preco = 10 and catalogo_lance_minimo = 5 and entra
+     and marca_fabricante = 'OUTRA' and modelo = 'XS' and valor_unitario = 10 and valor_final_minimo = 5
+     and descricao = 'CATETER DUPLO J 6FR' and quantidade = 10 and valor_estimado = 160 and nivel is null
+   from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 1),
+  'item da planilha com produto: copia o edital e guarda o que o catálogo dizia');
+select teste.espera(
+  (select origem = 'planilha' and produto_id is null and catalogo_preco is null and entra
+     and valor_unitario = 33.3333 and valor_final_minimo is null
+   from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 2),
+  'item da planilha sem produto: fica com o que a planilha trouxe (valor com 4 casas, sem mínimo)');
+
+-- A segunda substitui: o item 1 sai, o 2 muda, o 3 é novo e vem em branco.
+select public.proposta_importar(:'op_s',
+  '[{"numero":2,"marca_fabricante":"N","modelo":"Y","quantidade_ofertada":20,"valor_unitario":40,"valor_final_minimo":30},
+    {"numero":3,"quantidade_ofertada":5}]'::jsonb) as de_novo \gset
+select teste.espera(
+  (:'de_novo'::jsonb ->> 'itens')::int = 2 and (:'de_novo'::jsonb ->> 'novos')::int = 1 and (:'de_novo'::jsonb ->> 'sairam')::int = 1,
+  'a segunda planilha conta o que entrou de novo e o que saiu');
+select teste.espera(
+  (select count(*) = 2 and count(*) filter (where numero_item = 1) = 0 from public.proposta_itens where proposta_id = :'proposta_s'),
+  'item que não está na planilha sai da proposta');
+select teste.espera(
+  (select marca_fabricante = 'N' and modelo = 'Y' and valor_unitario = 40 and valor_final_minimo = 30
+   from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 2),
+  'item que já estava fica com os dados da planilha nova');
+select teste.espera(
+  (select marca_fabricante is null and modelo is null and valor_unitario is null and valor_final_minimo is null
+     and quantidade_ofertada = 5 and entra and exclusivo_me_epp
+   from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 3),
+  'célula em branco na planilha deixa o campo em branco na proposta');
+select teste.espera(
+  (select planilha_arquivo is null and planilha_em is not null from public.propostas where id = :'proposta_s'),
+  'planilha sem nome de arquivo apaga o nome anterior');
+
+-- O item que já estava guarda de onde veio.
+select public.proposta_adicionar_itens(:'proposta_s', array[1]);
+select public.proposta_importar(:'op_s', '[{"numero":1,"quantidade_ofertada":10},{"numero":2,"quantidade_ofertada":20}]'::jsonb);
+select teste.espera(
+  (select origem = 'manual' from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 1)
+  and (select origem = 'planilha' and marca_fabricante is null from public.proposta_itens where proposta_id = :'proposta_s' and numero_item = 2),
+  'item que já estava na proposta guarda a origem; os campos seguem a planilha');
+
+-- A outra empresa não vê; proposta pronta não aceita planilha.
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000092"}';
+select teste.espera(
+  (select count(*) from public.proposta_itens where proposta_id = :'proposta_s') = 0,
+  'a outra empresa não lê os itens importados');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000093"}';
+select public.proposta_salvar_item(:'proposta_s', 2, '{"marca_fabricante": "N", "modelo": "Y", "valor_unitario": 40}');
+select public.proposta_salvar_item(:'proposta_s', 1, '{"entra": false}');
+select public.proposta_marcar(:'proposta_s', true);
+select teste.falha_com(
+  format($$select public.proposta_importar(%L, '[{"numero":2}]')$$, :'op_s'),
+  'Reabra a proposta', 'proposta pronta não é substituída por planilha');
+select public.proposta_marcar(:'proposta_s', false);
+reset role;
+
+-- ---------------------------------------------------------------------------
 -- A proposta é uma cópia: o edital e o catálogo mudam, ela fica
 -- ---------------------------------------------------------------------------
 update public.produtos set preco_proposta = 999 where id = :'produto_1';
