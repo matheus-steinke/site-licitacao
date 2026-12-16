@@ -330,7 +330,7 @@ padrão só fica guardado.
 |---|---|---|
 | 1 | Banco, ligação por código, bloco em Configurações, padrão das declarações e aviso de 50 caracteres | Pronta em 16/12/2026 |
 | 2 | Extensão: ligar com o código, reconhecer o pregão e mostrar a proposta; baixar e instalar pela tela de Configurações | Pronta em 16/12/2026 (versão 0.1.0) |
-| 3 | Comparação item a item com a tela do portal e teste com pregão real | A fazer |
+| 3 | Comparação item a item com a tela do portal | Pronta em 16/12/2026 (versão 0.2.0), testada com uma imitação da tela. **Falta o teste com um pregão de verdade**, que é do dono do projeto |
 
 **Fora da 13.2:** preencher campos, clicar em Salvar, disputa, robô próprio, publicação na
 loja e outros navegadores. O valor final mínimo (piso) não é enviado à extensão nesta parte.
@@ -368,8 +368,38 @@ loja e outros navegadores. O valor final mínimo (piso) não é enviado à exten
   o portal aceita). Avisa a marca ou o modelo com mais de 50 caracteres.
 - Chave recusada (navegador desligado no site) apaga a chave do navegador e volta a pedir o
   código. Versão antiga demais recebe o pedido de atualizar.
-- Ainda **não lê a página do portal**: a comparação com o que já está cadastrado é a
-  entrega 3. Não digita, não clica e não salva nada.
+- Não lê a página do portal (isso veio na 0.2.0). Não digita, não clica e não salva nada.
+
+**O que a versão 0.2.0 acrescenta (entrega 3): a conferência com a tela**
+
+- Só na tela "Cadastrar proposta", e só enquanto o painel está aberto, a extensão **lê os
+  cartões de item que estão à vista** (a cada 2,5 segundos, para acompanhar o que a pessoa
+  faz) e compara com a proposta do site. A comparação acontece no painel: nada do que foi
+  lido sai do navegador, e o pedido ao serviço continua levando só o código da compra.
+- **Item fechado** no portal: dá para conferir só o valor ("Meu valor (unitário)"). O painel
+  diz "valor igual" ou "valor diferente: no portal está R$ X" e pede para abrir o item para
+  conferir quantidade, marca e modelo. Item com "Proposta não cadastrada" aparece como
+  "ainda sem proposta no portal".
+- **Item aberto** no portal: compara os quatro campos da tela (quantidade, valor,
+  marca/fabricante, modelo/versão) e lista os diferentes. Maiúsculas e espaços a mais não
+  contam como diferença; campo em branco nunca conta como igual. O que está nos campos é o
+  que está digitado, que pode ainda não estar salvo: quando os campos estão iguais mas o
+  valor salvo é outro, o painel diz "falta salvar o item".
+- **Resumo da página** no alto: quantos itens da proposta estão na página, quantos sem
+  diferença, com diferença e ainda sem proposta; lembra de passar as páginas (o portal mostra
+  os itens em páginas) e avisa quando há proposta no portal em item que não entra na
+  proposta do site.
+- **Na dúvida, não reconhece.** O portal não dá um identificador estável ao cartão do item
+  (ver [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md)); a extensão acha o cartão pelo botão de
+  abrir o item e pelo número ao lado do nome. Cartão sem número claro, com número repetido
+  ou com formulário pela metade fica como "não reconhecido" e o painel manda conferir à mão,
+  em vez de comparar errado. Tela sem nenhum cartão reconhecido não marca nenhum item, e
+  nunca aparece "não está nesta página" quando há cartão sem reconhecer.
+- Continua sem digitar, clicar, rolar a página ou chamar o portal. Para ler a página a
+  extensão passou a pedir a permissão `scripting`, que só vale no endereço do portal.
+- **Limite conhecido:** a leitura foi feita a partir do mapa das telas de 16/12/2026 e
+  testada numa imitação. Pregão com itens em **grupo** e mudanças de tela do portal podem
+  fazer a conferência dizer "não reconheci"; só o teste num pregão real confirma.
 
 **Como foi testada.** Testes das peças (endereço, formatos, conversa com o serviço, manifesto)
 e do serviço em `src/lib/extensao/`; as funções do banco em `supabase/tests/rls_n_extensao.sql`.
@@ -377,7 +407,13 @@ A extensão inteira foi carregada num Chromium de teste com uma **imitação** d
 portal (o teste não acessa o Compras.gov.br): ligar, mostrar a proposta, trocar de tela,
 copiar, ficar sem conexão, ser desligada no site e desligar por ela mesma. Por fim, a mesma
 extensão falou com o serviço publicado, com uma empresa de teste criada e apagada em seguida.
-Falta o teste com um pregão de verdade, que é do dono do projeto.
+A conferência (0.2.0) tem testes da leitura da tela e da comparação em
+`src/lib/extensao/tela.test.ts`, em cima de uma imitação dos cartões
+(`src/lib/extensao/imitacao-do-portal.ts`), e foi exercitada no Chromium de teste: itens
+fechados e abertos, digitar sem salvar, salvar, cartão sem reconhecer, tela sem itens, troca
+para a disputa; o teste confere que a página do portal fica idêntica depois das leituras, que
+a extensão não faz nenhuma chamada ao portal e que os pedidos ao site levam só ação, compra
+e versão. Falta o teste com um pregão de verdade, que é do dono do projeto.
 
 ## Regras que valem para a etapa toda
 

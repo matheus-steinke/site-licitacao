@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, entregas 1 e 2 prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; falta a comparação com a tela); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0; falta o teste do dono com um pregão real); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -909,6 +909,37 @@ decisões técnicas.
     - **Sem limite de tentativas no serviço.** O código de ligação tem 10 caracteres de um
       alfabeto de 32 e vale 10 minutos; a chave tem 256 bits. Adivinhar não é viável; se um
       dia houver abuso do endereço, o limite entra na função.
+
+172. **Conferência com a tela do portal, extensão 0.2.0 (13.2, entrega 3, 16/12/2026).**
+    - **Leitura injetada sob demanda, sem script fixo na página.** O painel chama
+      `chrome.scripting.executeScript` com a função `lerTelaDeProposta` (`lib/ler-tela.js`)
+      só quando a aba está em "Cadastrar proposta" do pregão cuja proposta está no painel, e
+      só com o painel à vista, a cada 2,5 s. Não há `content_scripts` no manifesto: fechado o
+      painel, nada roda na página. A permissão nova é `scripting`, limitada pelo mesmo
+      endereço do portal que já estava em `host_permissions`.
+    - **Só lê.** A função não clica, não digita, não rola e não chama o portal; devolve
+      número do item, situação, valor salvo e os campos do item aberto. O endereço da aba é
+      conferido antes e depois da leitura: leitura feita no meio de uma troca de tela é
+      descartada.
+    - **Como acha o cartão.** O portal não dá id nem seletor estável ao cartão
+      ([`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md)). A leitura parte do botão
+      `btn-expandir-proposta`, sobe até o menor bloco que tem "Quantidade solicitada" e um
+      só botão desses, e toma como número o primeiro texto só de dígitos seguido do nome.
+    - **Na dúvida, não reconhece.** Sem número, número repetido na página ou formulário com
+      campos faltando ou repetidos: o cartão vai para "não reconhecidos" e o painel avisa.
+      Situação que a tela mostra de um jeito novo vira "não consegui ler", nunca "confere".
+      Com cartão sem reconhecer na página, o painel não afirma que um item "não está nesta
+      página".
+    - **Comparação pura e no navegador.** `lib/comparar.js` recebe os itens da proposta e o
+      que foi lido; números à brasileira com tolerância de 0,00005; textos comparados sem
+      diferenciar maiúsculas e espaços; campo em branco nunca é "igual". Item aberto só é
+      "igual" com os quatro campos iguais e, se a tela mostra valor salvo, com ele igual
+      também (senão: "falta salvar"). Nada do que foi lido vai ao serviço.
+    - **Redesenho mínimo.** O painel só mexe no quadro da conferência e na linha de cada
+      item quando o resultado muda, para não piscar nem desfazer o "Copiado".
+    - **Teste.** `tela.test.ts` roda a leitura num DOM simulado (happy-dom, só nesse
+      arquivo) sobre `imitacao-do-portal.ts`. A heurística ainda **não foi vista no portal
+      real**: pregão com itens em grupo e mudanças de tela podem cair em "não reconheci".
 
 ## Medição da nota por segmento (15/12/2026)
 

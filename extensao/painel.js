@@ -1,9 +1,12 @@
 // Painel lateral da extensão (etapa 13.2). Só lê e mostra:
 //   - olha o ENDEREÇO da aba do Compras.gov.br para saber qual pregão está aberto;
 //   - pede ao serviço do Licita Saúde a proposta que a empresa preparou para ele;
+//   - na tela "Cadastrar proposta", lê os itens que estão à vista e confere com a proposta,
+//     aqui mesmo no navegador;
 //   - não digita, não clica e não salva nada no portal, e não manda ao site nada do que
 //     está na tela do portal.
 import { SITE } from "./config.js";
+import { compararProposta } from "./lib/comparar.js";
 import { decomporCompra, lerEndereco, PORTAL } from "./lib/compra.js";
 import {
   codigoCompleto,
@@ -16,6 +19,7 @@ import {
   quantidadeParaDigitar,
   valorParaDigitar,
 } from "./lib/formato.js";
+import { lerTelaDeProposta } from "./lib/ler-tela.js";
 import { chamarServico } from "./lib/servico.js";
 
 const VERSAO = chrome.runtime.getManifest().version;
@@ -28,6 +32,14 @@ let ligacao = null;
 let rodada = 0;
 /** O que está na tela agora, para não redesenhar sem necessidade. */
 let naTela = "";
+/**
+ * A proposta que está no painel enquanto a aba do portal está em "Cadastrar proposta": é o que
+ * a conferência compara com a tela. Qualquer outra tela do painel zera isto.
+ * @type {{ abaId: number, compra: string, itens: any[] } | null}
+ */
+let conferindo = null;
+/** A última conferência desenhada, para só mexer no painel quando algo mudar. */
+let conferenciaNaTela = "";
 
 // ---------------------------------------------------------------------------
 // Peças de tela
@@ -51,6 +63,8 @@ function el(tag, atributos = {}, filhos = []) {
 
 /** @param {(Node | string | null | undefined | false)[]} nos */
 function mostrar(...nos) {
+  conferindo = null;
+  conferenciaNaTela = "";
   conteudo.replaceChildren(...nos.filter((n) => !!n).map((n) => (typeof n === "string" ? document.createTextNode(n) : n)));
 }
 
@@ -60,7 +74,7 @@ function linkDoSite(caminho, texto) {
 
 function avisoSoLe() {
   return el("p", { class: "so-le", "data-testid": "so-le" }, [
-    "Nesta versão a extensão só mostra a proposta. Ela não digita nem salva nada no portal.",
+    "Nesta versão a extensão só mostra a proposta e confere com a tela do portal. Ela não digita nem salva nada no portal.",
   ]);
 }
 
@@ -249,15 +263,187 @@ function cartaoDoItem(item) {
       ...linhaDoCampo("Modelo/versão", item.modelo ?? "", item.modelo ?? "", "modelo"),
       ...notas.map((nota) => el("p", { class: "nota", "data-testid": "nota-do-item" }, [nota])),
     ]),
+    // Preenchido pela conferência com a tela do portal.
+    el("div", { class: "conferido", "data-testid": "conferencia-do-item", hidden: true }),
   ]);
+}
+
+// ---------------------------------------------------------------------------
+// Conferência com a tela do portal (feita aqui, no navegador)
+// ---------------------------------------------------------------------------
+
+const varios = (n, um, mais) => `${n} ${n === 1 ? um : mais}`;
+
+/**
+ * O que dizer de um item, e em que tom.
+ * @param {import("./lib/comparar.js").ItemComparado} c
+ * @param {boolean} haDuvida a página tem cartões que a extensão não reconheceu
+ * @returns {{ tom: "ok" | "ruim" | "atencao" | "neutro", linhas: (string | null)[] }}
+ */
+function textoDaConferencia(c, haDuvida) {
+  const salvo = c.meuValor ? `R$ ${c.meuValor}` : "";
+  switch (c.situacao) {
+    case "fora_da_pagina":
+      // Com cartão não reconhecido na página, não dá para afirmar que o item não está nela.
+      return haDuvida
+        ? { tom: "atencao", linhas: ["Não achei este item entre os cartões que reconheci nesta página: confira à mão."] }
+        : { tom: "neutro", linhas: ["Não está nesta página do portal."] };
+    case "sem_proposta":
+      return { tom: "neutro", linhas: ["Ainda sem proposta no portal."] };
+    case "valor_confere":
+      return { tom: "ok", linhas: [`Valor igual ao que está no portal (${salvo}).`, "Abra o item no portal para conferir quantidade, marca e modelo."] };
+    case "valor_diferente":
+      return { tom: "ruim", linhas: [`Valor diferente: no portal está ${salvo}.`] };
+    case "igual":
+      return {
+        tom: "ok",
+        linhas: [
+          "Os campos abertos na tela estão iguais aos da proposta.",
+          c.salvoConfere ? `O valor salvo no portal também é igual (${salvo}).` : "Não vi o valor salvo deste item na tela: confira se ele foi salvo.",
+        ],
+      };
+    case "diferente": {
+      const diferentes = c.campos.filter((campo) => !campo.igual);
+      if (diferentes.length === 0) {
+        return { tom: "ruim", linhas: [`Os campos abertos na tela estão iguais aos da proposta, mas o valor salvo no portal é ${salvo}. Falta salvar o item.`] };
+      }
+      return {
+        tom: "ruim",
+        linhas: [
+          "Diferença nos campos abertos na tela:",
+          ...diferentes.map((campo) => `${campo.rotulo}: na tela está ${campo.noPortal.trim() ? `“${campo.noPortal.trim()}”` : "em branco"}.`),
+          c.salvoConfere === false ? `Valor salvo no portal: ${salvo} (diferente).` : null,
+        ],
+      };
+    }
+    default:
+      return { tom: "atencao", linhas: ["Não consegui ler este item na tela do portal."] };
+  }
+}
+
+/**
+ * O quadro do alto: o resumo da página do portal.
+ * @param {ReturnType<typeof compararProposta> | null} resultado nulo quando a tela não pôde ser lida
+ * @returns {{ estado: string, nos: Node[] }}
+ */
+function resumoDaConferencia(resultado) {
+  const titulo = el("h2", {}, ["Conferência com a tela do portal"]);
+  const p = (texto, classe = "") => el("p", classe ? { class: classe } : {}, [texto]);
+  if (!resultado) {
+    return { estado: "sem_leitura", nos: [titulo, p("Não consegui ler a tela do portal agora. Recarregue a página do portal e clique em Atualizar. A proposta abaixo continua valendo.")] };
+  }
+  if (resultado.telaVazia) {
+    return { estado: "sem_itens", nos: [titulo, p("Ainda não encontrei os itens na tela do portal. Se a lista de itens já está à vista, a extensão não reconheceu esta tela: confira à mão.")] };
+  }
+  const { resumo, soNoPortal, naoReconhecidos } = resultado;
+  const total = resultado.itens.length;
+  if (resumo.naPagina === 0 && soNoPortal.length === 0 && naoReconhecidos > 0) {
+    return {
+      estado: "nao_reconhecida",
+      nos: [titulo, p(`Não reconheci os itens desta página do portal (${varios(naoReconhecidos, "cartão", "cartões")}). Aqui a conferência não funciona: confira à mão.`)],
+    };
+  }
+
+  const contas = [
+    resumo.conferem > 0 && el("li", { class: "ok" }, [`${varios(resumo.conferem, "item", "itens")} sem diferença`]),
+    resumo.diferentes > 0 && el("li", { class: "ruim" }, [`${varios(resumo.diferentes, "item", "itens")} com diferença`]),
+    resumo.semProposta > 0 && el("li", {}, [`${varios(resumo.semProposta, "item", "itens")} ainda sem proposta no portal`]),
+    resumo.naoLidos > 0 && el("li", { class: "atencao" }, [`${varios(resumo.naoLidos, "item", "itens")} que não consegui ler`]),
+  ].filter(Boolean);
+  return {
+    estado: "conferida",
+    nos: [
+      titulo,
+      p(resumo.naPagina === 0 ? "Nenhum item da proposta está nesta página do portal." : `Nesta página do portal: ${resumo.naPagina} de ${varios(total, "item", "itens")} da proposta.`),
+      contas.length > 0 ? el("ul", { class: "contas" }, contas) : null,
+      resumo.foraDaPagina > 0 ? p(`O portal mostra os itens em páginas: passe as páginas para conferir ${resumo.foraDaPagina === 1 ? "o outro item" : `os outros ${resumo.foraDaPagina}`}.`) : null,
+      soNoPortal.length > 0
+        ? el("p", { class: "atencao", "data-testid": "so-no-portal" }, [
+            `No portal há proposta ${soNoPortal.length === 1 ? "no item" : "nos itens"} ${soNoPortal.join(", ")}, que não ${soNoPortal.length === 1 ? "entra" : "entram"} na proposta do site.`,
+          ])
+        : null,
+      naoReconhecidos > 0 ? p(`Não reconheci ${varios(naoReconhecidos, "cartão", "cartões")} desta página: confira à mão.`, "atencao") : null,
+      resumo.conferem > 0 ? p("Com o item fechado no portal só dá para conferir o valor. Campo de item aberto é o que está digitado na tela, que pode ainda não estar salvo.", "discreto") : null,
+      p("A conferência é feita neste navegador. Nada da tela do portal é enviado ao Licita Saúde.", "discreto"),
+    ].filter((no) => !!no),
+  };
+}
+
+/** @param {ReturnType<typeof compararProposta> | null} resultado */
+function desenharConferencia(resultado) {
+  const assinatura = JSON.stringify(resultado);
+  if (assinatura === conferenciaNaTela) return;
+  conferenciaNaTela = assinatura;
+
+  const quadro = conteudo.querySelector('[data-testid="conferencia"]');
+  if (quadro) {
+    const { estado, nos } = resumoDaConferencia(resultado);
+    quadro.setAttribute("data-estado", estado);
+    quadro.replaceChildren(...nos);
+  }
+  // Tela sem itens ou toda sem reconhecer: nenhum item recebe marca.
+  const reconhecida = !!resultado && !resultado.telaVazia && quadro?.getAttribute("data-estado") !== "nao_reconhecida";
+  const haDuvida = !!resultado && resultado.naoReconhecidos > 0;
+  const comparados = new Map((reconhecida && resultado ? resultado.itens : []).map((c) => [String(c.numero), c]));
+  for (const cartao of conteudo.querySelectorAll('[data-testid="item-da-proposta"]')) {
+    const bloco = /** @type {HTMLElement | null} */ (cartao.querySelector('[data-testid="conferencia-do-item"]'));
+    if (!bloco) continue;
+    const comparado = comparados.get(cartao.getAttribute("data-item") ?? "");
+    if (!comparado) {
+      bloco.hidden = true;
+      bloco.removeAttribute("data-conferencia");
+      bloco.replaceChildren();
+      continue;
+    }
+    const { tom, linhas } = textoDaConferencia(comparado, haDuvida);
+    bloco.hidden = false;
+    bloco.className = `conferido ${tom}`;
+    bloco.setAttribute("data-conferencia", comparado.situacao);
+    bloco.replaceChildren(...linhas.filter(Boolean).map((linha) => el("p", {}, [linha])));
+  }
+}
+
+let lendoATela = false;
+
+/** Lê os itens à vista na aba do portal e confere com a proposta do painel. Só lê. */
+async function conferir() {
+  const alvo = conferindo;
+  if (!alvo || lendoATela || document.visibilityState !== "visible") return;
+  lendoATela = true;
+  /** @type {ReturnType<typeof lerTelaDeProposta> | null} */
+  let lido = null;
+  let mesmaTela = true;
+  try {
+    const naMesmaTela = async () => {
+      const endereco = lerEndereco((await chrome.tabs.get(alvo.abaId)).url);
+      return endereco.compra === alvo.compra && endereco.tela === "proposta";
+    };
+    // Confere o endereço antes e depois: leitura feita no meio de uma troca de tela não vale.
+    if (await naMesmaTela()) {
+      const [resultado] = await chrome.scripting.executeScript({ target: { tabId: alvo.abaId }, func: lerTelaDeProposta });
+      const veio = resultado?.result;
+      if (veio && Array.isArray(veio.cartoes) && (await naMesmaTela())) lido = veio;
+      else if (veio) mesmaTela = false;
+    } else {
+      mesmaTela = false;
+    }
+  } catch {
+    lido = null;
+  } finally {
+    lendoATela = false;
+  }
+  // A aba saiu desta tela: o painel já vai se atualizar pelo aviso da aba.
+  if (conferindo !== alvo || !mesmaTela) return;
+  desenharConferencia(lido ? compararProposta(alvo.itens, lido) : null);
 }
 
 /**
  * @param {Record<string, any>} resposta o que o serviço devolveu
  * @param {string} compra
  * @param {"proposta" | "disputa" | "outra"} tela
+ * @param {number | undefined} abaId a aba do portal, para a conferência
  */
-function telaDaProposta(resposta, compra, tela) {
+function telaDaProposta(resposta, compra, tela, abaId) {
   const licitacao = resposta.licitacao;
   const nome = nomeDaLicitacao(licitacao, compra);
   const onde = [licitacao?.unidade, licitacao?.orgao].filter(Boolean).join(" · ");
@@ -275,6 +461,7 @@ function telaDaProposta(resposta, compra, tela) {
 
   const itens = Array.isArray(resposta.proposta?.itens) ? resposta.proposta.itens : [];
   const pronta = resposta.situacao === "pronta";
+  const confere = tela === "proposta" && itens.length > 0 && typeof abaId === "number";
   mostrar(
     el("div", { class: "linha" }, [el("h1", { "data-testid": "titulo" }, [nome]), botaoAtualizar()]),
     onde ? el("p", { class: "discreto" }, [onde]) : null,
@@ -287,10 +474,20 @@ function telaDaProposta(resposta, compra, tela) {
       el("p", {}, [linkDoSite(caminhoDaProposta, "Abrir a proposta no site")]),
     ]),
     pronta ? null : el("p", { class: "aviso", role: "status", "data-testid": "aviso-em-preparo" }, ["A proposta ainda não foi marcada como pronta no site. Os valores abaixo podem mudar."]),
-    tela === "proposta" ? null : el("p", { class: "discreto", "data-testid": "outra-tela" }, ["Para cadastrar, abra a tela “Cadastrar proposta” deste pregão no portal."]),
+    tela === "proposta" ? null : el("p", { class: "discreto", "data-testid": "outra-tela" }, ["Para cadastrar e conferir, abra a tela “Cadastrar proposta” deste pregão no portal."]),
+    confere
+      ? el("div", { class: "caixa conferencia", role: "status", "data-testid": "conferencia", "data-estado": "lendo" }, [
+          el("h2", {}, ["Conferência com a tela do portal"]),
+          el("p", { class: "discreto" }, ["Lendo os itens que estão à vista no portal..."]),
+        ])
+      : null,
     itens.length > 0 ? el("ul", { class: "itens", "data-testid": "itens-da-proposta" }, itens.map(cartaoDoItem)) : el("p", { class: "discreto" }, ["Nenhum item marcado para entrar na proposta."]),
     avisoSoLe(),
   );
+  if (confere) {
+    conferindo = { abaId, compra, itens };
+    void conferir();
+  }
 }
 
 /** @param {boolean} [forcar] consulta de novo mesmo que o pregão seja o mesmo */
@@ -323,7 +520,7 @@ async function atualizar(forcar = false) {
 
   const resposta = await chamarServico("proposta", { compra: endereco.compra }, { chave: ligacao.chave, versao: VERSAO });
   if (minha !== rodada) return;
-  if (resposta.ok) return telaDaProposta(resposta, endereco.compra, endereco.tela);
+  if (resposta.ok) return telaDaProposta(resposta, endereco.compra, endereco.tela, aba.id);
 
   naTela = "";
   if (resposta.motivo === "chave") {
@@ -363,5 +560,9 @@ chrome.storage.onChanged.addListener((mudancas, area) => {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") void atualizar(true);
 });
+
+// A pessoa mexe na tela do portal (abre item, digita, salva, troca de página): a conferência
+// acompanha, relendo o que está à vista de tempos em tempos enquanto o painel está aberto.
+setInterval(() => void conferir(), 2500);
 
 void lerLigacao().then(() => atualizar(true));

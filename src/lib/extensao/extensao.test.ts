@@ -169,8 +169,8 @@ describe("manifesto da extensão", () => {
     content_scripts?: unknown[];
   };
 
-  it("pede só o que usa: painel lateral, guardar a chave, o portal e o serviço", () => {
-    expect(manifesto.permissions.sort()).toEqual(["sidePanel", "storage"]);
+  it("pede só o que usa: painel lateral, guardar a chave, ler a tela do portal e o serviço", () => {
+    expect(manifesto.permissions.sort()).toEqual(["scripting", "sidePanel", "storage"]);
     expect(manifesto.host_permissions.sort()).toEqual([
       "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/*",
       "https://zfcciahosdzgtihdgsbo.supabase.co/functions/v1/extensao",

@@ -352,8 +352,8 @@ async function CartaoDaExtensao({ orgId, usuarioId, ehDono }: { orgId: string; u
           Extensão do navegador <Badge variant="secondary">versão {manifestoDaExtensao.version}</Badge>
         </CardTitle>
         <CardDescription>
-          A extensão para Chrome e Edge mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que você preparou aqui. Ela se liga à empresa por um
-          código, nunca pela senha do gov.br, e nesta fase só lê: não digita nem envia nada no portal.
+          A extensão para Chrome e Edge mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que você preparou aqui, e confere com o que está na tela do
+          portal. Ela se liga à empresa por um código, nunca pela senha do gov.br, e nesta fase só lê: não digita nem envia nada no portal.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
