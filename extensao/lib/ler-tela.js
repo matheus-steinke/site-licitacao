@@ -16,11 +16,16 @@
  *   meuValor: string | null,
  *   aberto: boolean,
  *   campos: { quantidade: string, valor: string, marca: string, modelo: string } | null,
+ *   valorTotal?: string | null,
  * }} CartaoLido
+ *
+ * valorTotal é o "Valor total" que a tela calcula para o item aberto: serve para saber se a
+ * tela entendeu a quantidade e o valor digitados.
  */
 
 /**
- * @returns {{ cartoes: CartaoLido[], naoReconhecidos: number, botoes: number }}
+ * @returns {{ cartoes: CartaoLido[], naoReconhecidos: number, botoes: number, sucesso: boolean }}
+ * sucesso: o aviso "Operação realizada com sucesso" está à vista.
  */
 export function lerTelaDeProposta() {
   const ABRIR = 'button[data-test="btn-expandir-proposta"]';
@@ -97,7 +102,8 @@ export function lerTelaDeProposta() {
       continue;
     }
 
-    lidos.push({ numero, situacao, meuValor, aberto: campos !== null, campos });
+    const valorTotal = campos ? (/Valor total\s*(?:R\$)?\s*([0-9.]+,[0-9]{2,4})/i.exec(texto(inteiro))?.[1] ?? null) : null;
+    lidos.push({ numero, situacao, meuValor, aberto: campos !== null, campos, valorTotal });
   }
 
   // Dois cartões com o mesmo número: nenhum dos dois é confiável.
@@ -106,5 +112,6 @@ export function lerTelaDeProposta() {
   const cartoes = lidos.filter((cartao) => vezes.get(cartao.numero) === 1).sort((a, b) => a.numero - b.numero);
   naoReconhecidos += lidos.length - cartoes.length;
 
-  return { cartoes, naoReconhecidos, botoes: botoes.length };
+  const sucesso = /Opera[çc][ãa]o realizada com sucesso/i.test(document.body?.textContent ?? "");
+  return { cartoes, naoReconhecidos, botoes: botoes.length, sucesso };
 }

@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -953,6 +953,34 @@ decisões técnicas.
       continua sem ir para a extensão enquanto nenhuma parte precisar dele.
     - A 13.4 e a 13.5 precisam antes do mapa da sala com um item em disputa (posição,
       cronômetro, campo e botão de lance), que ainda não foi lido.
+
+174. **A extensão cadastra e salva no portal, 0.3.0 (13.3, entrega 1, 16/12/2026).** Três
+    decisões do dono do projeto mudaram o aprovado em 15/12: a extensão clica em Salvar,
+    segue para o próximo item quando um falha, e começa sem clique quando a proposta está
+    marcada como pronta. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md).
+    - **Três peças.** `lib/ler-tela.js` continua só lendo; `lib/agir-na-tela.js` é a única
+      que escreve na página (abrir, fechar, preencher, salvar, desfazer, sempre dentro do
+      bloco de um item achado pelo número, e nunca a lixeira); `lib/cadastrar.js` decide e
+      confere, sem tocar em nada (testável sem navegador).
+    - **Toda ação é seguida de uma releitura.** Quem diz se pode salvar é a leitura feita
+      depois de digitar, com as mesmas regras da conferência, mais o "Valor total" da tela:
+      se ele não bate com quantidade x valor, a tela mostrou o texto mas não entendeu.
+    - **Digitar em duas formas.** Primeiro troca o valor do campo e dispara os eventos de
+      digitação e de saída do campo; se a tela não aceitar, `execCommand("insertText")`. O
+      valor vai com as 4 casas que o portal usa.
+    - **Depois de salvar.** Confirmado quando o valor salvo é o enviado (se já era o mesmo
+      antes do clique, só vale com o aviso de sucesso). Valor salvo diferente do enviado e
+      do anterior trava o pregão: nenhuma gravação até a pessoa mandar continuar.
+    - **Anotação no navegador.** `chrome.storage.local`, chave `cadastro:<compra>`, com a
+      assinatura dos dados gravados. É o que faz "só a primeira passada é automática" e o
+      que detecta mudança feita à mão no portal. Some junto com a ligação.
+    - **Pendências ficam só na memória do painel.** Item que falhou não é tentado de novo
+      sozinho naquela sessão do painel; reabrindo o painel, tenta de novo.
+    - **Uma passada por vez.** Cada passada tem um número; a que foi interrompida por troca
+      de tela não mexe no estado da nova, e ação pedida por uma passada antiga não chega à
+      página (a aba e o endereço são conferidos antes de cada ação).
+    - **Sem permissão nova** e sem mudança no serviço: nada do portal vai ao site nesta
+      entrega (o registro no site é a entrega 3).
 
 ## Medição da nota por segmento (15/12/2026)
 

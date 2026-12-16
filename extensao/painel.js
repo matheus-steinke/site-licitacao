@@ -1,12 +1,17 @@
-// Painel lateral da extensão (etapa 13.2). Só lê e mostra:
+// Painel lateral da extensão (etapas 13.2 e 13.3):
 //   - olha o ENDEREÇO da aba do Compras.gov.br para saber qual pregão está aberto;
 //   - pede ao serviço do Licita Saúde a proposta que a empresa preparou para ele;
 //   - na tela "Cadastrar proposta", lê os itens que estão à vista e confere com a proposta,
 //     aqui mesmo no navegador;
-//   - não digita, não clica e não salva nada no portal, e não manda ao site nada do que
-//     está na tela do portal.
+//   - com a proposta marcada como pronta no site, cadastra os itens da página no portal:
+//     abre o item, digita os quatro campos, confere e clica em Salvar (13.3). Nunca exclui
+//     proposta, nunca salva item cujos campos não estejam iguais aos da proposta e não mexe
+//     em nada fora do item;
+//   - não manda ao site nada do que está na tela do portal.
 import { SITE } from "./config.js";
-import { compararProposta } from "./lib/comparar.js";
+import { agirNaTela } from "./lib/agir-na-tela.js";
+import { assinaturaDoItem, camposADigitar, camposDiferentes, depoisDeSalvar, MOTIVOS, planejarItem, totalConfere } from "./lib/cadastrar.js";
+import { compararItem, compararProposta } from "./lib/comparar.js";
 import { decomporCompra, lerEndereco, PORTAL } from "./lib/compra.js";
 import {
   codigoCompleto,
@@ -35,7 +40,7 @@ let naTela = "";
 /**
  * A proposta que está no painel enquanto a aba do portal está em "Cadastrar proposta": é o que
  * a conferência compara com a tela. Qualquer outra tela do painel zera isto.
- * @type {{ abaId: number, compra: string, itens: any[] } | null}
+ * @type {{ abaId: number, compra: string, itens: any[], pronta: boolean } | null}
  */
 let conferindo = null;
 /** A última conferência desenhada, para só mexer no painel quando algo mudar. */
@@ -65,6 +70,8 @@ function el(tag, atributos = {}, filhos = []) {
 function mostrar(...nos) {
   conferindo = null;
   conferenciaNaTela = "";
+  pararContagem();
+  cadastroNaTela = "";
   conteudo.replaceChildren(...nos.filter((n) => !!n).map((n) => (typeof n === "string" ? document.createTextNode(n) : n)));
 }
 
@@ -74,7 +81,7 @@ function linkDoSite(caminho, texto) {
 
 function avisoSoLe() {
   return el("p", { class: "so-le", "data-testid": "so-le" }, [
-    "Nesta versão a extensão só mostra a proposta e confere com a tela do portal. Ela não digita nem salva nada no portal.",
+    "A extensão cadastra no portal só os itens da proposta que foi marcada como pronta no site. Ela nunca exclui proposta e não dá lances.",
   ]);
 }
 
@@ -92,7 +99,9 @@ async function lerLigacao() {
 }
 
 async function esquecerLigacao() {
-  await chrome.storage.local.remove(["chave", "empresa", "pessoa"]);
+  // Junto com a chave vai embora o que a extensão anotou dos cadastros feitos.
+  const guardado = await chrome.storage.local.get(null);
+  await chrome.storage.local.remove(["chave", "empresa", "pessoa", ...Object.keys(guardado).filter((nome) => nome.startsWith("cadastro:"))]);
   ligacao = null;
 }
 
@@ -265,6 +274,8 @@ function cartaoDoItem(item) {
     ]),
     // Preenchido pela conferência com a tela do portal.
     el("div", { class: "conferido", "data-testid": "conferencia-do-item", hidden: true }),
+    // Preenchido pelo cadastro no portal.
+    el("div", { class: "conferido cadastro-do-item", "data-testid": "cadastro-do-item", hidden: true }),
   ]);
 }
 
@@ -435,6 +446,424 @@ async function conferir() {
   // A aba saiu desta tela: o painel já vai se atualizar pelo aviso da aba.
   if (conferindo !== alvo || !mesmaTela) return;
   desenharConferencia(lido ? compararProposta(alvo.itens, lido) : null);
+  if (lido) {
+    ultimaLeitura = lido;
+    desenharCadastro();
+    talvezComecar();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Cadastro no portal (13.3): abrir o item, digitar, conferir e salvar
+// ---------------------------------------------------------------------------
+
+/** A última leitura da tela do portal, para decidir o que falta cadastrar. */
+let ultimaLeitura = /** @type {ReturnType<typeof lerTelaDeProposta> | null} */ (null);
+/** O que está desenhado do cadastro, para só mexer quando mudar. */
+let cadastroNaTela = "";
+
+const cadastro = {
+  /** @type {"parado" | "contando" | "cadastrando"} */
+  fase: "parado",
+  segundos: 0,
+  relogio: 0,
+  /** Cada passada tem um número: uma passada antiga, interrompida, não mexe no estado da nova. */
+  passada: 0,
+  /** Número do item que está sendo cadastrado agora. */
+  itemAtual: /** @type {number | null} */ (null),
+  /** Pregões em que a pessoa cancelou ou pausou: só volta com "Cadastrar agora". */
+  pausados: /** @type {Set<string>} */ (new Set()),
+  /** Pregões em que o portal gravou um valor diferente do enviado: para tudo até a pessoa mandar seguir. */
+  travados: /** @type {Map<string, string>} */ (new Map()),
+  /** Itens que não deu para cadastrar nesta sessão do painel: não são tentados de novo sozinhos. */
+  pendentes: /** @type {Map<string, { motivo: string, detalhe: string }>} */ (new Map()),
+  /** O que a extensão já cadastrou do pregão que está no painel (cópia do que fica guardado). */
+  compra: "",
+  registros: /** @type {Record<string, import("./lib/cadastrar.js").Registro & { conferido?: boolean }>} */ ({}),
+};
+
+const pausa = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+const chaveDoPendente = (compra, item) => `${compra}:${item.numero}:${assinaturaDoItem(item)}`;
+
+function pararContagem() {
+  clearInterval(cadastro.relogio);
+  if (cadastro.fase === "contando") cadastro.fase = "parado";
+}
+
+async function carregarRegistros(compra) {
+  const nome = `cadastro:${compra}`;
+  const guardado = await chrome.storage.local.get(nome);
+  cadastro.compra = compra;
+  cadastro.registros = guardado[nome] && typeof guardado[nome] === "object" ? guardado[nome] : {};
+}
+
+async function anotarCadastro(compra, item, dados) {
+  cadastro.registros = { ...cadastro.registros, [String(item.numero)]: { assinatura: assinaturaDoItem(item), em: new Date().toISOString(), ...dados } };
+  await chrome.storage.local.set({ [`cadastro:${compra}`]: cadastro.registros });
+}
+
+/** O que falta fazer com cada item da proposta, pela última leitura da tela. */
+function planoDaPagina(alvo) {
+  const porNumero = new Map((ultimaLeitura?.cartoes ?? []).map((cartao) => [cartao.numero, cartao]));
+  return alvo.itens.map((item) => {
+    const cartao = porNumero.get(item.numero);
+    const plano = planejarItem(item, cartao, cadastro.registros[String(item.numero)]);
+    const pendente = cadastro.pendentes.get(chaveDoPendente(alvo.compra, item));
+    return { item, cartao, plano, pendente };
+  });
+}
+
+/** Roda uma função na aba do portal, só se ela continua na mesma tela do mesmo pregão. */
+async function naAba(alvo, func, args = []) {
+  try {
+    if (conferindo !== alvo) return null;
+    const endereco = lerEndereco((await chrome.tabs.get(alvo.abaId)).url);
+    if (endereco.compra !== alvo.compra || endereco.tela !== "proposta") return null;
+    const [resultado] = await chrome.scripting.executeScript({ target: { tabId: alvo.abaId }, func, args });
+    return resultado?.result ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const agir = (alvo, pedido) => naAba(alvo, agirNaTela, [pedido]).then((r) => r ?? { ok: false, motivo: "erro" });
+const lerAgora = (alvo) => naAba(alvo, lerTelaDeProposta);
+const cartaoDe = (tela, numero) => tela?.cartoes?.find((cartao) => cartao.numero === numero);
+
+/** Relê a tela até a condição devolver algo, ou o tempo acabar. */
+async function esperarNaTela(alvo, condicao, limite) {
+  const fim = Date.now() + limite;
+  for (;;) {
+    const tela = await lerAgora(alvo);
+    const achou = tela ? condicao(tela) : null;
+    if (achou) return achou;
+    if (Date.now() >= fim || conferindo !== alvo) return null;
+    await pausa(300);
+  }
+}
+
+/**
+ * Cadastra um item: abre, digita o que está diferente, confere e salva.
+ * @returns {Promise<{ tipo: "feito" | "igual" | "pendente" | "divergente", motivo?: string, detalhe?: string, antes?: string | null, salvo?: string | null }>}
+ */
+async function cadastrarItem(alvo, item) {
+  const numero = item.numero;
+  const pendente = (motivo, detalhe = "") => ({ tipo: /** @type {const} */ ("pendente"), motivo, detalhe });
+  const desistir = async (motivo, detalhe = "") => {
+    // Deixa o item como estava: desfaz o que foi digitado e fecha.
+    await agir(alvo, { acao: "desfazer", numero });
+    await pausa(200);
+    await agir(alvo, { acao: "fechar", numero });
+    return pendente(motivo, detalhe);
+  };
+
+  const antes = cartaoDe(await lerAgora(alvo), numero);
+  if (!antes) return pendente("item_nao_encontrado");
+  const valorAntes = antes.meuValor ?? null;
+
+  // 1. Abrir.
+  const abriu = await agir(alvo, { acao: "abrir", numero });
+  if (!abriu.ok) return pendente(abriu.motivo ?? "erro");
+  let aberto = await esperarNaTela(alvo, (tela) => (cartaoDe(tela, numero)?.campos ? cartaoDe(tela, numero) : null), 6000);
+  if (!aberto) return pendente("nao_abriu");
+
+  // 2. Digitar o que está diferente. Duas tentativas: trocar o valor do campo e, se a tela
+  //    não aceitar, digitar como no teclado.
+  if (camposDiferentes(item, aberto).length === 0) {
+    const comparado = compararItem(item, aberto);
+    if (comparado.salvoConfere === true) {
+      // Já está no portal exatamente como na proposta: nada a gravar.
+      await agir(alvo, { acao: "fechar", numero });
+      return { tipo: "igual" };
+    }
+  } else {
+    let diferentes = camposDiferentes(item, aberto);
+    for (const modo of /** @type {const} */ (["valor", "teclado"])) {
+      const digitou = await agir(alvo, { acao: "preencher", numero, campos: camposADigitar(item, aberto), modo });
+      if (!digitou.ok) return desistir(digitou.motivo ?? "erro");
+      await pausa(350);
+      const relido = cartaoDe(await lerAgora(alvo), numero);
+      if (!relido?.campos) return desistir("tela_mudou");
+      aberto = relido;
+      diferentes = camposDiferentes(item, aberto);
+      if (diferentes.length === 0) break;
+    }
+    if (diferentes.length > 0) {
+      return desistir("nao_aceitou", diferentes.map((campo) => `${campo.rotulo} ficou “${campo.noPortal}”`).join("; "));
+    }
+  }
+
+  // 3. A tela entendeu? O valor total que ela calcula tem de bater com quantidade x valor.
+  if (totalConfere(item, aberto) === false) {
+    const acertou = await esperarNaTela(alvo, (tela) => (cartaoDe(tela, numero)?.campos && totalConfere(item, cartaoDe(tela, numero)) !== false ? cartaoDe(tela, numero) : null), 2500);
+    if (!acertou) return desistir("total_diferente", `a tela mostra R$ ${aberto.valorTotal}`);
+    aberto = acertou;
+    if (camposDiferentes(item, aberto).length > 0) return desistir("tela_mudou");
+  }
+
+  // 4. Salvar. Antes, espera sumir o aviso de sucesso do item anterior, para não confundir.
+  await esperarNaTela(alvo, (tela) => (tela.sucesso ? null : tela), 5000);
+  const salvou = await agir(alvo, { acao: "salvar", numero });
+  if (!salvou.ok) return desistir(salvou.motivo ?? "erro");
+
+  // 5. Conferir o que o portal mostra como salvo.
+  let viuSucesso = false;
+  let desfecho = /** @type {ReturnType<typeof depoisDeSalvar>} */ ("aguardando");
+  let depois = /** @type {import("./lib/ler-tela.js").CartaoLido | undefined} */ (undefined);
+  const fim = Date.now() + 12000;
+  while (Date.now() < fim && conferindo === alvo) {
+    await pausa(300);
+    const tela = await lerAgora(alvo);
+    if (!tela) continue;
+    viuSucesso = viuSucesso || tela.sucesso;
+    depois = cartaoDe(tela, numero);
+    desfecho = depoisDeSalvar(item, depois, { valorAntes, viuSucesso });
+    if (desfecho !== "aguardando") break;
+  }
+  if (desfecho === "divergente") return { tipo: "divergente", salvo: depois?.meuValor ?? null };
+  if (desfecho !== "confirmado") return pendente("nao_confirmou");
+  if (depois?.aberto) await agir(alvo, { acao: "fechar", numero });
+  return { tipo: "feito", antes: valorAntes };
+}
+
+/**
+ * Passa pelos itens da página, um por vez.
+ * @param {NonNullable<typeof conferindo>} alvo
+ * @param {Set<number> | null} soEstes quando a pessoa pediu para gravar de novo itens específicos
+ */
+async function cadastrarPagina(alvo, soEstes = null) {
+  if (cadastro.fase === "cadastrando" || conferindo !== alvo || !alvo.pronta || !ligacao) return;
+  pararContagem();
+  const minha = ++cadastro.passada;
+  cadastro.fase = "cadastrando";
+  cadastro.itemAtual = null;
+  desenharCadastro();
+  try {
+    // A proposta pode ter mudado no site desde que o painel a buscou: confere antes de gravar.
+    const resposta = await chamarServico("proposta", { compra: alvo.compra }, { chave: ligacao.chave, versao: VERSAO });
+    const frescos = resposta.ok && resposta.situacao === "pronta" && Array.isArray(resposta.proposta?.itens) ? resposta.proposta.itens : null;
+    if (cadastro.passada !== minha) return;
+    if (!frescos || JSON.stringify(frescos) !== JSON.stringify(alvo.itens)) {
+      // Mudou (ou deixou de estar pronta): mostra a proposta de agora, sem gravar nada.
+      cadastro.fase = "parado";
+      if (conferindo === alvo) void atualizar(true);
+      return;
+    }
+
+    for (const item of [...alvo.itens].sort((a, b) => a.numero - b.numero)) {
+      if (conferindo !== alvo || cadastro.pausados.has(alvo.compra)) break;
+      ultimaLeitura = (await lerAgora(alvo)) ?? ultimaLeitura;
+      const cartao = cartaoDe(ultimaLeitura, item.numero);
+      const chave = chaveDoPendente(alvo.compra, item);
+      let plano;
+      if (soEstes) {
+        if (!soEstes.has(item.numero)) continue;
+        // Pedido da pessoa: vale como primeira passada, sem olhar o que já foi anotado.
+        plano = planejarItem(item, cartao, undefined);
+      } else {
+        if (cadastro.pendentes.has(chave)) continue;
+        plano = planejarItem(item, cartao, cadastro.registros[String(item.numero)]);
+      }
+      if (plano.fazer !== "cadastrar") continue;
+
+      cadastro.itemAtual = item.numero;
+      cadastro.pendentes.delete(chave);
+      desenharCadastro();
+      const resultado = await cadastrarItem(alvo, item);
+      // A tela do painel mudou no meio (outro pregão, Atualizar): o que não foi confirmado
+      // não vira pendência; a próxima passada olha de novo.
+      if ((conferindo !== alvo || cadastro.passada !== minha) && resultado.tipo === "pendente") break;
+      if (resultado.tipo === "feito") {
+        const substituiu = resultado.antes && compararItem(item, { numero: item.numero, situacao: "com_proposta", meuValor: resultado.antes, aberto: false, campos: null }).situacao === "valor_diferente" ? resultado.antes : null;
+        await anotarCadastro(alvo.compra, item, { substituiu });
+      } else if (resultado.tipo === "igual") {
+        await anotarCadastro(alvo.compra, item, { substituiu: null, conferido: true });
+      } else if (resultado.tipo === "pendente") {
+        cadastro.pendentes.set(chave, { motivo: resultado.motivo ?? "erro", detalhe: resultado.detalhe ?? "" });
+      } else {
+        // O portal gravou um valor que não é o enviado: para tudo.
+        cadastro.pendentes.set(chave, { motivo: "gravou_diferente", detalhe: `enviado R$ ${formatarValor(item.valor_unitario).replace("R$ ", "")}, gravado R$ ${resultado.salvo ?? "?"}` });
+        cadastro.travados.set(alvo.compra, `O item ${item.numero} foi gravado no portal com R$ ${resultado.salvo ?? "?"}, e o valor enviado foi ${formatarValor(item.valor_unitario)}. Parei para não repetir o erro nos outros itens. Confira esse item no portal.`);
+        break;
+      }
+      await pausa(400);
+    }
+  } finally {
+    if (cadastro.passada === minha) {
+      cadastro.itemAtual = null;
+      if (cadastro.fase === "cadastrando") cadastro.fase = "parado";
+    }
+    if (conferindo === alvo && cadastro.passada === minha) {
+      ultimaLeitura = (await lerAgora(alvo)) ?? ultimaLeitura;
+      desenharCadastro();
+      void conferir();
+    }
+  }
+}
+
+/** Começa sozinha, depois de uma contagem que a pessoa pode cancelar. */
+function talvezComecar() {
+  const alvo = conferindo;
+  if (!alvo || !alvo.pronta || cadastro.fase !== "parado" || cadastro.compra !== alvo.compra) return;
+  if (cadastro.pausados.has(alvo.compra) || cadastro.travados.has(alvo.compra)) return;
+  const fila = planoDaPagina(alvo).filter((linha) => linha.plano.fazer === "cadastrar" && !linha.pendente);
+  if (fila.length === 0) return;
+  cadastro.fase = "contando";
+  cadastro.segundos = 5;
+  desenharCadastro();
+  clearInterval(cadastro.relogio);
+  cadastro.relogio = setInterval(() => {
+    if (conferindo !== alvo || cadastro.fase !== "contando") return pararContagem();
+    cadastro.segundos -= 1;
+    if (cadastro.segundos > 0) return desenharCadastro();
+    clearInterval(cadastro.relogio);
+    cadastro.fase = "parado";
+    void cadastrarPagina(alvo);
+  }, 1000);
+}
+
+function botaoDoCadastro(texto, teste, aoClicar, classe = "pequeno") {
+  return el("button", { type: "button", class: classe, "data-testid": teste, click: aoClicar }, [texto]);
+}
+
+/** Desenha o quadro do cadastro e a linha de cada item. */
+function desenharCadastro() {
+  const alvo = conferindo;
+  const quadro = conteudo.querySelector('[data-testid="cadastro"]');
+  if (!alvo || !quadro) return;
+  const linhas = alvo.pronta && cadastro.compra === alvo.compra ? planoDaPagina(alvo) : [];
+  const naPagina = linhas.filter((linha) => linha.cartao);
+  const fila = linhas.filter((linha) => linha.plano.fazer === "cadastrar" && !linha.pendente);
+  const pendentes = naPagina.filter((linha) => linha.pendente);
+  const cadastrados = linhas.filter((linha) => linha.plano.fazer === "nada" && linha.plano.estado === "cadastrado");
+  const alterados = linhas.filter((linha) => linha.plano.fazer === "nada" && linha.plano.estado === "alterado_no_portal");
+  const travado = cadastro.travados.get(alvo.compra) ?? "";
+  const pausado = cadastro.pausados.has(alvo.compra);
+  const estado = !alvo.pronta
+    ? "espera_pronta"
+    : travado
+      ? "travado"
+      : cadastro.fase !== "parado"
+        ? cadastro.fase
+        : pausado && fila.length > 0
+          ? "pausado"
+          : "parado";
+
+  const assinatura = JSON.stringify([
+    estado,
+    cadastro.segundos,
+    cadastro.itemAtual,
+    travado,
+    linhas.map((linha) => [linha.item.numero, linha.plano, linha.pendente ?? null, cadastro.registros[String(linha.item.numero)] ?? null, !!linha.cartao]),
+  ]);
+  if (assinatura === cadastroNaTela) return;
+  cadastroNaTela = assinatura;
+
+  const p = (texto, classe = "") => el("p", classe ? { class: classe } : {}, [texto]);
+  const comecarJa = (soEstes = null) => {
+    cadastro.pausados.delete(alvo.compra);
+    cadastro.travados.delete(alvo.compra);
+    void cadastrarPagina(alvo, soEstes);
+  };
+  /** @type {(Node | null | false)[]} */
+  const nos = [el("h2", {}, ["Cadastro no portal"])];
+  if (estado === "espera_pronta") {
+    nos.push(p("A extensão cadastra os itens no portal sozinha quando a proposta está marcada como pronta no site. Marque como pronta e clique em Atualizar."));
+  } else if (estado === "travado") {
+    nos.push(p(travado, "ruim"), botaoDoCadastro("Continuar com os outros itens", "continuar-cadastro", () => comecarJa()));
+  } else if (estado === "contando") {
+    nos.push(
+      p(`Vou cadastrar ${varios(fila.length, "item", "itens")} desta página no portal em ${cadastro.segundos} s.`),
+      botaoDoCadastro("Cancelar", "cancelar-cadastro", () => {
+        cadastro.pausados.add(alvo.compra);
+        pararContagem();
+        desenharCadastro();
+      }),
+    );
+  } else if (estado === "cadastrando") {
+    nos.push(
+      p(cadastro.itemAtual === null ? "Conferindo a proposta no site antes de gravar..." : `Cadastrando o item ${cadastro.itemAtual} no portal. Não mexa na tela do portal até terminar.`),
+      pausado
+        ? p("Vou parar depois deste item.", "discreto")
+        : botaoDoCadastro("Pausar", "pausar-cadastro", () => {
+            cadastro.pausados.add(alvo.compra);
+            cadastroNaTela = "";
+            desenharCadastro();
+          }),
+    );
+  } else if (estado === "pausado") {
+    nos.push(
+      p(`Cadastro pausado: ${varios(fila.length, "item", "itens")} desta página ainda não ${fila.length === 1 ? "foi cadastrado" : "foram cadastrados"}. Nada é gravado no portal até você mandar.`),
+      botaoDoCadastro("Cadastrar agora", "cadastrar-agora", () => comecarJa()),
+    );
+  } else {
+    const contas = [
+      cadastrados.length > 0 && el("li", { class: "ok" }, [`${varios(cadastrados.length, "item cadastrado", "itens cadastrados")} pela extensão`]),
+      pendentes.length > 0 && el("li", { class: "ruim" }, [`${varios(pendentes.length, "item", "itens")} desta página não ${pendentes.length === 1 ? "foi cadastrado" : "foram cadastrados"}: termine à mão ou tente de novo`]),
+      alterados.length > 0 && el("li", { class: "atencao" }, [`${varios(alterados.length, "item mudou", "itens mudaram")} no portal depois do cadastro`]),
+    ].filter(Boolean);
+    nos.push(
+      contas.length > 0 ? el("ul", { class: "contas" }, contas) : p("Nenhum item desta página para cadastrar agora.", "discreto"),
+      pendentes.length > 0 ? botaoDoCadastro("Tentar de novo os pendentes", "tentar-pendentes", () => comecarJa(new Set(pendentes.map((linha) => linha.item.numero)))) : null,
+    );
+  }
+  quadro.setAttribute("data-estado", estado);
+  quadro.replaceChildren(...nos.filter((no) => !!no));
+
+  const porNumero = new Map(linhas.map((linha) => [String(linha.item.numero), linha]));
+  for (const cartao of conteudo.querySelectorAll('[data-testid="item-da-proposta"]')) {
+    const bloco = /** @type {HTMLElement | null} */ (cartao.querySelector('[data-testid="cadastro-do-item"]'));
+    if (!bloco) continue;
+    const linha = porNumero.get(cartao.getAttribute("data-item") ?? "");
+    const registro = linha ? cadastro.registros[String(linha.item.numero)] : undefined;
+    /** @type {{ situacao: string, tom: string, nos: (Node | string | null)[] } | null} */
+    let mostra = null;
+    if (!linha) mostra = null;
+    else if (cadastro.itemAtual === linha.item.numero) mostra = { situacao: "cadastrando", tom: "neutro", nos: ["Cadastrando no portal..."] };
+    else if (linha.pendente) {
+      mostra = {
+        situacao: "pendente",
+        tom: "ruim",
+        nos: [
+          `${linha.pendente.motivo === "gravou_diferente" ? "Gravado com valor errado" : "Não cadastrado"}: ${MOTIVOS[linha.pendente.motivo] ?? MOTIVOS.erro}${linha.pendente.detalhe ? ` (${linha.pendente.detalhe})` : ""}.`,
+          cadastro.fase === "parado" && linha.cartao ? botaoDoCadastro("Tentar de novo", "tentar-item", () => comecarJa(new Set([linha.item.numero])), "texto") : null,
+        ],
+      };
+    } else if (linha.plano.fazer === "nada" && linha.plano.estado === "impedido") {
+      mostra = { situacao: "impedido", tom: "atencao", nos: [`A extensão não cadastra este item: ${MOTIVOS[linha.plano.motivo ?? "erro"] ?? MOTIVOS.erro}.`] };
+    } else if (linha.plano.fazer === "nada" && linha.plano.estado === "cadastrado" && registro) {
+      mostra = {
+        situacao: "cadastrado",
+        tom: "ok",
+        nos: [
+          registro.conferido
+            ? `Já estava igual no portal: conferido pela extensão em ${formatarDataHora(registro.em)}.`
+            : `Cadastrado no portal pela extensão em ${formatarDataHora(registro.em)}.${registro.substituiu ? ` Substituiu o valor que estava lá (R$ ${registro.substituiu}).` : ""}`,
+        ],
+      };
+    } else if (linha.plano.fazer === "nada" && linha.plano.estado === "alterado_no_portal") {
+      mostra = {
+        situacao: "alterado_no_portal",
+        tom: "atencao",
+        nos: [
+          "Mudou no portal depois do cadastro. A extensão não regrava sozinha.",
+          cadastro.fase === "parado" ? botaoDoCadastro("Gravar de novo o da proposta", "gravar-de-novo", () => comecarJa(new Set([linha.item.numero])), "texto") : null,
+        ],
+      };
+    } else if (linha.plano.fazer === "cadastrar" && cadastro.fase !== "parado") {
+      mostra = { situacao: "na_fila", tom: "neutro", nos: ["Na fila para cadastrar."] };
+    }
+    if (!mostra) {
+      bloco.hidden = true;
+      bloco.removeAttribute("data-cadastro");
+      bloco.replaceChildren();
+      continue;
+    }
+    bloco.hidden = false;
+    bloco.className = `conferido cadastro-do-item ${mostra.tom}`;
+    bloco.setAttribute("data-cadastro", mostra.situacao);
+    bloco.replaceChildren(...mostra.nos.filter((no) => !!no).map((no) => (typeof no === "string" ? el("p", {}, [no]) : no)));
+  }
 }
 
 /**
@@ -462,6 +891,10 @@ function telaDaProposta(resposta, compra, tela, abaId) {
   const itens = Array.isArray(resposta.proposta?.itens) ? resposta.proposta.itens : [];
   const pronta = resposta.situacao === "pronta";
   const confere = tela === "proposta" && itens.length > 0 && typeof abaId === "number";
+  // Uma passada de cadastro que estivesse em curso para aqui: a tela vai ser redesenhada.
+  cadastro.passada += 1;
+  cadastro.itemAtual = null;
+  if (cadastro.fase === "cadastrando") cadastro.fase = "parado";
   mostrar(
     el("div", { class: "linha" }, [el("h1", { "data-testid": "titulo" }, [nome]), botaoAtualizar()]),
     onde ? el("p", { class: "discreto" }, [onde]) : null,
@@ -481,12 +914,18 @@ function telaDaProposta(resposta, compra, tela, abaId) {
           el("p", { class: "discreto" }, ["Lendo os itens que estão à vista no portal..."]),
         ])
       : null,
+    confere ? el("div", { class: "caixa conferencia", role: "status", "data-testid": "cadastro", "data-estado": "lendo" }, [el("h2", {}, ["Cadastro no portal"])]) : null,
     itens.length > 0 ? el("ul", { class: "itens", "data-testid": "itens-da-proposta" }, itens.map(cartaoDoItem)) : el("p", { class: "discreto" }, ["Nenhum item marcado para entrar na proposta."]),
     avisoSoLe(),
   );
   if (confere) {
-    conferindo = { abaId, compra, itens };
-    void conferir();
+    const alvo = { abaId, compra, itens, pronta };
+    conferindo = alvo;
+    ultimaLeitura = null;
+    // Primeiro o que já foi cadastrado neste pregão; só então a leitura pode disparar o cadastro.
+    void carregarRegistros(compra).then(() => {
+      if (conferindo === alvo) void conferir();
+    });
   }
 }
 

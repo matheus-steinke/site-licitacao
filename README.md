@@ -22,7 +22,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
-| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e concluiu que o portal não tem robô oficial de lances (sem campo de valor final mínimo nem lance automático): os lances são da pessoa, e lance automático só por robô próprio, com plano próprio. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026 e construída: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão (versão 0.2.0), que reconhece o pregão aberto, mostra a proposta e confere item a item com a tela do portal, só lendo; testada num pregão real em 16/12/2026 |
+| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e concluiu que o portal não tem robô oficial de lances (sem campo de valor final mínimo nem lance automático): os lances são da pessoa, e lance automático só por robô próprio, com plano próprio. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026 e construída: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão (versão 0.2.0), que reconhece o pregão aberto, mostra a proposta e confere item a item com a tela do portal, só lendo; testada num pregão real em 16/12/2026. Parte 13.3 aprovada em 16/12/2026: a extensão (versão 0.3.0) cadastra e salva os itens no portal quando a proposta está marcada como pronta; entrega 1 pronta, falta o teste num pregão real |
 | 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | Pronta para Urologia: a regra fica no segmento (Admin > Segmentos), as Oportunidades "só pelo segmento" passam a depender da nota e o detalhe explica cada ponto: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
 
 ## Stack
@@ -754,8 +754,8 @@ Para os itens já nascerem completos, o catálogo precisa ter **marca** e **fabr
 
 A extensão para Chrome e Edge abre um painel ao lado da página do Compras.gov.br e mostra a
 proposta que a empresa preparou no site para o pregão que está aberto, conferindo com o que
-está na tela. **Nesta fase ela só lê e mostra:** não digita, não clica e não salva nada no
-portal. Plano e regras em
+está na tela. Com a proposta **marcada como pronta**, ela também cadastra os itens no portal:
+digita, confere e salva. Nunca exclui proposta e não dá lances. Plano e regras em
 [`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md).
 
 ### Para quem usa
@@ -775,6 +775,18 @@ portal. Plano e regras em
    ainda não estar salvo). No alto fica o resumo da página. O portal mostra os itens em
    páginas: ao passar a página, a conferência acompanha. Quando a extensão não reconhece a
    tela, ela avisa e pede para conferir à mão.
+
+6. **Cadastro no portal.** Se a proposta está marcada como pronta no site, o painel avisa
+   "Vou cadastrar n itens desta página em 5 s" (dá para cancelar) e então abre cada item,
+   digita os campos que estão diferentes, confere e clica em Salvar. Antes disso, aceite o
+   Termo de Aceitação no portal. Item que o portal não aceitar fica como pendente, com o
+   motivo, e a extensão segue; se o portal gravar um valor diferente do enviado, ela para e
+   avisa. Não mexa na tela do portal enquanto ela cadastra. O portal mostra 10 itens por
+   página: passe a página e ela continua.
+
+A proposta do site é a oficial: valor que já estava no portal é substituído, e o painel
+mostra o que trocou. Depois de cadastrado, o item não é regravado sozinho; se alguém mudar
+no portal, o painel mostra e oferece "Gravar de novo".
 
 Para **atualizar** a extensão, baixe o arquivo de novo, descompacte por cima da mesma pasta
 e clique em "Atualizar" (a seta circular) no cartão dela em `chrome://extensions`. A ligação
@@ -796,9 +808,9 @@ de quem autorizou e quando. A extensão só vai usar esse padrão quando passar 
 - **O endereço** das abas do Compras.gov.br (`cnetmobile.estaleiro.serpro.gov.br/comprasnet-web`),
   para ler o código do pregão. Ela não lê o endereço de nenhum outro site, não toca nas
   páginas de login do gov.br e não chama a API do portal.
-- **A tela "Cadastrar proposta"** do portal, só para ler os itens à vista (número, situação,
-  valor salvo e os campos do item aberto) e conferir com a proposta. A leitura fica no
-  navegador; a extensão não altera a página.
+- **A tela "Cadastrar proposta"** do portal, para ler os itens à vista (número, situação,
+  valor salvo e os campos do item aberto), conferir com a proposta e, com a proposta pronta,
+  preencher e salvar os itens. A leitura fica no navegador.
 - **O serviço do Licita Saúde**, para ligar o navegador e buscar a proposta. Só o código do
   pregão (que está no endereço) é enviado; nada do que aparece na tela do portal vai para o
   site. O valor final mínimo não é enviado à extensão.
@@ -810,9 +822,11 @@ de quem autorizou e quando. A extensão só vai usar esse padrão quando passar 
 - **Código:** pasta [`extensao/`](extensao/) (Manifest V3, sem etapa de build): `painel.js`
   (a tela), `lib/compra.js` (lê o endereço), `lib/servico.js` (fala com o serviço),
   `lib/formato.js` e `config.js` (endereços do serviço e do site); `lib/ler-tela.js` (lê os
-  cartões de item; é injetada na página e por isso não usa nada de fora dela) e
-  `lib/comparar.js` (a conferência). Os testes ficam em `src/lib/extensao/`:
-  `extensao.test.ts` e `tela.test.ts`, este em cima de `imitacao-do-portal.ts`.
+  cartões de item; é injetada na página e por isso não usa nada de fora dela),
+  `lib/comparar.js` (a conferência), `lib/agir-na-tela.js` (a única que escreve na página:
+  abrir, preencher, salvar e desfazer um item) e `lib/cadastrar.js` (decide o que fazer e
+  confere). Os testes ficam em `src/lib/extensao/`: `extensao.test.ts`, `tela.test.ts` e
+  `cadastrar.test.ts`, os dois últimos em cima de `imitacao-do-portal.ts`.
 - **Se a tela do portal mudar:** os seletores e as frases que a leitura procura estão no alto
   de `lib/ler-tela.js`; atualize também a imitação e [`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md).
 - **Serviço:** Edge Function `extensao`

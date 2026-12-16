@@ -76,8 +76,10 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
 
 ### O que a validação muda no desenho
 
-1. **Não há "envio final".** A decisão 2 ("a pessoa clica no envio final") passa a significar:
-   a extensão preenche os campos do item e **a pessoa clica em Salvar** de cada item.
+1. **Não há "envio final".** A decisão 2 ("a pessoa clica no envio final") passou a significar:
+   a extensão preenche os campos do item e a pessoa clica em Salvar de cada item. **Mudou em
+   16/12/2026:** o dono do projeto decidiu que a extensão também salva (seção "Extensão:
+   cadastrar no portal (13.3)").
 2. **Termo de Aceitação e declarações de desempate** são declarações da empresa. A
    recomendação inicial era a extensão não marcar nenhuma. O dono do projeto decidiu em
    16/12/2026 que a extensão **marca seguindo o padrão da empresa**, definido pelo
@@ -165,8 +167,9 @@ onde aponta o rodapé do site do Compras.gov.br:
 
 O que isso muda no desenho: confirma a regra de que a senha do gov.br nunca passa pelo site
 nem pela extensão (a extensão trabalha na sessão que a própria pessoa abriu), e confirma que
-tudo o que for preenchido ou enviado é responsabilidade da empresa, por isso a pessoa revisa e
-envia.
+tudo o que for preenchido ou enviado é responsabilidade da empresa. Por isso a extensão só
+cadastra a proposta que uma pessoa marcou como pronta no site, confere o que gravou e mostra
+o resultado.
 
 ### Observado no caminho
 
@@ -185,7 +188,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 | 13.0 Validação (**feita**: sem robô oficial no portal; ficaram para depois o mapa da sala em disputa, que só a 13.4 e a 13.5 usam, e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar (**pronta**; testada pelo dono do projeto num pregão real em 16/12/2026) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br, mostra a proposta preparada ao lado e confere com a tela, só lendo |
-| 13.3 Preenchimento assistido | A extensão preenche os campos da proposta e marca as declarações conforme o padrão da empresa; a pessoa revisa e clica em Salvar de cada item. O site registra o que foi preenchido |
+| 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; entrega 1 pronta, à espera do teste num pregão real**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
 | 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são dados pela pessoa (o portal não tem robô oficial) |
 | 13.5 Robô próprio | É o único caminho para lance automático. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
@@ -194,7 +197,8 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 1. O **robô oficial** do Compras.gov.br (valor final mínimo) é o motor dos lances. Robô
    próprio fica para depois, se for preciso. **Deixou de valer em 16/12/2026:** o portal não
    tem o robô oficial (seção "Validação 13.0").
-2. **A pessoa clica no envio final** da proposta, pelo menos no começo.
+2. **A pessoa clica no envio final** da proposta, pelo menos no começo. **Mudou em
+   16/12/2026:** a extensão salva os itens (seção "Extensão: cadastrar no portal (13.3)").
 3. A extensão é feita só para **Chrome e Edge**.
 4. **Instalação privada** no começo; a extensão não é publicada na loja do Chrome.
 
@@ -425,6 +429,75 @@ a extensão não faz nenhuma chamada ao portal e que os pedidos ao site levam s�
 e versão. O dono do projeto testou a extensão num pregão de verdade em 16/12/2026 e
 informou que funcionou.
 
+## Extensão: cadastrar no portal (13.3)
+
+Plano aprovado em 16/12/2026 ("Aprovar plano 13.3"), depois de três decisões do dono do
+projeto no mesmo dia, que mudam o que estava aprovado:
+
+1. **A extensão salva no portal.** Motivo dado: no Compras.gov.br a proposta pode ser
+   alterada sem dificuldade, e um engano se corrige. A ressalva registrada: só até a
+   abertura da sessão.
+2. **Não para na primeira diferença.** O importante é terminar a proposta: item com problema
+   é pulado e a extensão segue.
+3. **Sem clique para começar.** Abrir o painel na tela de proposta já é o pedido. Ajuste
+   aceito: o "pode cadastrar" é a proposta **marcada como pronta** no site.
+
+**Como funciona**
+
+- Começa sozinha quando as três coisas são verdade: painel aberto, tela "Cadastrar proposta"
+  daquele pregão e proposta marcada como pronta. Antes, uma **contagem de 5 segundos** com
+  "Cancelar"; durante, um botão "Pausar". Cancelado ou pausado, só volta com "Cadastrar
+  agora".
+- Antes de gravar, busca a proposta de novo no site. Se mudou ou deixou de estar pronta,
+  mostra a de agora e não grava a antiga.
+- Por item, na ordem do número: abre o item, digita **só os campos que estão diferentes**,
+  relê a tela e confere. Só clica em Salvar se os quatro campos estiverem iguais aos da
+  proposta e se o "Valor total" que a tela calcula bater com quantidade x valor (sinal de que
+  a tela entendeu o que foi digitado).
+- **Item que o portal não aceita** (o campo muda o valor, o total não bate, o item não abre,
+  o texto não cabe): tenta uma segunda forma de digitar; se continuar, desfaz a edição, fecha
+  o item, marca como pendente com o motivo e **segue para o próximo**.
+- **Depois de salvar**, espera o portal mostrar o valor salvo. Igual ao enviado: confirmado.
+  Não apareceu em 12 segundos: pendente ("o portal não confirmou"). **Diferente do enviado:
+  para tudo**, mostra o que foi gravado e o que foi enviado, e só continua quando a pessoa
+  mandar.
+- **A proposta do site é a oficial.** Na primeira passada, valor que já estava no portal é
+  substituído, e o painel mostra o que substituiu. Item que já está igual nos quatro campos
+  é só conferido, sem gravar.
+- **Só a primeira passada é automática.** O que a extensão cadastrou fica anotado no
+  navegador (número do item, quando, e a "assinatura" dos dados). Item anotado não é
+  regravado sozinho: se mudar no portal depois, o painel mostra "mudou no portal depois do
+  cadastro" e oferece "Gravar de novo". Se a proposta mudar no site (reaberta e marcada como
+  pronta de novo), os itens que mudaram são atualizados.
+- **Nunca:** excluir proposta, clicar fora do bloco do item, mexer em item que não está na
+  proposta do site, dar lance, chamar o portal por conta própria.
+
+**Entregas**
+
+| Entrega | O que é | Situação |
+|---|---|---|
+| 1 | Preencher e salvar sozinha os itens da página aberta, com as conferências e o resumo (o termo a pessoa aceita à mão) | Pronta em 16/12/2026 (versão 0.3.0), testada com a imitação da tela. **Falta o teste num pregão real** |
+| 2 | Marcar o Termo de Aceitação e as declarações de desempate pelo padrão de Configurações, e passar as páginas sozinha | A fazer |
+| 3 | Registro no site de quem cadastrou, quando e quais itens, e a contagem "x de y no portal" | A fazer |
+
+**O que foi mostrado ao dono do projeto antes de aprovar (termos).** A IN 73/2022 não cita
+robôs nem extensões e põe na empresa a responsabilidade por tudo o que é feito em seu nome; o
+Termo de Aceitação não trata de automação; o termo de uso do portal gov.br trata a senha
+como pessoal e não tem cláusula de automação. **O termo de uso da conta gov.br não foi
+lido** (a página barra acesso automático e isso não é contornado): a 13.3 foi aprovada com
+essa lacuna.
+
+**Como foi testada (entrega 1).** As peças têm testes em `src/lib/extensao/cadastrar.test.ts`
+sobre a imitação do portal, que ganhou comportamento (abrir, digitar, total, salvar, aviso de
+sucesso, abrir o próximo) e defeitos de propósito: campo que muda o valor, tela que mostra
+mas não entende, gravação com valor diferente. A extensão inteira rodou num Chromium de
+teste: proposta em preparo (não toca), contagem e Cancelar, proposta que muda no site antes
+de gravar, substituição, item já igual, item que o portal não aceita (pulado e desfeito),
+gravação divergente (para tudo), Continuar, mudança à mão no portal (não regrava), "Gravar
+de novo", e a conferência de que nunca clicou na lixeira nem tocou em item fora da proposta.
+**Nada disso foi visto no portal real**: a forma de digitar e as frases que a extensão
+procura ("Valor total", "Operação realizada com sucesso") vêm do mapa das telas.
+
 ## Regras que valem para a etapa toda
 
 - A senha do gov.br **nunca passa pelo site**. A extensão trabalha na sessão que a pessoa
@@ -439,8 +512,13 @@ Licitações-e e outros portais, anexar documentos, responder no chat e negocia�
 
 ## Riscos
 
-- **Proposta e lance vinculam a empresa.** Um erro de preenchimento vira compromisso. Por
-  isso a pessoa revisa e envia, e o site guarda o registro do que foi preenchido.
+- **Proposta e lance vinculam a empresa.** Um erro de preenchimento vira compromisso. A
+  proposta pode ser corrigida no portal só até a abertura da sessão; por isso a extensão só
+  grava a proposta marcada como pronta, nunca salva campo diferente do da proposta, confere
+  o valor depois de gravar e para tudo se o portal gravar outro valor.
+- **Gravação automática depende da tela.** O preenchimento por programa ainda não foi visto
+  no portal real (o campo de valor tem máscara). As travas fazem o item ficar pendente em
+  vez de ser gravado errado, mas só o teste num pregão real mostra se o cadastro funciona.
 - **As declarações também vinculam.** O Termo de Aceitação e as declarações de desempate são
   declarações legais da empresa. Com a decisão de 16/12/2026, a extensão vai marcá-las pelo
   padrão autorizado pelo responsável; a responsabilidade pelo conteúdo continua sendo da

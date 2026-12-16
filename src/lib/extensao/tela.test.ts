@@ -24,10 +24,18 @@ describe("leitura da tela de proposta", () => {
     expect(lerTelaDeProposta()).toEqual({
       botoes: 3,
       naoReconhecidos: 0,
+      sucesso: false,
       cartoes: [
-        { numero: 1, situacao: "sem_proposta", meuValor: null, aberto: false, campos: null },
-        { numero: 3, situacao: "com_proposta", meuValor: "1.234,5000", aberto: false, campos: null },
-        { numero: 7, situacao: "com_proposta", meuValor: "89,9900", aberto: true, campos: { quantidade: "40", valor: "89,9900", marca: "MARCA A", modelo: "FG-035" } },
+        { numero: 1, situacao: "sem_proposta", meuValor: null, aberto: false, campos: null, valorTotal: null },
+        { numero: 3, situacao: "com_proposta", meuValor: "1.234,5000", aberto: false, campos: null, valorTotal: null },
+        {
+          numero: 7,
+          situacao: "com_proposta",
+          meuValor: "89,9900",
+          aberto: true,
+          campos: { quantidade: "40", valor: "89,9900", marca: "MARCA A", modelo: "FG-035" },
+          valorTotal: "0,00",
+        },
       ],
     });
   });
@@ -40,12 +48,12 @@ describe("leitura da tela de proposta", () => {
 
   it("um item só na página: não confunde com números de fora do cartão", () => {
     montar(telaDaImitacao([{ numero: 12, nome: "AGULHA", meuValor: "10,0000" }]));
-    expect(lerTelaDeProposta().cartoes).toEqual([{ numero: 12, situacao: "com_proposta", meuValor: "10,0000", aberto: false, campos: null }]);
+    expect(lerTelaDeProposta().cartoes).toEqual([{ numero: 12, situacao: "com_proposta", meuValor: "10,0000", aberto: false, campos: null, valorTotal: null }]);
   });
 
   it("tela sem itens (outra tela do portal)", () => {
     montar("<main><h1>Compras</h1><p>Quantidade solicitada 3</p></main>");
-    expect(lerTelaDeProposta()).toEqual({ cartoes: [], naoReconhecidos: 0, botoes: 0 });
+    expect(lerTelaDeProposta()).toEqual({ cartoes: [], naoReconhecidos: 0, botoes: 0, sucesso: false });
   });
 
   it("na dúvida, não reconhece", () => {
