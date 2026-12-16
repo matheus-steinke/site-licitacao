@@ -737,7 +737,8 @@ site, para a equipe conferir (levar ao Compras.gov.br é a próxima parte da eta
   item começa pelo lote. Nesse caso avisa se a proposta entra com só parte do grupo e
   oferece **Completar o grupo**, que usa o valor, a marca e o modelo padrão definidos pelo
   responsável em Configurações > "Proposta: completar o grupo". Confira sempre no edital.
-- **Marcar como pronta** trava a proposta e registra quem e quando; "Reabrir" destrava.
+- **Marcar como pronta** trava a proposta e registra quem e quando; "Reabrir" destrava. O
+  botão fica no resumo, em cima, e de novo depois do último item.
 - **Baixar planilha / Importar planilha** (no alto da página): outro caminho para a mesma
   proposta. A planilha baixada traz todos os itens do edital; basta escrever o **ID do
   produto** na linha dos itens que entram (o resto vem do catálogo; a quantidade, do

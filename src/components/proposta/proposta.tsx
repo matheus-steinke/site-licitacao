@@ -188,6 +188,43 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
 
   const semEdital = dados.edital === null;
 
+  // Marcar como pronta (ou reabrir): aparece no resumo, em cima, e de novo depois do último
+  // item, para quem preenche a lista em sequência não precisar voltar ao topo.
+  const acoesDaProposta = (sufixo: "" | "-embaixo") =>
+    pronta ? (
+      <>
+        <p className="flex items-center gap-1.5 text-sm">
+          <Lock className="size-4 shrink-0" aria-hidden />
+          Marcada como pronta em {formatarDataHora(proposta.prontaEm)}
+          {proposta.prontaPor ? ` por ${proposta.prontaPor}` : ""}. Para alterar, reabra.
+        </p>
+        <Button
+          variant="outline"
+          size="lg"
+          disabled={ocupado}
+          data-testid={`reabrir-proposta${sufixo}`}
+          onClick={() => naProposta(() => marcarProposta({ propostaId: proposta.id, pronta: false }), "Proposta reaberta para alterar.")}
+        >
+          <LockOpen aria-hidden />
+          Reabrir para alterar
+        </Button>
+      </>
+    ) : (
+      <>
+        <Button
+          size="lg"
+          disabled={ocupado || salvando.size > 0 || conferencia.impedimento !== null}
+          data-testid={`marcar-pronta${sufixo}`}
+          onClick={() => naProposta(() => marcarProposta({ propostaId: proposta.id, pronta: true }), "Proposta marcada como pronta.")}
+        >
+          Marcar como pronta
+        </Button>
+        <p className="text-sm text-muted-foreground" data-testid={`impedimento${sufixo}`}>
+          {conferencia.impedimento ?? "Tudo preenchido. Marque como pronta depois de conferir os valores e os pontos de atenção."}
+        </p>
+      </>
+    );
+
   return (
     <>
       {cabecalho}
@@ -231,41 +268,7 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
           </div>
         </dl>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">
-          {pronta ? (
-            <>
-              <p className="flex items-center gap-1.5 text-sm">
-                <Lock className="size-4 shrink-0" aria-hidden />
-                Marcada como pronta em {formatarDataHora(proposta.prontaEm)}
-                {proposta.prontaPor ? ` por ${proposta.prontaPor}` : ""}. Para alterar, reabra.
-              </p>
-              <Button
-                variant="outline"
-                size="lg"
-                disabled={ocupado}
-                data-testid="reabrir-proposta"
-                onClick={() => naProposta(() => marcarProposta({ propostaId: proposta.id, pronta: false }), "Proposta reaberta para alterar.")}
-              >
-                <LockOpen aria-hidden />
-                Reabrir para alterar
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                size="lg"
-                disabled={ocupado || salvando.size > 0 || conferencia.impedimento !== null}
-                data-testid="marcar-pronta"
-                onClick={() => naProposta(() => marcarProposta({ propostaId: proposta.id, pronta: true }), "Proposta marcada como pronta.")}
-              >
-                Marcar como pronta
-              </Button>
-              <p className="text-sm text-muted-foreground" data-testid="impedimento">
-                {conferencia.impedimento ?? "Tudo preenchido. Marque como pronta depois de conferir os valores e os pontos de atenção."}
-              </p>
-            </>
-          )}
-        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">{acoesDaProposta("")}</div>
       </section>
 
       {proposta.planilha ? (
@@ -355,6 +358,12 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
           ) : null}
         </div>
       )}
+
+      {itens.length > 0 ? (
+        <section className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-5" data-testid="acoes-embaixo">
+          {acoesDaProposta("-embaixo")}
+        </section>
+      ) : null}
 
       <EscolherProduto
         item={itemDoProduto ? { numero: itemDoProduto.numero, descricao: itemDoProduto.descricao } : null}
