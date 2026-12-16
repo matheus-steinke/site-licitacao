@@ -737,6 +737,13 @@ site, para a equipe conferir (levar ao Compras.gov.br é a próxima parte da eta
   oferece **Completar o grupo**, que usa o valor, a marca e o modelo padrão definidos pelo
   responsável em Configurações > "Proposta: completar o grupo". Confira sempre no edital.
 - **Marcar como pronta** trava a proposta e registra quem e quando; "Reabrir" destrava.
+- **Baixar planilha / Importar planilha** (no alto da página): outro caminho para a mesma
+  proposta. A planilha baixada traz todos os itens do edital; basta escrever o **ID do
+  produto** na linha dos itens que entram (o resto vem do catálogo; a quantidade, do
+  edital). Célula preenchida vale por cima do catálogo; linha sem nada preenchido fica de
+  fora. Ao importar (.xlsx ou .csv), **a planilha passa a ser a proposta**: o item que não
+  está nela sai. Antes de gravar, o site mostra o que entra, muda e sai e as linhas com
+  erro. Proposta marcada como pronta precisa ser reaberta para importar.
 
 Para os itens já nascerem completos, o catálogo precisa ter **marca** e **fabricante**
 (colunas MARCA e FABRICANTE na importação, ou os campos na edição do produto).

@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168); 13.0 aguarda um pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); 13.0 aguarda um pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -814,6 +814,34 @@ decisões técnicas.
       reabrir: é o que a extensão (13.2 e 13.3) vai ler.
     - Tudo muda por função do banco (qualquer membro da empresa); só o responsável altera o
       padrão do grupo. Nada vai ao portal nesta parte.
+
+169. **Proposta por planilha (16/12/2026, "Construir importação").** Mais uma opção para a
+    mesma proposta da decisão 168, com os mesmos campos. Decisões do dono do projeto: (1) "a
+    planilha manda": a célula preenchida vale por cima de tudo, e a planilha incompleta é
+    escolha do usuário; (2) a planilha importada passa a ser a cotação oficial e substitui a
+    proposta (item que não está nela sai); (3) há o botão "Baixar planilha"; (4) bastam o
+    número do item e o ID do produto: o resto vem do catálogo. Decisões de construção:
+    - **O arquivo é lido no navegador** (`lerPlanilha`, a mesma leitura do catálogo) e só as
+      colunas da proposta seguem para o servidor, que confere contra o edital, o catálogo e
+      a proposta de hoje (`src/lib/proposta/planilha.ts`, puro) e devolve a conferência.
+      Nada é gravado antes de a pessoa confirmar; na confirmação o servidor confere de novo.
+    - **Gravação de uma vez só** pela função `proposta_importar` (tudo ou nada): apaga os
+      itens que não vieram, grava os que vieram com `entra = true` e registra quando, quem e
+      de que arquivo (`propostas.planilha_*`). O item novo nasce com origem `planilha`; o
+      que já estava guarda a origem (triagem, à mão, grupo).
+    - **Linha em branco fica de fora.** A planilha baixada traz todos os itens do edital;
+      por isso a linha sem nada nas colunas da proposta não é erro: é item que não entra.
+    - **Quantidade em branco = a do edital**, com ou sem ID, como em "Preparar" e em "Incluir
+      item". Os demais campos em branco só vêm do catálogo quando a linha tem o ID.
+    - **Erro por linha não derruba o arquivo.** A linha com erro não entra e a pessoa decide:
+      corrigir ou importar sem ela (a conferência mostra o que sai por causa disso). Valores
+      em texto são lidos como na tela da proposta (`1.234,56`); o que for ambíguo é erro,
+      não palpite. O ID que o Excel transformou em número ("001" virou 1) é reconhecido
+      quando só um produto serve.
+    - **Ida e volta.** A planilha baixada com proposta traz os itens marcados como estão;
+      importar de volta sem mexer não muda nada (teste em `planilha.test.ts`). Sem proposta,
+      traz só o ID nos itens que a triagem confirmou, o mesmo recorte do "Preparar".
+    - Proposta pronta não aceita planilha (precisa reabrir). Nada vai ao portal.
 
 ## Medição da nota por segmento (15/12/2026)
 

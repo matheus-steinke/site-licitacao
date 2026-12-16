@@ -110,12 +110,52 @@ não fornece, com o **valor, a marca e o modelo padrão** que o dono define em C
 ("Proposta: completar o grupo"). Nesses itens o valor final mínimo é igual ao valor (não há
 lance) e o aviso de "acima do estimado" não aparece, porque o valor alto é de propósito.
 
+**Proposta por planilha** (pedido do dono do projeto em 16/12/2026, "Construir importação").
+É mais uma opção para chegar à mesma proposta, com os mesmos campos; a ideia é que o fluxo da
+tela fique bom o bastante para a planilha ser pouco usada no dia a dia. Os botões ficam no
+alto da página da proposta.
+
+- **Baixar planilha:** um Excel com uma linha por item do edital. Colunas de consulta (cinza):
+  descrição, unidade, quantidade e valor estimado do edital, sugestão da triagem. Colunas da
+  proposta (amarelas): ID DO PRODUTO, MARCA/FABRICANTE, MODELO/VERSÃO, QUANTIDADE OFERTADA,
+  VALOR UNITÁRIO, VALOR FINAL MÍNIMO. Com proposta, os itens marcados para entrar vêm
+  preenchidos como estão (importar de volta sem mexer não muda nada). Sem proposta, os itens
+  que a triagem confirmou (e que a empresa pode disputar) vêm só com o ID do produto. A
+  segunda aba explica como preencher.
+- **Importar planilha** (.xlsx ou .csv). **A planilha manda** (decisões do dono do projeto):
+  1. a planilha importada **passa a ser a proposta**; item que estava na proposta e não está
+     preenchido nela **sai** (dá para incluir de novo);
+  2. em cada linha, a **célula preenchida vale por cima de tudo**;
+  3. célula em branco **com o ID do produto na linha** vem do catálogo (marca/fabricante,
+     modelo = referência, valor = preço de proposta, mínimo = lance mínimo). Por isso
+     **bastam duas colunas: ITEM e ID DO PRODUTO**;
+  4. célula em branco **sem ID** fica em branco na proposta ("se a planilha veio incompleta é
+     porque o usuário decidiu assim"); a proposta mostra o que falta e não fica pronta sem ele;
+  5. a quantidade em branco é a do edital, como no resto do site;
+  6. linha sem nada nas colunas da proposta é item que **fica de fora**.
+- **Conferência antes de gravar.** O arquivo é lido no navegador e o site mostra: quantos
+  itens entram, quantos são novos, mudam e saem, o valor total, as linhas com erro, os itens
+  que entram com dado faltando e os itens com preço diferente do catálogo. Nada é gravado
+  antes do botão de confirmar. Linha com erro não entra: item que não existe no edital, ID
+  que não está no catálogo, item repetido, número que não dá para ler, quantidade zero, valor
+  negativo, texto com mais de 200 caracteres. A pessoa corrige o arquivo ou importa sem
+  essas linhas. O ID "001" que o Excel transformou em 1 é reconhecido.
+- Proposta **pronta** não aceita planilha: é preciso reabrir. O item que veio da planilha
+  leva o selo "Veio da planilha", e a página mostra qual foi a última planilha importada,
+  quando e por quem.
+- A planilha é a cotação oficial **no site**. A comparação com o que já estiver cadastrado
+  no Compras.gov.br vem com a extensão (13.2 em diante).
+- Regras em `src/lib/proposta/planilha.ts` (puras, com testes); o Excel é gerado em
+  `planilha-excel.ts`; o banco grava tudo de uma vez pela função `proposta_importar`.
+
 **Banco.** Tabelas `propostas` (uma por oportunidade, situação rascunho ou pronta) e
 `proposta_itens`; view `propostas_resumo`; três colunas em `organizacoes`
 (`proposta_grupo_valor`, `proposta_grupo_marca`, `proposta_grupo_modelo`). Os membros leem;
 tudo muda por função (`proposta_preparar`, `proposta_salvar_item`,
 `proposta_adicionar_itens`, `proposta_remover_item`, `proposta_atualizar_pelo_edital`,
-`proposta_marcar`). Teste em `supabase/tests/rls_m_proposta.sql`.
+`proposta_marcar`, `proposta_importar`). A proposta guarda quando, por quem e de que arquivo
+veio a última planilha (`planilha_em`, `planilha_por`, `planilha_arquivo`). Teste em
+`supabase/tests/rls_m_proposta.sql`.
 
 **O que depende do usuário.** O catálogo importado não tinha marca nem fabricante: sem
 eles, cada item acusa "informe a marca/fabricante". Preencher no catálogo (importação com as
