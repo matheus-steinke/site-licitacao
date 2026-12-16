@@ -3,6 +3,7 @@
 // O banco repete os erros ao marcar como pronta (função proposta_marcar).
 
 import { extrairLote } from "../triagem/lote";
+import { LIMITE_DE_TEXTO_NO_PORTAL } from "./declaracoes";
 
 export type OrigemDoItem = "triagem" | "manual" | "grupo" | "planilha";
 
@@ -48,6 +49,8 @@ export type TipoDeConferencia =
   | "sem_valor"
   | "sem_marca"
   | "sem_modelo"
+  | "marca_longa"
+  | "modelo_longo"
   | "piso_acima_do_valor"
   | "sem_piso"
   | "acima_do_estimado"
@@ -68,6 +71,7 @@ const numero = (valor: number) => valor.toLocaleString("pt-BR", { maximumFractio
 const erro = (tipo: TipoDeConferencia, texto: string): Conferencia => ({ tipo, gravidade: "erro", texto });
 const aviso = (tipo: TipoDeConferencia, texto: string): Conferencia => ({ tipo, gravidade: "aviso", texto });
 const vazio = (texto: string | null) => texto === null || texto.trim() === "";
+const tamanho = (texto: string | null) => (texto === null ? 0 : texto.trim().length);
 
 /** Quantidade × valor unitário (0 enquanto faltar um dos dois). */
 export function totalDoItem(item: Pick<ItemDaProposta, "quantidadeOfertada" | "valorUnitario">): number {
@@ -87,11 +91,19 @@ export function conferirItem(item: ItemDaProposta, contexto: ContextoDaProposta)
       achados.push(erro("sem_marca", item.produtoId ? "Informe a marca/fabricante (o catálogo está sem)." : "Informe a marca/fabricante."));
     }
     if (vazio(item.modelo)) achados.push(erro("sem_modelo", "Informe o modelo/versão."));
+    const marca = tamanho(item.marcaFabricante);
+    if (marca > LIMITE_DE_TEXTO_NO_PORTAL) {
+      achados.push(aviso("marca_longa", `Marca/fabricante com ${marca} caracteres: no Compras.gov.br cabem ${LIMITE_DE_TEXTO_NO_PORTAL}.`));
+    }
+    const modelo = tamanho(item.modelo);
+    if (modelo > LIMITE_DE_TEXTO_NO_PORTAL) {
+      achados.push(aviso("modelo_longo", `Modelo/versão com ${modelo} caracteres: no Compras.gov.br cabem ${LIMITE_DE_TEXTO_NO_PORTAL}.`));
+    }
     if (item.valorFinalMinimo !== null && item.valorUnitario !== null && item.valorFinalMinimo > item.valorUnitario) {
       achados.push(erro("piso_acima_do_valor", "O valor final mínimo está acima do valor unitário."));
     }
     if (item.valorFinalMinimo === null) {
-      achados.push(aviso("sem_piso", "Sem valor final mínimo: o robô do portal não dá lances por este item."));
+      achados.push(aviso("sem_piso", "Sem valor final mínimo: o item fica sem piso para a disputa."));
     }
     const estimado = item.valorEstimado !== null && item.valorEstimado > 0 ? item.valorEstimado : null;
     // No item que só completa o grupo o valor alto é de propósito: não avisa do estimado.

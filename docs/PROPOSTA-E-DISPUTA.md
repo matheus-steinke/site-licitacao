@@ -73,11 +73,14 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
 
 1. **Não há "envio final".** A decisão 2 ("a pessoa clica no envio final") passa a significar:
    a extensão preenche os campos do item e **a pessoa clica em Salvar** de cada item.
-2. **Termo de Aceitação e declarações de desempate** são declarações da empresa. A extensão
-   não marca nem confirma nenhuma delas.
+2. **Termo de Aceitação e declarações de desempate** são declarações da empresa. A
+   recomendação inicial era a extensão não marcar nenhuma. O dono do projeto decidiu em
+   16/12/2026 que a extensão **marca seguindo o padrão da empresa**, definido pelo
+   responsável em Configurações, com registro de quem autorizou e quando (seção "Extensão:
+   ligar e mostrar (13.2)"). A extensão só passa a marcar na 13.3.
 3. **Marca e modelo com até 50 caracteres no portal.** O site aceita até 200. Falta uma
    conferência no site que avise quando passar de 50 (a marca vem do catálogo como "MARCA /
-   FABRICANTE", que pode estourar). Entra no plano da 13.2.
+   FABRICANTE", que pode estourar). Feito na 13.2: é aviso, não impede marcar como pronta.
 4. **A extensão lê e escreve na tela**, na aba que a pessoa abriu, e não chama a API do
    portal. Onde não reconhecer a tela, avisa e não preenche.
 5. **Na disputa só aparecem os itens em que a empresa tem proposta**, 10 por página.
@@ -173,8 +176,8 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 |---|---|
 | 13.0 Validação (**feita em parte**; falta o item em disputa e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
-| 13.2 Extensão: ligar e mostrar | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
-| 13.3 Preenchimento assistido | A extensão preenche os campos da proposta; a pessoa revisa e clica em enviar. O site registra o que foi preenchido |
+| 13.2 Extensão: ligar e mostrar (**plano aprovado em 16/12/2026; primeira entrega pronta**) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
+| 13.3 Preenchimento assistido | A extensão preenche os campos da proposta e marca as declarações conforme o padrão da empresa; a pessoa revisa e clica em Salvar de cada item. O site registra o que foi preenchido |
 | 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são do robô oficial |
 | 13.5 Robô próprio | Só se a 13.4 mostrar necessidade. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
@@ -286,6 +289,69 @@ veio a última planilha (`planilha_em`, `planilha_por`, `planilha_arquivo`). Tes
 eles, cada item acusa "informe a marca/fabricante". Preencher no catálogo (importação com as
 colunas MARCA e FABRICANTE, ou edição do produto) resolve para as próximas propostas.
 
+## Extensão: ligar e mostrar (13.2)
+
+Plano aprovado em 16/12/2026 ("Aprovar plano 13.2"), com as escolhas recomendadas. Nesta
+parte a extensão **só lê e mostra**: não digita, não clica e não salva nada no portal.
+
+**O que entrega**
+
+- No site, em Configurações, o bloco "Extensão do navegador": baixar a extensão, gerar o
+  código de ligação e ver ou desligar os navegadores ligados.
+- A extensão para Chrome e Edge, em painel lateral: reconhece o pregão aberto no
+  Compras.gov.br e mostra a proposta preparada no site.
+- A comparação item a item com o que está na tela do portal, feita dentro do navegador: nada
+  do que a extensão lê no portal é enviado ao site.
+- No site, o aviso quando marca/fabricante ou modelo/versão passam de 50 caracteres.
+
+**Escolhas aprovadas**
+
+1. Qualquer pessoa da empresa liga o próprio navegador; o responsável pode desligar o de
+   qualquer um, e cada pessoa desliga o seu.
+2. O limite de 50 caracteres é **aviso**, não erro: não impede marcar a proposta como pronta.
+3. Instalação privada: arquivo baixado do site e carregado no modo de desenvolvedor do
+   navegador. Sem publicação na loja.
+
+**Declarações da proposta (decisão do dono do projeto em 16/12/2026)**
+
+O responsável pela empresa define em Configurações a resposta padrão: se a extensão pode
+marcar as nove declarações do Termo de Aceitação e confirmar, e a resposta ("sim", "não" ou
+"a extensão não marca") para cada declaração de desempate (equidade entre mulheres e homens;
+programa de integridade). Para salvar, ele marca que leu e autoriza em nome da empresa. Cada
+autorização fica registrada com nome, data e hora e a versão do texto do termo que estava na
+tela; o registro não é apagado nem alterado. As outras pessoas da empresa veem o padrão e o
+registro, sem poder mudar. Na 13.3, a extensão compara o texto do termo na tela do portal com
+a versão autorizada e, se for diferente, não marca e avisa. Enquanto a 13.3 não chega, o
+padrão só fica guardado.
+
+**Entregas**
+
+| Entrega | O que é | Situação |
+|---|---|---|
+| 1 | Banco, ligação por código, bloco em Configurações, padrão das declarações e aviso de 50 caracteres | Pronta em 16/12/2026 |
+| 2 | Extensão: ligar com o código, reconhecer o pregão e mostrar a proposta | A fazer |
+| 3 | Comparação com a tela, baixar e instalar pela tela de Configurações, teste com pregão real | A fazer |
+
+**Fora da 13.2:** preencher campos, clicar em Salvar, disputa, robô próprio, publicação na
+loja e outros navegadores. O valor final mínimo (piso) não é enviado à extensão nesta parte.
+
+**Como a ligação funciona**
+
+- O site gera um código de uso único (10 letras e números, sem I, O, 0 e 1), que vale 10
+  minutos e serve para um navegador. A extensão troca o código por uma chave própria daquele
+  navegador. O banco guarda só o resumo (sha256) do código e da chave: nem quem lê o banco
+  consegue reaproveitar.
+- A extensão não fala direto com o banco. Ela chama uma função na borda do Supabase
+  (`extensao`, entrega 2), que usa as funções `extensao_ligar` e `extensao_proposta`,
+  liberadas só para o serviço. O visitante sem login continua sem executar nenhuma função do
+  banco.
+- A extensão encontra a licitação pelo código de 17 dígitos que o portal põe no endereço
+  (`compra=`: UASG, modalidade, número e ano), o mesmo que o PNCP informa no link do sistema
+  de origem.
+- Desligar um navegador apaga a chave dele na hora. Quem sai da empresa perde as ligações.
+- A extensão só age nas páginas de `cnetmobile.estaleiro.serpro.gov.br/comprasnet-web`: lê a
+  tela, não chama a API do portal e não toca nas páginas de login do gov.br.
+
 ## Regras que valem para a etapa toda
 
 - A senha do gov.br **nunca passa pelo site**. A extensão trabalha na sessão que a pessoa
@@ -302,6 +368,10 @@ Licitações-e e outros portais, anexar documentos, responder no chat e negocia�
 
 - **Proposta e lance vinculam a empresa.** Um erro de preenchimento vira compromisso. Por
   isso a pessoa revisa e envia, e o site guarda o registro do que foi preenchido.
+- **As declarações também vinculam.** O Termo de Aceitação e as declarações de desempate são
+  declarações legais da empresa. Com a decisão de 16/12/2026, a extensão vai marcá-las pelo
+  padrão autorizado pelo responsável; a responsabilidade pelo conteúdo continua sendo da
+  empresa, e o padrão precisa ser revisto quando a situação dela mudar.
 - **Termos de uso conferidos em parte.** O termo do portal gov.br e a IN 73/2022 foram lidos
   na 13.0 (seção "Validação 13.0"); falta o termo da conta gov.br. O conjunto é mostrado ao
   dono do projeto antes da 13.3.

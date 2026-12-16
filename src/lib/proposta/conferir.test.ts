@@ -77,6 +77,16 @@ describe("conferências de um item", () => {
     expect(tipos(item({ valorUnitario: 900, valorEstimado: 0 }))).toEqual([]);
   });
 
+  it("avisa quando marca ou modelo passam dos 50 caracteres do Compras.gov.br", () => {
+    expect(tipos(item({ marcaFabricante: "A".repeat(50), modelo: "B".repeat(50) }))).toEqual([]);
+    const longos = conferirItem(item({ marcaFabricante: `${"A".repeat(51)}  `, modelo: "B".repeat(60) }), contexto());
+    expect(longos.map((a) => `${a.gravidade}:${a.tipo}`)).toEqual(["aviso:marca_longa", "aviso:modelo_longo"]);
+    expect(longos[0].texto).toContain("51 caracteres");
+    expect(longos[1].texto).toContain("cabem 50");
+    // Item que não entra não vai para o portal: sem aviso.
+    expect(tipos(item({ entra: false, marcaFabricante: "A".repeat(80) }))).toEqual([]);
+  });
+
   it("avisa quantidade diferente da pedida e item preenchido à mão", () => {
     expect(tipos(item({ quantidadeOfertada: 8 }))).toEqual(["aviso:quantidade_diferente"]);
     expect(tipos(item({ quantidade: null, quantidadeOfertada: 8 }))).toEqual([]);

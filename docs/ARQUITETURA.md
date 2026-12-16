@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, primeira entrega pronta** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -842,6 +842,43 @@ decisões técnicas.
       importar de volta sem mexer não muda nada (teste em `planilha.test.ts`). Sem proposta,
       traz só o ID nos itens que a triagem confirmou, o mesmo recorte do "Preparar".
     - Proposta pronta não aceita planilha (precisa reabrir). Nada vai ao portal.
+
+170. **Extensão: ligar e mostrar, parte 13.2 (aprovada em 16/12/2026, "Aprovar plano 13.2").**
+    A extensão só lê e mostra; preencher fica para a 13.3. Escolhas do dono do projeto:
+    qualquer membro liga o próprio navegador e o responsável desliga o de qualquer um; o
+    limite de 50 caracteres do portal é aviso; instalação privada. No mesmo dia ele decidiu
+    que a extensão **marca o Termo de Aceitação e as declarações de desempate seguindo o
+    padrão da empresa**, definido pelo responsável em Configurações, com registro de quem
+    autorizou e quando (a recomendação inicial era não marcar). Primeira entrega (banco e
+    Configurações):
+    - **Ligação por código, nunca por senha.** `extensao_gerar_codigo` (qualquer membro)
+      devolve um código de uso único, válido por 10 minutos; `extensao_ligar` troca o código
+      pela chave do navegador (`lsx_` + 64 caracteres). O banco guarda só o sha256 do código
+      e da chave (`privado.extensao_codigos`, `privado.extensao_chaves`); a lista que o
+      cliente lê fica em `extensao_ligacoes`. Até 10 navegadores ativos por pessoa.
+    - **A extensão não fala com o banco.** `extensao_ligar` e `extensao_proposta` são
+      liberadas só para `service_role` e serão chamadas pela Edge Function `extensao`
+      (entrega 2), que já tem a chave de serviço por natureza. Assim a regra "visitante não
+      executa nenhuma função" (`rls_z_cobertura.sql`) continua valendo e a chave de serviço
+      segue fora da Vercel.
+    - **Achar a licitação.** `extensao_proposta` recebe o código de 17 dígitos do endereço
+      do portal (`compra=`) e procura em `compras.link_sistema_origem` (índice de expressão
+      `compras_codigo_comprasgov_idx`). Responde com a situação (`sem_codigo`,
+      `licitacao_desconhecida`, `fora_do_quadro`, `sem_proposta`, `em_preparo`, `pronta`) e,
+      havendo proposta, só os itens que entram, **sem o valor final mínimo**.
+    - **Desligar** (`extensao_desligar`: quem ligou ou o responsável) apaga a chave na hora;
+      sair da empresa apaga as ligações (chave estrangeira para `membros`).
+    - **Padrão das declarações.** `proposta_declaracoes` (uma linha por empresa) e
+      `proposta_declaracoes_historico` (registro que só cresce), gravados por
+      `proposta_declaracoes_salvar` (só o responsável), com nome, data e a versão do texto
+      do termo (`VERSAO_DO_TERMO`, em `src/lib/proposta/declaracoes.ts`, onde fica também o
+      texto das nove declarações). Na 13.3 a extensão compara o texto da tela com a versão
+      autorizada e não marca se for diferente.
+    - **Aviso de 50 caracteres** em marca/fabricante e modelo/versão
+      (`src/lib/proposta/conferir.ts`): aviso, não impede marcar como pronta.
+    - **Tela.** Dois cartões em Configurações: "Proposta: declarações no Compras.gov.br" e
+      "Extensão do navegador". Com o código na tela, a lista se atualiza sozinha a cada 5
+      segundos até o navegador aparecer.
 
 ## Medição da nota por segmento (15/12/2026)
 

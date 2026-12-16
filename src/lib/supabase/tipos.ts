@@ -980,6 +980,57 @@ export type Database = {
           },
         ]
       }
+      extensao_ligacoes: {
+        Row: {
+          criado_em: string
+          desligado_em: string | null
+          desligado_por: string | null
+          id: string
+          nome: string
+          org_id: string
+          ultimo_uso_em: string | null
+          user_id: string
+          versao: string | null
+        }
+        Insert: {
+          criado_em?: string
+          desligado_em?: string | null
+          desligado_por?: string | null
+          id?: string
+          nome: string
+          org_id: string
+          ultimo_uso_em?: string | null
+          user_id: string
+          versao?: string | null
+        }
+        Update: {
+          criado_em?: string
+          desligado_em?: string | null
+          desligado_por?: string | null
+          id?: string
+          nome?: string
+          org_id?: string
+          ultimo_uso_em?: string | null
+          user_id?: string
+          versao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extensao_ligacoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extensao_ligacoes_org_id_user_id_fkey"
+            columns: ["org_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "membros"
+            referencedColumns: ["org_id", "user_id"]
+          },
+        ]
+      }
       importacoes: {
         Row: {
           alterados: number
@@ -1878,6 +1929,91 @@ export type Database = {
           },
         ]
       }
+      proposta_declaracoes: {
+        Row: {
+          aceitar_termo: boolean
+          autorizado_em: string
+          autorizado_nome: string | null
+          autorizado_por: string | null
+          equidade: boolean | null
+          integridade: boolean | null
+          org_id: string
+          termo_versao: string
+        }
+        Insert: {
+          aceitar_termo?: boolean
+          autorizado_em?: string
+          autorizado_nome?: string | null
+          autorizado_por?: string | null
+          equidade?: boolean | null
+          integridade?: boolean | null
+          org_id: string
+          termo_versao: string
+        }
+        Update: {
+          aceitar_termo?: boolean
+          autorizado_em?: string
+          autorizado_nome?: string | null
+          autorizado_por?: string | null
+          equidade?: boolean | null
+          integridade?: boolean | null
+          org_id?: string
+          termo_versao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_declaracoes_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposta_declaracoes_historico: {
+        Row: {
+          aceitar_termo: boolean
+          autorizado_em: string
+          autorizado_nome: string | null
+          autorizado_por: string | null
+          equidade: boolean | null
+          id: number
+          integridade: boolean | null
+          org_id: string
+          termo_versao: string
+        }
+        Insert: {
+          aceitar_termo: boolean
+          autorizado_em?: string
+          autorizado_nome?: string | null
+          autorizado_por?: string | null
+          equidade?: boolean | null
+          id?: never
+          integridade?: boolean | null
+          org_id: string
+          termo_versao: string
+        }
+        Update: {
+          aceitar_termo?: boolean
+          autorizado_em?: string
+          autorizado_nome?: string | null
+          autorizado_por?: string | null
+          equidade?: boolean | null
+          id?: never
+          integridade?: boolean | null
+          org_id?: string
+          termo_versao?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_declaracoes_historico_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposta_itens: {
         Row: {
           atualizado_em: string
@@ -2749,6 +2885,19 @@ export type Database = {
         Returns: undefined
       }
       excluir_conta: { Args: { p_confirmacao: string }; Returns: string }
+      extensao_desligar: { Args: { p_ligacao: string }; Returns: undefined }
+      extensao_gerar_codigo: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      extensao_ligar: {
+        Args: { p_codigo: string; p_nome: string; p_versao?: string }
+        Returns: Json
+      }
+      extensao_proposta: {
+        Args: { p_chave: string; p_codigo_compra: string; p_versao?: string }
+        Returns: Json
+      }
       importar_produtos: {
         Args: {
           p_linhas: Json
@@ -2814,6 +2963,15 @@ export type Database = {
       }
       proposta_atualizar_pelo_edital: {
         Args: { p_numero: number; p_proposta: string }
+        Returns: undefined
+      }
+      proposta_declaracoes_salvar: {
+        Args: {
+          p_aceitar_termo: boolean
+          p_equidade: boolean
+          p_integridade: boolean
+          p_termo_versao: string
+        }
         Returns: undefined
       }
       proposta_importar: {

@@ -3,7 +3,9 @@ import { Clock, Columns3, Lock, MailWarning, Trash2, UserRound } from "lucide-re
 import Link from "next/link";
 
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
+import { DeclaracoesDaProposta } from "@/components/configuracoes/declaracoes-da-proposta";
 import { ExcluirConta } from "@/components/configuracoes/excluir-conta";
+import { ExtensaoDoNavegador } from "@/components/configuracoes/extensao";
 import { BotaoEmailDeTeste, FormularioNotificacoes } from "@/components/configuracoes/notificacoes";
 import { TarefaDoClaude } from "@/components/configuracoes/tarefa-do-claude";
 import { BotaoEnviar } from "@/components/formulario/botao-enviar";
@@ -23,6 +25,7 @@ import { codigoDaLicitacao } from "@/lib/codigo-da-licitacao";
 import { emailConfigurado } from "@/lib/email/app";
 import { formatarData, formatarDataHora } from "@/lib/formato";
 import { precoParaCampo } from "@/lib/formato-cliente";
+import { DECLARACOES_DE_DESEMPATE, respostaDoBanco, ROTULO_DA_RESPOSTA } from "@/lib/proposta/declaracoes";
 import { MAXIMO_DE_PALAVRAS, TAMANHO_DA_PALAVRA } from "@/lib/monitoramento/alertas-tela";
 import { lerEnvio } from "@/lib/monitoramento/claude-tela";
 import {
@@ -277,6 +280,100 @@ async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono
   );
 }
 
+/** Padrão da empresa para as declarações da tela de proposta do portal, e quem autorizou (etapa 13.2). */
+async function CartaoDasDeclaracoes({ orgId, ehDono }: { orgId: string; ehDono: boolean }) {
+  const supabase = await criarClienteServidor();
+  const [{ data: padrao }, { data: registro }] = await Promise.all([
+    supabase.from("proposta_declaracoes").select("aceitar_termo, equidade, integridade, autorizado_nome, autorizado_em").eq("org_id", orgId).maybeSingle(),
+    supabase
+      .from("proposta_declaracoes_historico")
+      .select("id, aceitar_termo, equidade, integridade, autorizado_nome, autorizado_em")
+      .eq("org_id", orgId)
+      .order("id", { ascending: false })
+      .limit(5),
+  ]);
+  return (
+    <Card id="declaracoes-da-proposta" className="scroll-mt-20">
+      <CardHeader>
+        <CardTitle>Proposta: declarações no Compras.gov.br</CardTitle>
+        <CardDescription>
+          Para cadastrar a proposta, o portal pede o Termo de Aceitação e duas declarações de desempate. Defina aqui a resposta padrão da empresa. Quando a
+          extensão do navegador passar a preencher a proposta, ela marca seguindo este padrão; por enquanto ele só fica guardado. Se o texto do termo mudar no
+          portal, a extensão não marca e avisa.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        <DeclaracoesDaProposta
+          ehDono={ehDono}
+          padrao={
+            padrao
+              ? { aceitarTermo: padrao.aceitar_termo, equidade: respostaDoBanco(padrao.equidade), integridade: respostaDoBanco(padrao.integridade) }
+              : null
+          }
+        />
+        {registro && registro.length > 0 ? (
+          <div>
+            <p className="text-sm font-medium">Registro das autorizações</p>
+            <ul className="mt-2 grid gap-1.5 text-sm text-muted-foreground" data-testid="registro-das-declaracoes">
+              {registro.map((r) => (
+                <li key={r.id} data-testid="declaracao-registrada">
+                  <span className="font-medium text-foreground">{formatarDataHora(r.autorizado_em)}</span>, por {r.autorizado_nome ?? "pessoa que saiu da empresa"}: Termo
+                  de Aceitação {r.aceitar_termo ? "marcado pela extensão" : "não marcado pela extensão"};{" "}
+                  {DECLARACOES_DE_DESEMPATE.map((d) => `${d.titulo.toLowerCase()}: ${ROTULO_DA_RESPOSTA[respostaDoBanco(r[d.campo])].toLowerCase()}`).join("; ")}.
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Navegadores com a extensão ligada à empresa (etapa 13.2). */
+async function CartaoDaExtensao({ orgId, usuarioId, ehDono }: { orgId: string; usuarioId: string; ehDono: boolean }) {
+  const supabase = await criarClienteServidor();
+  const [{ data: ligacoes }, { data: membros }] = await Promise.all([
+    supabase
+      .from("extensao_ligacoes")
+      .select("id, user_id, nome, versao, criado_em, ultimo_uso_em")
+      .eq("org_id", orgId)
+      .is("desligado_em", null)
+      .order("criado_em", { ascending: false })
+      .limit(50),
+    supabase.from("membros").select("user_id, nome, email").eq("org_id", orgId),
+  ]);
+  const nomeDe = new Map((membros ?? []).map((m) => [m.user_id, m.nome?.trim() || m.email]));
+  return (
+    <Card id="extensao" className="scroll-mt-20">
+      <CardHeader>
+        <CardTitle className="flex flex-wrap items-center gap-2">
+          Extensão do navegador <Badge variant="secondary">em construção</Badge>
+        </CardTitle>
+        <CardDescription>
+          A extensão para Chrome e Edge mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que você preparou aqui. Ela se liga à empresa por um
+          código, nunca pela senha do gov.br, e nesta fase só lê: não digita nem envia nada no portal. A extensão para baixar chega na próxima entrega; o código
+          e a lista abaixo já funcionam.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ExtensaoDoNavegador
+          ehDono={ehDono}
+          navegadores={(ligacoes ?? []).map((l) => ({
+            id: l.id,
+            nome: l.nome,
+            versao: l.versao,
+            quem: nomeDe.get(l.user_id) ?? "pessoa da empresa",
+            ligadoEm: formatarDataHora(l.criado_em),
+            ultimoUso: l.ultimo_uso_em ? formatarDataHora(l.ultimo_uso_em) : null,
+            meu: l.user_id === usuarioId,
+          }))}
+        />
+      </CardContent>
+    </Card>
+  );
+}
+
 async function CartaoExcluirConta({ orgId, empresa, ehDono }: { orgId: string; empresa: string; ehDono: boolean }) {
   const supabase = await criarClienteServidor();
   const { count } = await supabase.from("membros").select("user_id", { count: "exact", head: true }).eq("org_id", orgId);
@@ -467,6 +564,10 @@ export default async function PaginaConfiguracoes() {
             </FormularioAcao>
           </CardContent>
         </Card>
+
+        <CartaoDasDeclaracoes orgId={org.id} ehDono={ehDono} />
+
+        <CartaoDaExtensao orgId={org.id} usuarioId={usuario.id} ehDono={ehDono} />
 
         <Card>
           <CardHeader>

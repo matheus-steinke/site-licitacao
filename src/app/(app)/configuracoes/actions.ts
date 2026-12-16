@@ -18,6 +18,7 @@ import {
   valoresEmpresa,
 } from "@/lib/organizacao-acoes";
 import { lerValorDaProposta } from "@/lib/proposta/conferir";
+import { lerRespostaDeDesempate, respostaParaBanco, VERSAO_DO_TERMO } from "@/lib/proposta/declaracoes";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 const SEM_PERMISSAO = "Só o responsável pela empresa pode fazer isso.";
@@ -451,4 +452,72 @@ export async function excluirConta(
   // O login já não existe: só falta limpar os cookies da sessão neste navegador.
   await supabase.auth.signOut({ scope: "local" }).catch(() => {});
   redirect("/entrar?aviso=conta-excluida");
+}
+
+// ---------------------------------------------------------------------------
+// Extensão do navegador (etapa 13.2)
+// ---------------------------------------------------------------------------
+
+export type CodigoDaExtensao = { ok: true; codigo: string; validoPorSegundos: number } | { ok: false; erro: string };
+
+/**
+ * Gera o código que liga a extensão à empresa. Vale 10 minutos e uma vez só; o banco guarda
+ * apenas o resumo dele. Qualquer pessoa da empresa liga o próprio navegador.
+ */
+export async function gerarCodigoDaExtensao(): Promise<CodigoDaExtensao> {
+  const atual = await obterOrganizacao();
+  if (!atual) return { ok: false, erro: FALHA };
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("extensao_gerar_codigo");
+  if (error || typeof data !== "string") {
+    if (error) console.error("[configuracoes] código da extensão:", error.code, error.message);
+    return { ok: false, erro: error ? mensagemDoBanco(error) : FALHA };
+  }
+  return { ok: true, codigo: data, validoPorSegundos: 600 };
+}
+
+/** Desliga um navegador: quem ligou desliga o seu, e o responsável desliga o de qualquer pessoa. */
+export async function desligarExtensao(ligacaoId: string): Promise<ResultadoSimples> {
+  const id = z.uuid().safeParse(ligacaoId);
+  if (!id.success) return { ok: false, erro: FALHA };
+  const atual = await obterOrganizacao();
+  if (!atual) return { ok: false, erro: FALHA };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("extensao_desligar", { p_ligacao: id.data });
+  if (error) {
+    console.error("[configuracoes] desligar extensão:", error.code, error.message);
+    return { ok: false, erro: mensagemDoBanco(error) };
+  }
+  refresh();
+  return { ok: true, mensagem: "Navegador desligado. A extensão dele não recebe mais nada do site." };
+}
+
+/**
+ * Padrão da empresa para as declarações da tela de proposta do Compras.gov.br (só o responsável).
+ * Fica registrado quem autorizou e quando; a extensão só usa o padrão na parte 13.3.
+ */
+export async function salvarDeclaracoesDaProposta(_anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
+  const atual = await obterOrganizacao();
+  if (!atual?.ehDono) return { erro: SEM_PERMISSAO };
+  const equidade = lerRespostaDeDesempate(formData.get("equidade"));
+  const integridade = lerRespostaDeDesempate(formData.get("integridade"));
+  if (!equidade || !integridade) return { erro: "Escolha uma resposta para cada declaração de desempate." };
+  const aceitarTermo = formData.get("aceitar_termo") === "on";
+  if (formData.get("ciente") !== "on") {
+    return { erro: "Marque que você leu as declarações e autoriza o padrão em nome da empresa." };
+  }
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("proposta_declaracoes_salvar", {
+    p_aceitar_termo: aceitarTermo,
+    // O banco aceita nulo ("a extensão não marca"); os tipos gerados não mostram isso.
+    p_equidade: respostaParaBanco(equidade) as boolean,
+    p_integridade: respostaParaBanco(integridade) as boolean,
+    p_termo_versao: VERSAO_DO_TERMO,
+  });
+  if (error) {
+    console.error("[configuracoes] declarações da proposta:", error.code, error.message);
+    return { erro: mensagemDoBanco(error) };
+  }
+  refresh();
+  return { mensagem: "Padrão das declarações salvo e registrado." };
 }
