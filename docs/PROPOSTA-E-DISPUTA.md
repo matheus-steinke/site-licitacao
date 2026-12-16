@@ -32,13 +32,89 @@ e o [manual do fornecedor do pregão eletrônico](https://www.gov.br/compras/pt-
 ## O que ainda não foi conferido (fica para a 13.0)
 
 - Como é hoje a tela de cadastro de proposta e onde fica o campo do valor final mínimo.
-- Se o piso pode ser alterado durante a disputa.
+- Se a tela da disputa deixa alterar o piso (a norma permite; ver "Validação 13.0").
 - Se o portal aceita importar a proposta por planilha.
 - Se o portal funciona normalmente com uma extensão lendo e preenchendo a página.
-- O que os **termos de uso** do Compras.gov.br e do gov.br dizem sobre automação por
-  terceiros. Uma versão do termo do gov.br proíbe robôs sem autorização; o texto em vigor
-  precisa ser lido e mostrado ao dono do projeto antes da parte 13.3.
-- Os intervalos mínimos entre lances que valem hoje.
+- O termo de uso da **conta gov.br** e qualquer termo aceito dentro da área logada do
+  Compras.gov.br ou do Sicaf. O termo do portal gov.br e a IN 73/2022 já foram lidos (ver
+  "Validação 13.0"); o conjunto precisa ser mostrado ao dono do projeto antes da parte 13.3.
+- Se a tela impõe algum tempo mínimo entre lances (a norma em vigor não prevê).
+
+## Validação 13.0 (em andamento desde 16/12/2026)
+
+Pregão usado: PE 49/2026, UASG 926658 (Hospital Metropolitano Odilon Behrens, Belo
+Horizonte/MG), com o dono do projeto logado e participando. A leitura das telas é feita pelo
+Claude que opera o Chrome do dono do projeto, com um roteiro **só de leitura** (não clica em
+enviar, salvar, lance, excluir nem anexar; não copia valores, CPF, senha ou cookie). O
+relatório das telas ainda não chegou. Nada foi enviado nem alterado no portal.
+
+### Já conferido nos textos oficiais (lidos em 16/12/2026)
+
+**IN SEGES/ME 73/2022**, texto no
+[site do Compras.gov.br](https://www.gov.br/compras/pt-br/acesso-a-informacao/legislacao/instrucoes-normativas/instrucao-normativa-seges-me-no-73-de-30-de-setembro-de-2022)
+(página atualizada em 14/10/2024):
+
+- **O piso pode ser alterado durante a disputa.** Art. 19, § 1º: "O valor final mínimo ou o
+  percentual de desconto final máximo de que trata o caput poderá ser alterado pelo fornecedor
+  durante a fase de disputa, sendo vedado: I - valor superior a lance já registrado pelo
+  fornecedor no sistema, quando adotado o critério de julgamento por menor preço".
+- **O piso é sigiloso.** Art. 19, § 2º: "possuirá caráter sigiloso para os demais fornecedores
+  e para o órgão ou entidade promotora da licitação, podendo ser disponibilizado estrita e
+  permanentemente aos órgãos de controle externo e interno".
+- **Os lances do robô oficial.** Art. 19, II: "os lances serão de envio automático pelo
+  sistema, respeitado o valor final mínimo estabelecido e o intervalo de que trata o inciso I"
+  (o intervalo mínimo de diferença de valores ou percentuais, fixado no edital; art. 22, § 1º).
+- **Intervalo entre lances.** A norma só fala de intervalo de **valor ou percentual** entre
+  lances, definido no edital. Não há no texto tempo mínimo em segundos entre lances. O único
+  prazo em segundos é o do art. 21, § 3º: o licitante pode, "uma única vez, excluir seu último
+  lance ofertado, no intervalo de quinze segundos após o registro no sistema".
+- **Retirar ou trocar a proposta.** Art. 18, § 4º: só "até a abertura da sessão pública".
+- **Responsabilidade.** Art. 13, III: cabe ao licitante "responsabilizar-se formalmente pelas
+  transações efetuadas em seu nome, assumir como firmes e verdadeiras suas propostas e seus
+  lances, inclusive os atos praticados diretamente ou por seu representante, excluída a
+  responsabilidade do provedor do sistema ou do órgão ou entidade promotora da licitação por
+  eventuais danos decorrentes de uso indevido da senha, ainda que por terceiros". Art. 13, IV:
+  acompanhar as operações no sistema e arcar com a perda de negócios por não ver mensagens ou
+  por desconexão.
+- A IN não cita robôs, programas nem extensões de terceiros, nem para permitir nem para
+  proibir.
+
+**Termo de Uso e Aviso de Privacidade do portal gov.br**
+([texto](https://www.gov.br/pt-br/termos-de-uso), atualizado em 10/11/2025). É o termo para
+onde aponta o rodapé do site do Compras.gov.br:
+
+- Item 4: "As credenciais de acesso (login e senha) só poderão ser utilizadas pelo usuário
+  cadastrado. Ele se compromete de manter em sigilo sua senha, sendo esta pessoal e
+  intransferível, não sendo possível, em qualquer hipótese, a alegação de uso indevido, após o
+  ato de compartilhamento."
+- Item 4: o usuário responde por danos causados "inclusive no ato do descumprimento do
+  estabelecido nestes Termos de Uso ou de qualquer ato praticado a partir de seu acesso ao
+  serviço".
+- O texto em vigor **não tem** cláusula sobre robôs, automação ou programas de terceiros. A
+  frase "uma versão do termo proíbe robôs sem autorização", que constava deste documento, não
+  foi encontrada nesta versão.
+
+O que isso muda no desenho: confirma a regra de que a senha do gov.br nunca passa pelo site
+nem pela extensão (a extensão trabalha na sessão que a própria pessoa abriu), e confirma que
+tudo o que for preenchido ou enviado é responsabilidade da empresa, por isso a pessoa revisa e
+envia.
+
+### Ainda falta
+
+- O relatório das telas (sala de disputa e cadastro de proposta). O cadastro precisa de um
+  pregão que ainda esteja recebendo propostas.
+- O termo de uso da conta gov.br: a página pública
+  (`cadastro.acesso.gov.br/termo-de-uso`) não abriu pelo acesso automático, que é barrado pela
+  proteção do site. Será copiado do navegador do dono do projeto.
+- Algum termo aceito dentro da área logada do Compras.gov.br ou do Sicaf, se existir.
+
+### Observado no caminho
+
+- A página pública de acompanhamento do pregão pede captcha (hCaptcha). O site não contorna
+  captcha.
+- O PE 49/2026 está no site como "nova" e sem nenhum item casado com o catálogo (o item 7 é
+  fio guia não vascular), embora a empresa esteja participando. Fica como dado para a
+  calibragem da triagem.
 
 ## Partes
 
@@ -177,8 +253,9 @@ Licitações-e e outros portais, anexar documentos, responder no chat e negocia�
 
 - **Proposta e lance vinculam a empresa.** Um erro de preenchimento vira compromisso. Por
   isso a pessoa revisa e envia, e o site guarda o registro do que foi preenchido.
-- **Termos de uso ainda não conferidos.** Serão lidos na 13.0 e mostrados ao dono do projeto
-  antes da 13.3.
+- **Termos de uso conferidos em parte.** O termo do portal gov.br e a IN 73/2022 foram lidos
+  na 13.0 (seção "Validação 13.0"); falta o termo da conta gov.br. O conjunto é mostrado ao
+  dono do projeto antes da 13.3.
 - **A extensão depende da tela do portal.** Quando o portal mudar, a extensão pode parar de
   reconhecer os campos e precisar de ajuste. Ela deve avisar e não preencher quando não
   reconhecer a tela.
