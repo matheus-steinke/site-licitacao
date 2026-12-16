@@ -1,8 +1,10 @@
 # Proposta e disputa no Compras.gov.br (etapa 13)
 
 Plano aprovado pelo dono do projeto em 15/12/2026. A parte **13.1 (proposta no site) está
-pronta**: é a única que não depende do portal. A validação (13.0), com um pregão real aberto
-pelo dono do projeto, continua pendente e vem antes de qualquer parte da extensão.
+pronta**: é a única que não depende do portal. A validação (13.0) leu as telas de proposta e
+os textos oficiais em 16/12/2026 e **não confirmou o robô oficial** de lances; falta ver um
+item em disputa. O resultado está na seção "Validação 13.0" e o mapa das telas em
+[`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md).
 
 Esta etapa cobre só o **Compras.gov.br**. O Licitações-e (parte 11.5 do monitoramento) ficou
 de fora por enquanto, por decisão do dono do projeto na mesma data.
@@ -15,38 +17,88 @@ de fora por enquanto, por decisão do dono do projeto na mesma data.
 2. **Disputa:** acompanhar a sala de lances pelo site e ter os lances dados automaticamente
    até o piso de cada item.
 
-## O que já se sabe
+## O que se sabia ao aprovar o plano (15/12/2026)
 
-- O Compras.gov.br tem um **robô de lances oficial**. Pela IN SEGES/ME 73/2022 (art. 19), no
+- A **norma** prevê um robô de lances oficial. Pela IN SEGES/ME 73/2022 (art. 19), no
   cadastro da proposta o fornecedor pode informar o **valor final mínimo** de cada item, e o
   próprio sistema dá os lances por ele até esse piso, respeitando o intervalo mínimo de
-  diferença do edital. As fontes consultadas dizem que o piso é sigiloso para os concorrentes
-  e para o órgão.
-- Por isso o desenho parte de usar o robô oficial como motor dos lances: o site prepara o
-  piso de cada item e a extensão o leva para a tela do portal. Um robô próprio só entra se o
-  acompanhamento da disputa mostrar que o oficial não basta.
+  diferença do edital. O piso é sigiloso para os concorrentes e para o órgão.
+- Por isso o desenho partiu de usar o robô oficial como motor dos lances: o site prepara o
+  piso de cada item e a extensão o leva para a tela do portal. Um robô próprio só entraria se
+  o acompanhamento da disputa mostrasse que o oficial não basta.
+- **Correção da validação (16/12/2026):** a norma prevê, mas o sistema não mostrou esse campo
+  na tela de proposta, e o manual oficial diz que a função "ainda será implementada". Ver
+  "Validação 13.0".
 
 Fontes: [TCU, "Envio de lances"](https://licitacoesecontratos.tcu.gov.br/5-3-envio-de-lances/)
 e o [manual do fornecedor do pregão eletrônico](https://www.gov.br/compras/pt-br/acesso-a-informacao/manuais/manual-fase-externa/in-no-73-de-2022-manuais-do-criterio-menor-preco-ou-maior-desconto/Manual_PregoEletrnicofornecedorversao1ajustes.pdf).
 
-## O que ainda não foi conferido (fica para a 13.0)
+## Validação 13.0 (16/12/2026)
 
-- Como é hoje a tela de cadastro de proposta e onde fica o campo do valor final mínimo.
-- Se a tela da disputa deixa alterar o piso (a norma permite; ver "Validação 13.0").
-- Se o portal aceita importar a proposta por planilha.
-- Se o portal funciona normalmente com uma extensão lendo e preenchendo a página.
-- O termo de uso da **conta gov.br** e qualquer termo aceito dentro da área logada do
-  Compras.gov.br ou do Sicaf. O termo do portal gov.br e a IN 73/2022 já foram lidos (ver
-  "Validação 13.0"); o conjunto precisa ser mostrado ao dono do projeto antes da parte 13.3.
-- Se a tela impõe algum tempo mínimo entre lances (a norma em vigor não prevê).
+Pregões usados: PE 49/2026, UASG 926658 (já fora da disputa, na etapa "Seleção de
+fornecedores") e PE 88/2026, UASG 155911 (recebendo propostas). A leitura das telas foi feita
+pelo Claude que opera o Chrome do dono do projeto, já logado, com um roteiro **só de leitura**
+(não clica em enviar, salvar, lance, excluir nem anexar; não copia valores, CPF, senha ou
+cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas está em
+[`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md).
 
-## Validação 13.0 (em andamento desde 16/12/2026)
+### Respostas às perguntas da validação
 
-Pregão usado: PE 49/2026, UASG 926658 (Hospital Metropolitano Odilon Behrens, Belo
-Horizonte/MG), com o dono do projeto logado e participando. A leitura das telas é feita pelo
-Claude que opera o Chrome do dono do projeto, com um roteiro **só de leitura** (não clica em
-enviar, salvar, lance, excluir nem anexar; não copia valores, CPF, senha ou cookie). O
-relatório das telas ainda não chegou. Nada foi enviado nem alterado no portal.
+| Pergunta | Resposta |
+|---|---|
+| Como é a tela de cadastro de proposta | Por item: quantidade ofertada, valor unitário (4 casas), marca/fabricante (até **50** caracteres) e modelo/versão (até **50**). Os campos têm identificadores estáveis (`data-test`) |
+| Onde fica o valor final mínimo | **Não existe na tela de proposta.** Não foi visto em nenhuma tela. Falta ver um item em disputa |
+| O piso pode mudar durante a disputa | Pela norma, sim (art. 19, § 1º). Na tela, não visto |
+| O portal aceita importar a proposta por planilha | **Não.** Não há importação nem campo de arquivo |
+| A gravação | **Item a item**, pelo botão Salvar de cada item. Não existe "enviar tudo". A proposta salva já vale e pode ser editada até o prazo |
+| Captcha na área logada | Nenhum desafio visível. As listagens usam um captcha invisível na chamada: a extensão lê a tela e não chama a API por conta própria |
+| Sessão | Vale só na aba aberta pelo portal; endereço direto em outra aba ou F5 derruba para "Acesso não autorizado". A extensão trabalha na aba que a pessoa abriu |
+| Tempo mínimo entre lances | A norma não prevê. A tela mostra "Intervalo mínimo entre Lances" em percentual do valor. Com item em disputa, não visto |
+| Funciona com uma extensão preenchendo | Não testado (nada foi digitado). O preenchimento por teclado, que o dono do projeto já usa, funciona; por programa, o campo de valor tem máscara e precisa de teste |
+
+### O robô oficial não foi confirmado
+
+- A tela de proposta **não tem** campo de valor final mínimo.
+- O [manual oficial do fornecedor](https://www.gov.br/compras/pt-br/acesso-a-informacao/manuais/manual-fase-externa/in-no-73-de-2022-manuais-do-criterio-menor-preco-ou-maior-desconto/Manual_PregoEletrnicofornecedorversao1ajustes.pdf)
+  (arquivo de novembro de 2022) diz, no item 5.3: "A possibilidade de parametrização de lances
+  prevista no art. 19 da IN SEGES/ME n.º 73, de 2022, ainda será implementada em breve no
+  sistema." Não foi encontrada, no site do Compras.gov.br, notícia de que a função entrou.
+- O que falta para fechar: olhar um item **em disputa** e ver se existe ali algum campo de
+  valor final mínimo ou de lance automático.
+- Consequência: a decisão 1 ("o robô oficial é o motor dos lances") fica **sem base** até essa
+  conferência. Se o campo não existir, lance automático só com robô próprio (parte 13.5), que
+  tem plano e aprovação próprios. A decisão é do dono do projeto.
+
+### O que a validação muda no desenho
+
+1. **Não há "envio final".** A decisão 2 ("a pessoa clica no envio final") passa a significar:
+   a extensão preenche os campos do item e **a pessoa clica em Salvar** de cada item.
+2. **Termo de Aceitação e declarações de desempate** são declarações da empresa. A extensão
+   não marca nem confirma nenhuma delas.
+3. **Marca e modelo com até 50 caracteres no portal.** O site aceita até 200. Falta uma
+   conferência no site que avise quando passar de 50 (a marca vem do catálogo como "MARCA /
+   FABRICANTE", que pode estourar). Entra no plano da 13.2.
+4. **A extensão lê e escreve na tela**, na aba que a pessoa abriu, e não chama a API do
+   portal. Onde não reconhecer a tela, avisa e não preenche.
+5. **Na disputa só aparecem os itens em que a empresa tem proposta**, 10 por página.
+
+### Recomendação
+
+- **Proposta (13.2 e 13.3): seguir.** A tela é estável o bastante, o portal não tem
+  importação por planilha (a extensão resolve um trabalho real) e nada na norma ou no termo
+  lido proíbe. O risco que resta é o campo de valor aceitar o preenchimento por programa, que
+  se testa na 13.3 sem salvar (preencher e "Desfazer alterações"), com o dono do projeto
+  olhando.
+- **Disputa (13.4 e 13.5): esperar** a leitura de um item em disputa. Sem o robô oficial, o
+  que foi aprovado para a disputa precisa ser decidido de novo.
+
+### Ainda falta para encerrar a 13.0
+
+- Ler a sala com um item **em disputa**: posição, cronômetro, campo e botão de lance, como a
+  lista se atualiza e se existe valor final mínimo.
+- O termo de uso da **conta gov.br** (a página pública não abre por acesso automático, que é
+  barrado pela proteção do site) e algum termo aceito na área logada, se existir. O conjunto é
+  mostrado ao dono do projeto antes da 13.3.
 
 ### Já conferido nos textos oficiais (lidos em 16/12/2026)
 
@@ -79,6 +131,12 @@ relatório das telas ainda não chegou. Nada foi enviado nem alterado no portal.
 - A IN não cita robôs, programas nem extensões de terceiros, nem para permitir nem para
   proibir.
 
+**Termo de Aceitação da tela de proposta** (lido na tela em 16/12/2026). São nove
+declarações da empresa: ciência e concordância com o edital, custos trabalhistas na proposta,
+requisitos de habilitação, inexistência de impedimento, reserva de cargos, ciência das
+condições locais, trabalho de menores, vedação a tratamento desumano e reserva para aprendiz.
+Nenhuma trata de automação.
+
 **Termo de Uso e Aviso de Privacidade do portal gov.br**
 ([texto](https://www.gov.br/pt-br/termos-de-uso), atualizado em 10/11/2025). É o termo para
 onde aponta o rodapé do site do Compras.gov.br:
@@ -99,15 +157,6 @@ nem pela extensão (a extensão trabalha na sessão que a própria pessoa abriu)
 tudo o que for preenchido ou enviado é responsabilidade da empresa, por isso a pessoa revisa e
 envia.
 
-### Ainda falta
-
-- O relatório das telas (sala de disputa e cadastro de proposta). O cadastro precisa de um
-  pregão que ainda esteja recebendo propostas.
-- O termo de uso da conta gov.br: a página pública
-  (`cadastro.acesso.gov.br/termo-de-uso`) não abriu pelo acesso automático, que é barrado pela
-  proteção do site. Será copiado do navegador do dono do projeto.
-- Algum termo aceito dentro da área logada do Compras.gov.br ou do Sicaf, se existir.
-
 ### Observado no caminho
 
 - A página pública de acompanhamento do pregão pede captcha (hCaptcha). O site não contorna
@@ -122,7 +171,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 
 | Parte | O que entrega |
 |---|---|
-| 13.0 Validação | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
+| 13.0 Validação (**feita em parte**; falta o item em disputa e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
 | 13.3 Preenchimento assistido | A extensão preenche os campos da proposta; a pessoa revisa e clica em enviar. O site registra o que foi preenchido |
@@ -157,8 +206,8 @@ item tem muitos campos.
   **valor final mínimo** = lance mínimo; **quantidade ofertada** = a do edital.
 
 São os mesmos campos da tela do Compras.gov.br (quantidade ofertada, valor unitário com até
-4 casas, marca/fabricante, modelo/versão). O campo do valor final mínimo no portal ainda
-será confirmado na 13.0.
+4 casas, marca/fabricante, modelo/versão). O campo do valor final mínimo **não existe** na tela de proposta
+do portal (validação 13.0); no site ele continua como o piso da empresa para a disputa.
 
 **A proposta é uma cópia.** Cada item guarda o que o edital dizia e o que o catálogo tinha
 quando entrou. Refazer a triagem, mudar o catálogo ou o órgão retificar o edital não mexe
