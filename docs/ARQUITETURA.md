@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, primeira entrega pronta** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, entregas 1 e 2 prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; falta a comparação com a tela); 13.0 feita em parte em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); robô oficial não confirmado; falta ver um item em disputa) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -879,6 +879,36 @@ decisões técnicas.
     - **Tela.** Dois cartões em Configurações: "Proposta: declarações no Compras.gov.br" e
       "Extensão do navegador". Com o código na tela, a lista se atualiza sozinha a cada 5
       segundos até o navegador aparecer.
+
+171. **A extensão 0.1.0 e o serviço dela (13.2, entrega 2, 16/12/2026).**
+    - **Sem etapa de build.** A pasta `extensao/` é JavaScript puro (Manifest V3, módulos
+      ES): o que está no git é o que o navegador carrega. `scripts/empacotar-extensao.mjs`
+      junta a pasta num zip em `public/extensao/` a cada `pnpm build`; o zip não vai para o
+      git e o download passa pelo login do site (o proxy protege o caminho).
+    - **Permissões mínimas.** `sidePanel`, `storage` e dois endereços: o do portal
+      (`.../comprasnet-web/*`) e o do serviço. Sem a permissão `tabs`: o navegador só entrega
+      à extensão o endereço das abas do portal. Não há script injetado na página nesta
+      entrega; o pregão é reconhecido pelo endereço da aba (`chrome.tabs.query` e
+      `onUpdated`, que também acompanha a troca de tela sem recarregar).
+    - **Tudo acontece no painel.** O painel lateral faz as chamadas ao serviço e guarda a
+      chave em `chrome.storage.local`; o script de fundo só liga "abrir o painel ao clicar no
+      ícone". Cada consulta tem um número de rodada: resposta atrasada de um pregão que já
+      saiu da tela é descartada.
+    - **Serviço.** Edge Function `extensao`, sem JWT, com a lógica em
+      `src/lib/extensao/servico.ts` (pura, testada com `fetch` falso). Um só endereço, `POST`
+      com `acao` = `ligar`, `proposta` ou `desligar`; a chave do navegador vai no cabeçalho
+      `Authorization`, nunca no corpo nem no endereço. Pedido acima de 2 mil caracteres, sem
+      versão ou malformado não chega ao banco. Erro do banco vira "indisponível", sem
+      detalhes. `VERSAO_MINIMA_DA_EXTENSAO` permite aposentar versões antigas.
+    - **Desligar pela extensão.** Função nova `extensao_desligar_pela_chave` (só para o
+      serviço): apaga a chave e registra quem ligou como quem desligou.
+    - **Copiar.** Os botões de copiar são a ponte manual enquanto a extensão não preenche: o
+      valor copiado usa vírgula decimal e não tem ponto de milhar, como o campo do portal.
+    - **Modalidade.** Do código de 17 dígitos, só `05` = pregão foi conferido na validação;
+      outra modalidade aparece como "Compra" (sem chute).
+    - **Sem limite de tentativas no serviço.** O código de ligação tem 10 caracteres de um
+      alfabeto de 32 e vale 10 minutos; a chave tem 256 bits. Adivinhar não é viável; se um
+      dia houver abuso do endereço, o limite entra na função.
 
 ## Medição da nota por segmento (15/12/2026)
 

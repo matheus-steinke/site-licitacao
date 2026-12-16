@@ -216,6 +216,32 @@ select teste.espera(
   'o outro navegador continua ligado');
 reset role;
 
+-- A própria extensão desliga o navegador (botão "Desligar este navegador").
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000171"}';
+select teste.bloqueia($$select public.extensao_desligar_pela_chave('lsx_' || repeat('a', 64))$$, 'quem está logado não desliga pela chave');
+reset role;
+set local role anon;
+select teste.bloqueia($$select public.extensao_desligar_pela_chave('lsx_' || repeat('a', 64))$$, 'visitante não desliga pela chave');
+reset role;
+set local role service_role;
+select teste.espera(
+  public.extensao_desligar_pela_chave('lsx_' || repeat('a', 64)) = '{"ok":false,"motivo":"chave"}'::jsonb
+  and public.extensao_desligar_pela_chave('qualquer coisa') = '{"ok":false,"motivo":"chave"}'::jsonb,
+  'chave que não existe não desliga nada');
+select teste.espera(public.extensao_desligar_pela_chave(:'chave_dona') = '{"ok":true}'::jsonb, 'a extensão desliga o próprio navegador');
+select teste.espera(
+  public.extensao_proposta(:'chave_dona', '92665805001322026') = '{"ok":false,"motivo":"chave"}'::jsonb,
+  'depois de desligar pela extensão, a chave não vale mais');
+select teste.espera(
+  public.extensao_desligar_pela_chave(:'chave_dona') = '{"ok":false,"motivo":"chave"}'::jsonb,
+  'desligar duas vezes não dá erro: a chave já não existe');
+reset role;
+select teste.espera(
+  (select desligado_em is not null and desligado_por = '00000000-0000-0000-0000-000000000171' from public.extensao_ligacoes where id = :'ligacao_dona')
+  and not exists (select 1 from privado.extensao_chaves where ligacao_id = :'ligacao_dona'),
+  'fica o registro de quem desligou e a chave some do banco');
+
 -- Quem sai da empresa perde a ligação.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000172"}';

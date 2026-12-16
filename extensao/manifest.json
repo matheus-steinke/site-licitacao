@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Licita Saúde: proposta no Compras.gov.br",
+  "short_name": "Licita Saúde",
+  "version": "0.1.0",
+  "description": "Mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que a sua empresa preparou no Licita Saúde. Só lê: não digita nem envia nada no portal.",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icones/16.png", "48": "icones/48.png", "128": "icones/128.png" },
+  "action": { "default_title": "Abrir a proposta do Licita Saúde" },
+  "side_panel": { "default_path": "painel.html" },
+  "background": { "service_worker": "fundo.js" },
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": [
+    "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/*",
+    "https://zfcciahosdzgtihdgsbo.supabase.co/functions/v1/extensao"
+  ]
+}

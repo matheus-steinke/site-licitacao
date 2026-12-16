@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clock, Columns3, Lock, MailWarning, Trash2, UserRound } from "lucide-react";
+import { Clock, Columns3, Download, Lock, MailWarning, Trash2, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { CabecalhoPagina } from "@/components/app/cabecalho-pagina";
@@ -45,6 +45,7 @@ import {
   cancelarConvite,
   removerMembro,
 } from "./actions";
+import manifestoDaExtensao from "../../../../extensao/manifest.json";
 import { FormularioConvite } from "./formulario-convite";
 
 export const metadata: Metadata = { title: "Configurações" };
@@ -348,15 +349,47 @@ async function CartaoDaExtensao({ orgId, usuarioId, ehDono }: { orgId: string; u
     <Card id="extensao" className="scroll-mt-20">
       <CardHeader>
         <CardTitle className="flex flex-wrap items-center gap-2">
-          Extensão do navegador <Badge variant="secondary">em construção</Badge>
+          Extensão do navegador <Badge variant="secondary">versão {manifestoDaExtensao.version}</Badge>
         </CardTitle>
         <CardDescription>
           A extensão para Chrome e Edge mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que você preparou aqui. Ela se liga à empresa por um
-          código, nunca pela senha do gov.br, e nesta fase só lê: não digita nem envia nada no portal. A extensão para baixar chega na próxima entrega; o código
-          e a lista abaixo já funcionam.
+          código, nunca pela senha do gov.br, e nesta fase só lê: não digita nem envia nada no portal.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
+          <div>
+            <a
+              href="/extensao/licita-saude-extensao.zip"
+              download
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+              data-testid="baixar-extensao"
+            >
+              <Download aria-hidden />
+              Baixar a extensão
+            </a>
+          </div>
+          <details className="rounded-lg border p-3 text-sm" data-testid="como-instalar-a-extensao">
+            <summary className="cursor-pointer font-medium">Como instalar (uma vez em cada computador)</summary>
+            <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted-foreground">
+              <li>
+                Baixe o arquivo e descompacte (botão direito, “Extrair tudo”). Guarde a pasta <span className="font-mono">licita-saude-extensao</span> em um lugar
+                que você não vá apagar, como Documentos.
+              </li>
+              <li>
+                No Chrome, abra <span className="font-mono">chrome://extensions</span> (no Edge, <span className="font-mono">edge://extensions</span>) e ligue o
+                “Modo do desenvolvedor”.
+              </li>
+              <li>Clique em “Carregar sem compactação” e escolha a pasta que você descompactou.</li>
+              <li>Fixe o ícone do Licita Saúde na barra do navegador (ícone de quebra-cabeça) e clique nele: o painel abre ao lado da página.</li>
+              <li>Aqui embaixo, gere o código de ligação e digite no painel.</li>
+            </ol>
+            <p className="mt-3 text-muted-foreground">
+              Para atualizar: baixe de novo, troque a pasta pela nova e, na página de extensões, clique em recarregar. O navegador pode avisar que há uma
+              extensão em modo de desenvolvedor; é o esperado enquanto ela não está na loja.
+            </p>
+          </details>
+        </div>
         <ExtensaoDoNavegador
           ehDono={ehDono}
           navegadores={(ligacoes ?? []).map((l) => ({

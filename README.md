@@ -22,7 +22,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
-| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e não confirmou o robô oficial de lances; falta ver um item em disputa. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com a primeira entrega pronta: em Configurações, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; a extensão em si vem nas próximas entregas |
+| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e não confirmou o robô oficial de lances; falta ver um item em disputa. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com duas entregas prontas: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão, que reconhece o pregão aberto e mostra a proposta (só leitura). Falta a comparação item a item com a tela do portal |
 | 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | Pronta para Urologia: a regra fica no segmento (Admin > Segmentos), as Oportunidades "só pelo segmento" passam a depender da nota e o detalhe explica cada ponto: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
 
 ## Stack
@@ -75,7 +75,8 @@ como segredo do GitHub Actions.
 | Comando | O que faz |
 |---|---|
 | `pnpm dev` | Servidor de desenvolvimento |
-| `pnpm build` / `pnpm start` | Build e servidor de produção |
+| `pnpm build` / `pnpm start` | Build e servidor de produção. O build também empacota a extensão do navegador |
+| `pnpm extensao:empacotar` | Gera o arquivo da extensão que o site oferece para baixar (`public/extensao/licita-saude-extensao.zip`); use antes do `pnpm dev` para testar o download |
 | `pnpm lint` / `pnpm typecheck` | ESLint e checagem de tipos |
 | `pnpm test` | Testes unitários (Vitest) |
 | `pnpm test:db` | Aplica migrations e seed num Postgres local descartável e testa as regras de RLS |
@@ -748,6 +749,71 @@ site, para a equipe conferir (levar ao Compras.gov.br é a próxima parte da eta
 Para os itens já nascerem completos, o catálogo precisa ter **marca** e **fabricante**
 (colunas MARCA e FABRICANTE na importação, ou os campos na edição do produto).
 
+## Extensão do navegador (Compras.gov.br)
+
+A extensão para Chrome e Edge abre um painel ao lado da página do Compras.gov.br e mostra a
+proposta que a empresa preparou no site para o pregão que está aberto. **Nesta fase ela só lê
+e mostra:** não digita, não clica e não salva nada no portal. Plano e regras em
+[`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md).
+
+### Para quem usa
+
+1. Em **Configurações > Extensão do navegador**, clique em "Baixar a extensão" e siga o
+   "Como instalar" (descompactar, abrir `chrome://extensions` ou `edge://extensions`, ligar o
+   modo do desenvolvedor e "Carregar sem compactação"). A instalação é privada: a extensão
+   não está na loja.
+2. Clique no ícone do Licita Saúde: o painel abre ao lado da página.
+3. No site, clique em "Gerar código de ligação" e digite o código no painel. O código vale 10
+   minutos e serve para um navegador. A senha do gov.br nunca é pedida.
+4. Entre no Compras.gov.br e abra a tela "Cadastrar proposta" do pregão. O painel reconhece o
+   pregão pelo endereço da página e mostra os itens da proposta, com botões de copiar (o
+   valor é copiado do jeito que se digita no portal).
+
+O painel avisa quando a proposta ainda não foi marcada como pronta, quando não há proposta,
+quando a licitação não foi aprovada no Quadro e quando o site não conhece a licitação. A
+lista de navegadores ligados fica em Configurações; cada pessoa desliga o seu e o responsável
+desliga o de qualquer um. "Desligar este navegador", no rodapé do painel, faz o mesmo de
+dentro da extensão.
+
+Em Configurações > "Proposta: declarações no Compras.gov.br" o responsável guarda a resposta
+padrão da empresa para o Termo de Aceitação e para as declarações de desempate, com registro
+de quem autorizou e quando. A extensão só vai usar esse padrão quando passar a preencher
+(parte 13.3).
+
+### O que a extensão acessa
+
+- **O endereço** das abas do Compras.gov.br (`cnetmobile.estaleiro.serpro.gov.br/comprasnet-web`),
+  para ler o código do pregão. Ela não lê o endereço de nenhum outro site, não toca nas
+  páginas de login do gov.br e não chama a API do portal.
+- **O serviço do Licita Saúde**, para ligar o navegador e buscar a proposta. Só o código do
+  pregão (que está no endereço) é enviado; nada do que aparece na tela do portal vai para o
+  site. O valor final mínimo não é enviado à extensão.
+- **O armazenamento do próprio navegador**, onde fica a chave daquela ligação. No banco fica
+  só o resumo (sha256) da chave.
+
+### Para quem mantém
+
+- **Código:** pasta [`extensao/`](extensao/) (Manifest V3, sem etapa de build): `painel.js`
+  (a tela), `lib/compra.js` (lê o endereço), `lib/servico.js` (fala com o serviço),
+  `lib/formato.js` e `config.js` (endereços do serviço e do site). Os testes ficam em
+  `src/lib/extensao/extensao.test.ts`.
+- **Serviço:** Edge Function `extensao`
+  ([`supabase/functions/extensao/`](supabase/functions/extensao/index.ts)), com a lógica em
+  [`src/lib/extensao/servico.ts`](src/lib/extensao/servico.ts). Ela repassa o pedido às
+  funções do banco `extensao_ligar`, `extensao_proposta` e `extensao_desligar_pela_chave`,
+  liberadas só para o serviço. Depois de mudar o serviço, publique de novo:
+  `supabase functions deploy extensao --no-verify-jwt` (quem confere o acesso é o banco, pelo
+  código ou pela chave do navegador; por isso não usa JWT). Não há segredo a configurar.
+- **Empacotar:** `pnpm build` (ou `pnpm extensao:empacotar`) gera
+  `public/extensao/licita-saude-extensao.zip` a partir da pasta `extensao/`. O arquivo não vai
+  para o git. O download pede login no site.
+- **Versão nova:** aumente `version` em `extensao/manifest.json`. Para deixar de atender
+  versões antigas (por exemplo, quando a tela do portal mudar), aumente
+  `VERSAO_MINIMA_DA_EXTENSAO` em `servico.ts` e publique a função: a extensão antiga passa a
+  pedir a atualização.
+- **Outro ambiente:** troque os endereços em `extensao/config.js` e em `host_permissions` do
+  `extensao/manifest.json`.
+
 ## Painel ADMIN
 
 Disponível para quem está em `admins_plataforma`, pelo item "Admin" do menu:
@@ -1005,11 +1071,12 @@ extensão.
 
 ```
 docs/                  especificação e arquitetura
-scripts/               utilitários (teste do banco)
+scripts/               utilitários (teste do banco, empacotar a extensão)
+extensao/              extensão do navegador para Chrome e Edge (painel ao lado do Compras.gov.br)
 supabase/migrations/   schema e RLS
 supabase/seed.sql      licitações de exemplo
 supabase/tests/        testes de RLS
-supabase/functions/    Edge Function monitorar (robô do chat do Compras.gov)
+supabase/functions/    Edge Functions: monitorar (robô do chat do Compras.gov) e extensao (serviço da extensão)
 src/app/(publico)/     entrar, cadastrar, recuperar e redefinir senha
 src/app/(legal)/       termos de uso e política de privacidade
 src/app/onboarding/    primeiros passos (empresa, estados, segmentos, tabela)

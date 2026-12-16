@@ -176,7 +176,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 |---|---|
 | 13.0 Validação (**feita em parte**; falta o item em disputa e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
-| 13.2 Extensão: ligar e mostrar (**plano aprovado em 16/12/2026; primeira entrega pronta**) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
+| 13.2 Extensão: ligar e mostrar (**plano aprovado em 16/12/2026; entregas 1 e 2 prontas**) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br e mostra a proposta preparada ao lado, só para leitura |
 | 13.3 Preenchimento assistido | A extensão preenche os campos da proposta e marca as declarações conforme o padrão da empresa; a pessoa revisa e clica em Salvar de cada item. O site registra o que foi preenchido |
 | 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são do robô oficial |
 | 13.5 Robô próprio | Só se a 13.4 mostrar necessidade. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
@@ -329,8 +329,8 @@ padrão só fica guardado.
 | Entrega | O que é | Situação |
 |---|---|---|
 | 1 | Banco, ligação por código, bloco em Configurações, padrão das declarações e aviso de 50 caracteres | Pronta em 16/12/2026 |
-| 2 | Extensão: ligar com o código, reconhecer o pregão e mostrar a proposta | A fazer |
-| 3 | Comparação com a tela, baixar e instalar pela tela de Configurações, teste com pregão real | A fazer |
+| 2 | Extensão: ligar com o código, reconhecer o pregão e mostrar a proposta; baixar e instalar pela tela de Configurações | Pronta em 16/12/2026 (versão 0.1.0) |
+| 3 | Comparação item a item com a tela do portal e teste com pregão real | A fazer |
 
 **Fora da 13.2:** preencher campos, clicar em Salvar, disputa, robô próprio, publicação na
 loja e outros navegadores. O valor final mínimo (piso) não é enviado à extensão nesta parte.
@@ -351,6 +351,33 @@ loja e outros navegadores. O valor final mínimo (piso) não é enviado à exten
 - Desligar um navegador apaga a chave dele na hora. Quem sai da empresa perde as ligações.
 - A extensão só age nas páginas de `cnetmobile.estaleiro.serpro.gov.br/comprasnet-web`: lê a
   tela, não chama a API do portal e não toca nas páginas de login do gov.br.
+
+**O que a versão 0.1.0 faz (entrega 2)**
+
+- Abre em painel lateral ao clicar no ícone. Sem ligação, pede o código; ligada, mostra a
+  empresa e a pessoa no rodapé, com "Desligar este navegador" (que apaga a chave no banco).
+- Olha só o **endereço** da aba do Compras.gov.br (não a página): pega o código de 17 dígitos
+  de `compra=` e reconhece se é a tela de proposta ou a de disputa. O portal troca de tela
+  sem recarregar; o painel acompanha a mudança de endereço. Por pedir acesso só ao endereço
+  do portal, a extensão não enxerga o endereço de nenhum outro site.
+- Pede a proposta ao serviço e mostra, conforme a situação: pronta (com a data), em preparo
+  (com aviso), sem proposta (com o link para preparar no site), licitação fora do Quadro ou
+  licitação que o site não conhece.
+- Por item: quantidade, valor unitário, marca/fabricante e modelo/versão, cada um com
+  "Copiar" (o valor vai para a área de transferência com vírgula e sem ponto de milhar, como
+  o portal aceita). Avisa a marca ou o modelo com mais de 50 caracteres.
+- Chave recusada (navegador desligado no site) apaga a chave do navegador e volta a pedir o
+  código. Versão antiga demais recebe o pedido de atualizar.
+- Ainda **não lê a página do portal**: a comparação com o que já está cadastrado é a
+  entrega 3. Não digita, não clica e não salva nada.
+
+**Como foi testada.** Testes das peças (endereço, formatos, conversa com o serviço, manifesto)
+e do serviço em `src/lib/extensao/`; as funções do banco em `supabase/tests/rls_n_extensao.sql`.
+A extensão inteira foi carregada num Chromium de teste com uma **imitação** da página do
+portal (o teste não acessa o Compras.gov.br): ligar, mostrar a proposta, trocar de tela,
+copiar, ficar sem conexão, ser desligada no site e desligar por ela mesma. Por fim, a mesma
+extensão falou com o serviço publicado, com uma empresa de teste criada e apagada em seguida.
+Falta o teste com um pregão de verdade, que é do dono do projeto.
 
 ## Regras que valem para a etapa toda
 

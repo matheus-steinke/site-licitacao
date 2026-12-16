@@ -2886,6 +2886,7 @@ export type Database = {
       }
       excluir_conta: { Args: { p_confirmacao: string }; Returns: string }
       extensao_desligar: { Args: { p_ligacao: string }; Returns: undefined }
+      extensao_desligar_pela_chave: { Args: { p_chave: string }; Returns: Json }
       extensao_gerar_codigo: {
         Args: Record<PropertyKey, never>
         Returns: string
