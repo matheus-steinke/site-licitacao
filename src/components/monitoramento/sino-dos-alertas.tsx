@@ -69,7 +69,7 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
       data-testid="alerta-do-sino"
       data-nivel={alerta.nivel}
       data-origem={alerta.evento === null ? "chat" : "pncp"}
-      className={cn("rounded-lg border border-l-4 bg-card p-2.5", urgente ? "border-l-destructive" : "border-l-amber-500")}
+      className={cn("min-w-0 rounded-lg border border-l-4 bg-card p-2.5", urgente ? "border-l-destructive" : "border-l-amber-500")}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
         <span className={cn("rounded-full px-1.5 font-semibold", urgente ? "bg-destructive text-white" : "bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-100")}>
@@ -83,7 +83,7 @@ function Alerta({ alerta, agora, marcando, aoMarcar, aoAbrir }: { alerta: Alerta
         {alerta.evento !== null ? <span className="rounded-full border px-1.5">PNCP</span> : null}
       </div>
       <p className="mt-1 text-sm leading-snug font-semibold break-words">{alerta.orgao}</p>
-      <p className="mt-1 line-clamp-4 text-sm break-words whitespace-pre-wrap">{alerta.texto}</p>
+      <p className="mt-1 line-clamp-4 text-sm [overflow-wrap:anywhere] whitespace-pre-wrap">{alerta.texto}</p>
       <p className="mt-1 text-xs text-muted-foreground">Por quê: {descreverMotivosDoAlerta(alerta) || "regra de alerta"}.</p>
       {prazo ? (
         <p className={cn("mt-1 text-xs font-medium", prazo.passou ? "text-muted-foreground" : prazo.perto ? "text-destructive" : "text-foreground")} data-testid="prazo-do-alerta">
@@ -311,7 +311,7 @@ export function SinoDosAlertas({ className }: { className?: string }) {
                   Marcar todos como vistos
                 </Button>
               </div>
-              <ol className="grid gap-2">
+              <ol className="grid grid-cols-1 gap-2">
                 {estado.alertas.map((alerta) => (
                   <Alerta key={alerta.id} alerta={alerta} agora={agora} marcando={marcando} aoMarcar={() => void marcar([alerta.id])} aoAbrir={() => setAberto(false)} />
                 ))}

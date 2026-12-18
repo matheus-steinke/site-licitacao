@@ -382,6 +382,12 @@ grava.
   "voltar" do celular: o estado fica no endereço (`?id=...&tela=cheia`), então fechar não
   recarrega o chat nem perde o lugar da leitura. No cartão do Quadro, que é um painel por cima
   da página, o botão é um link que leva à tela Monitoramento já em tela cheia.
+- **Link comprido não alarga mais a lista (19/12/2026).** No PE 88/2026 uma mensagem trazia
+  um link de 192 caracteres, com um trecho de 109 sem ponto de quebra; a lista de cada dia é
+  uma grade, e a coluna crescia até caber a maior "palavra", o que alargava todas as
+  mensagens daquele dia e fazia o chat rolar para o lado. A coluna passou a ter a largura da
+  lista (`grid-cols-1`) e o texto quebra em qualquer ponto (`overflow-wrap: anywhere`). A
+  mesma correção foi para o sino dos alertas e a linha do tempo do cartão.
 - **Admin > Monitoramento:** ligar e desligar o robô (com confirmação e aviso do custo), última
   rodada, consumo do Serpro no mês de apuração, limite de cada empresa e as licitações
   conferidas com o erro da última tentativa.

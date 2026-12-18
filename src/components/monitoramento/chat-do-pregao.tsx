@@ -128,7 +128,7 @@ function Mensagem({
       data-testid="mensagem-do-chat"
       data-alerta={alerta ? alerta.nivel : undefined}
       className={cn(
-        "rounded-lg border px-2.5 py-2 text-sm",
+        "min-w-0 rounded-lg border px-2.5 py-2 text-sm",
         urgente
           ? "border-destructive bg-red-50 dark:bg-red-950/40"
           : daEmpresa || alerta
@@ -154,7 +154,8 @@ function Mensagem({
           <span>Dirigida a um participante</span>
         ) : null}
       </div>
-      <p className="mt-1 break-words whitespace-pre-wrap">{mensagem.texto}</p>
+      {/* Link ou código comprido, sem espaço, quebra de linha em vez de alargar a lista. */}
+      <p className="mt-1 [overflow-wrap:anywhere] whitespace-pre-wrap">{mensagem.texto}</p>
       {alerta ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-current/10 pt-1.5 text-xs text-muted-foreground" data-testid="alerta-da-mensagem">
           <p className="min-w-0 flex-1">
@@ -803,7 +804,8 @@ export function ChatDoPregao({
             {dias.map((dia) => (
               <section key={dia.dia} aria-label={dia.rotulo}>
                 <h4 className="sticky top-0 z-10 mx-auto my-1.5 w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs text-muted-foreground">{dia.rotulo}</h4>
-                <ol className="grid gap-1.5">
+                {/* grid-cols-1: a coluna nunca passa da largura da lista, por mais comprida que seja uma palavra. */}
+                <ol className="grid grid-cols-1 gap-1.5">
                   {dia.mensagens.map((mensagem) => (
                     <Mensagem
                       key={mensagem.id}

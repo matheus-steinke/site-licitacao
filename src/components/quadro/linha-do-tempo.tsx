@@ -46,7 +46,7 @@ function Detalhe({ linha }: { linha: LinhaDoTempo }) {
     return (
       <details className="mt-1 text-sm" data-testid="itens-do-resultado">
         <summary className="cursor-pointer text-xs font-medium text-muted-foreground underline underline-offset-2">Ver os itens, os vencedores e os valores</summary>
-        <ul className="mt-1.5 grid gap-1.5">
+        <ul className="mt-1.5 grid grid-cols-1 gap-1.5">
           {linha.itens.map((item, indice) => (
             <li
               key={`${item.numero}:${indice}`}
@@ -72,7 +72,7 @@ function Detalhe({ linha }: { linha: LinhaDoTempo }) {
   }
   if (linha.tipo === "sem_vencedor") {
     return (
-      <ul className="mt-1 grid gap-0.5 text-xs text-muted-foreground">
+      <ul className="mt-1 grid grid-cols-1 gap-0.5 text-xs text-muted-foreground">
         {linha.itens.map((item) => (
           <li key={item.numero} className="break-words">
             <span className="font-medium text-foreground tabular-nums">Item {item.numero}</span> · {item.situacao}
@@ -179,7 +179,7 @@ export function LinhaDoTempoDoCartao({ oportunidadeId, cnpjDaEmpresa }: { oportu
         {falha ? " Não foi possível atualizar agora; a tela tenta de novo sozinha." : ""}
       </p>
       {linhas.length > 0 ? (
-        <ol className="grid gap-2">
+        <ol className="grid grid-cols-1 gap-2">
           {visiveis.map((linha) => {
             const Icone = ICONE[linha.tipo];
             return (
