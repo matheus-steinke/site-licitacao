@@ -1,7 +1,7 @@
 "use client";
 
-import { ListFilter } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCheck, ListFilter } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { definirMonitoramento } from "@/app/(app)/monitoramento/actions";
@@ -18,6 +18,7 @@ import {
   condicoesDoFiltro,
   descreverFiltro,
   descreverMonitoramento,
+  doMaisNovoParaOMaisAntigo,
   filtroAtivo,
   juntarMensagens,
   lerItens,
@@ -226,7 +227,9 @@ const MODOS_DO_FILTRO: { valor: FiltroDoChat["modo"]; rotulo: string }[] = [
 
 /**
  * Filtro do chat: por destinatário, por item, sem fornecedores e por texto. Fica recolhido atrás
- * do botão "Filtrar"; com filtro valendo, a linha de resumo aparece sempre.
+ * do botão "Filtrar"; com filtro valendo, a linha de resumo aparece sempre. Para sobrar altura
+ * para as mensagens, a situação do monitoramento ("inicio") e os outros botões ("acoes") dividem
+ * a linha com o botão "Filtrar".
  */
 function Filtros({
   filtro,
@@ -234,12 +237,16 @@ function Filtros({
   itensDoCatalogo,
   mostrando,
   total,
+  inicio,
+  acoes,
 }: {
   filtro: FiltroDoChat;
   aoMudar: (mudanca: Partial<FiltroDoChat>) => void;
   itensDoCatalogo: string[];
   mostrando: number | null;
   total: number;
+  inicio: ReactNode;
+  acoes?: ReactNode;
 }) {
   const ativo = filtroAtivo(filtro);
   const [aberto, setAberto] = useState(false);
@@ -283,20 +290,24 @@ function Filtros({
 
   return (
     <div className="grid gap-2" data-testid="filtros-do-chat">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Button type="button" variant={ativo ? "secondary" : "outline"} size="sm" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
-          <ListFilter aria-hidden />
-          {ativo ? "Filtro ligado" : "Filtrar"}
-        </Button>
-        {ativo ? (
-          <p className="min-w-0 flex-1 text-xs text-muted-foreground" data-testid="resumo-do-filtro" role="status">
-            {mostrando === null ? "Filtrando…" : `Mostrando ${mostrando} de ${total} ${total === 1 ? "mensagem" : "mensagens"}`}: {descreverFiltro(filtro)}.{" "}
-            <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={limpar}>
-              Limpar
-            </button>
-          </p>
-        ) : null}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="min-w-0 flex-1 basis-44">{inicio}</div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button type="button" variant={ativo ? "secondary" : "outline"} size="sm" aria-expanded={aberto} onClick={() => setAberto((a) => !a)}>
+            <ListFilter aria-hidden />
+            {ativo ? "Filtro ligado" : "Filtrar"}
+          </Button>
+          {acoes}
+        </div>
       </div>
+      {ativo ? (
+        <p className="text-xs text-muted-foreground" data-testid="resumo-do-filtro" role="status">
+          {mostrando === null ? "Filtrando…" : `Mostrando ${mostrando} de ${total} ${total === 1 ? "mensagem" : "mensagens"}`}: {descreverFiltro(filtro)}.{" "}
+          <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={limpar}>
+            Limpar filtro
+          </button>
+        </p>
+      ) : null}
 
       {aberto ? (
         <div className="grid gap-2 rounded-lg border p-2">
@@ -377,7 +388,7 @@ function Filtros({
  * Chat do pregão de uma licitação aprovada: mostra o que o robô gravou, a hora da última
  * conferência e a chave do cartão (automático, ligado, desligado). Lê direto do banco, com a
  * sessão da pessoa (o RLS só entrega o chat de quem tem a licitação no quadro), a cada 10 segundos
- * enquanto a aba está visível.
+ * enquanto a aba está visível. As mensagens mais novas ficam em cima.
  * Use com key={oportunidadeId}, para o estado recomeçar quando a licitação muda.
  */
 export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { oportunidadeId: string; cnpjDaEmpresa: string | null; className?: string }) {
@@ -389,6 +400,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   const [falha, setFalha] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [buscandoAntigas, setBuscandoAntigas] = useState(false);
+  const [marcandoTodas, setMarcandoTodas] = useState(false);
   const [filtro, setFiltro] = useState(() => filtroGuardado(oportunidadeId));
   /** Quantas mensagens passam no filtro (ou quantas existem, sem filtro). */
   const [doFiltro, setDoFiltro] = useState<number | null>(null);
@@ -401,7 +413,10 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   const geracao = useRef(0);
   const ocupado = useRef<number | null>(null);
   const lista = useRef<HTMLDivElement>(null);
-  const noFim = useRef(true);
+  /** A pessoa está no começo da lista (onde chegam as novas) ou desceu para ler as antigas? */
+  const noTopo = useRef(true);
+  /** A mensagem mais nova e a altura da lista no desenho anterior, para segurar a leitura no lugar. */
+  const desenhoAnterior = useRef({ maisNova: 0, altura: 0 });
 
   const atualizar = useCallback(async () => {
     const minha = geracao.current;
@@ -493,7 +508,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     const novo = { ...filtro, ...mudanca };
     geracao.current += 1;
     maiorId.current = 0;
-    noFim.current = true;
+    noTopo.current = true;
     setMensagens([]);
     setDoFiltro(null);
     setFiltro(novo);
@@ -531,12 +546,22 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     };
   }, [atualizar]);
 
-  // Mensagem nova desce a lista, a não ser que a pessoa tenha subido para ler as antigas.
-  const ultimaId = mensagens.length > 0 ? mensagens[mensagens.length - 1].id : 0;
-  useEffect(() => {
+  // A mensagem nova entra em cima. Quem está no começo da lista continua vendo a mais nova; quem
+  // desceu para ler as antigas fica onde estava (a lista compensa a altura do que entrou).
+  const maisNova = mensagens.length > 0 ? mensagens[mensagens.length - 1].id : 0;
+  useLayoutEffect(() => {
     const caixa = lista.current;
-    if (caixa && noFim.current) caixa.scrollTop = caixa.scrollHeight;
-  }, [ultimaId]);
+    const anterior = desenhoAnterior.current;
+    if (!caixa) {
+      desenhoAnterior.current = { maisNova: 0, altura: 0 };
+      return;
+    }
+    if (maisNova !== anterior.maisNova) {
+      if (noTopo.current || anterior.maisNova === 0) caixa.scrollTop = 0;
+      else caixa.scrollTop += caixa.scrollHeight - anterior.altura;
+    }
+    desenhoAnterior.current = { maisNova, altura: caixa.scrollHeight };
+  });
 
   async function mudarModo(modo: ModoDeMonitorar) {
     setSalvando(true);
@@ -559,10 +584,25 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     setAlertas((atuais) => new Map([...atuais].map(([mensagemId, alerta]) => [mensagemId, alerta.id === id ? { ...alerta, visto: true } : alerta])));
   }
 
+  /** Marca como vistos todos os alertas do chat desta licitação, com ou sem filtro na tela. */
+  async function marcarTodasComoVistas() {
+    const ids = [...alertas.values()].filter((alerta) => !alerta.visto).map((alerta) => alerta.id);
+    if (ids.length === 0) return;
+    setMarcandoTodas(true);
+    const ok = await marcarAlertasComoVistos(supabase, ids);
+    setMarcandoTodas(false);
+    if (!ok) {
+      toast.error("Não foi possível marcar como vistas. Tente de novo.");
+      return;
+    }
+    const marcados = new Set(ids);
+    setAlertas((atuais) => new Map([...atuais].map(([mensagemId, alerta]) => [mensagemId, marcados.has(alerta.id) ? { ...alerta, visto: true } : alerta])));
+    toast.success(ids.length === 1 ? "1 mensagem marcada como vista." : `${ids.length} mensagens marcadas como vistas.`);
+  }
+
   async function buscarAntigas() {
     if (!situacao || mensagens.length === 0) return;
     setBuscandoAntigas(true);
-    noFim.current = false;
     const minha = geracao.current;
     const { data: linhas, error } = await consultarMensagens(supabase, situacao.compraId, condicoesDoFiltro(filtro, cnpjDaEmpresa))
       .lte("enviada_em", mensagens[0].enviadaEm)
@@ -595,38 +635,60 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   }
 
   const agora = new Date();
-  const dias = agruparPorDia(mensagens, agora);
+  const dias = doMaisNovoParaOMaisAntigo(agruparPorDia(mensagens, agora));
+  const porVer = [...alertas.values()].filter((alerta) => !alerta.visto).length;
   const filtrando = filtroAtivo(filtro);
   const faltam = Math.max(0, (doFiltro ?? (filtrando ? 0 : situacao.mensagens)) - mensagens.length);
 
+  const situacaoNaTela = <Situacao situacao={situacao} consumo={consumo} />;
+  const chaveDeMonitorar = situacao.chaveCompra ? (
+    <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+      Monitorar
+      <select
+        className="h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
+        value={situacao.monitorar}
+        disabled={salvando}
+        onChange={(evento) => void mudarModo(evento.target.value as ModoDeMonitorar)}
+      >
+        {MODOS.map((modo) => (
+          <option key={modo.valor} value={modo.valor}>
+            {modo.rotulo}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : null;
+
   return (
-    <div className={cn("flex min-h-0 flex-col gap-3", className)} data-testid="chat-do-pregao">
-      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <Situacao situacao={situacao} consumo={consumo} />
-        {situacao.chaveCompra ? (
-          <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-            Monitorar
-            <select
-              className="h-8 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60"
-              value={situacao.monitorar}
-              disabled={salvando}
-              onChange={(evento) => void mudarModo(evento.target.value as ModoDeMonitorar)}
-            >
-              {MODOS.map((modo) => (
-                <option key={modo.valor} value={modo.valor}>
-                  {modo.rotulo}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-      </div>
+    <div className={cn("flex min-h-0 flex-col gap-2", className)} data-testid="chat-do-pregao">
+      {situacao.chaveCompra && (situacao.mensagens > 0 || filtrando) ? (
+        <Filtros
+          filtro={filtro}
+          aoMudar={mudarFiltro}
+          itensDoCatalogo={itensDoCatalogo}
+          mostrando={doFiltro}
+          total={situacao.mensagens}
+          inicio={situacaoNaTela}
+          acoes={
+            <>
+              {porVer > 0 ? (
+                <Button type="button" variant="outline" size="sm" disabled={marcandoTodas} onClick={() => void marcarTodasComoVistas()} data-testid="marcar-todas-como-vistas">
+                  <CheckCheck aria-hidden />
+                  {marcandoTodas ? "Marcando…" : `Marcar todas como vistas (${porVer})`}
+                </Button>
+              ) : null}
+              {chaveDeMonitorar}
+            </>
+          }
+        />
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          {situacaoNaTela}
+          {chaveDeMonitorar}
+        </div>
+      )}
 
       {falha ? <p className="text-xs text-destructive">{falha}</p> : null}
-
-      {situacao.chaveCompra && (situacao.mensagens > 0 || filtrando) ? (
-        <Filtros filtro={filtro} aoMudar={mudarFiltro} itensDoCatalogo={itensDoCatalogo} mostrando={doFiltro} total={situacao.mensagens} />
-      ) : null}
 
       {situacao.chaveCompra ? (
         mensagens.length === 0 ? (
@@ -646,20 +708,15 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
             ref={lista}
             onScroll={(evento) => {
               const caixa = evento.currentTarget;
-              noFim.current = caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 40;
+              noTopo.current = caixa.scrollTop < 40;
             }}
-            className="min-h-0 flex-1 overflow-y-auto rounded-lg border bg-muted/30 p-2"
+            // A lista cuida sozinha de segurar a leitura no lugar quando entra mensagem em cima.
+            className="min-h-0 flex-1 overflow-y-auto rounded-lg border bg-muted/30 p-2 [overflow-anchor:none]"
             tabIndex={0}
             role="log"
-            aria-label="Mensagens do chat do pregão"
+            aria-label="Mensagens do chat do pregão, da mais nova para a mais antiga"
+            data-testid="lista-do-chat"
           >
-            {faltam > 0 ? (
-              <div className="mb-2 text-center">
-                <Button variant="outline" size="sm" disabled={buscandoAntigas} onClick={() => void buscarAntigas()}>
-                  {buscandoAntigas ? "Buscando…" : `Ver mensagens anteriores (${faltam})`}
-                </Button>
-              </div>
-            ) : null}
             {dias.map((dia) => (
               <section key={dia.dia} aria-label={dia.rotulo}>
                 <h4 className="sticky top-0 z-10 mx-auto my-1.5 w-fit rounded-full border bg-background px-2.5 py-0.5 text-xs text-muted-foreground">{dia.rotulo}</h4>
@@ -677,6 +734,13 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
                 </ol>
               </section>
             ))}
+            {faltam > 0 ? (
+              <div className="mt-2 text-center">
+                <Button variant="outline" size="sm" disabled={buscandoAntigas} onClick={() => void buscarAntigas()}>
+                  {buscandoAntigas ? "Buscando…" : `Ver mensagens anteriores (${faltam})`}
+                </Button>
+              </div>
+            ) : null}
           </div>
         )
       ) : null}

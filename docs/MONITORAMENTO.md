@@ -365,6 +365,16 @@ grava.
 - **Monitoramento (menu):** lista em três grupos (sendo acompanhadas, começam no dia da
   disputa, paradas com chat guardado), quanto do limite do mês foi usado e o chat da licitação
   escolhida. Licitações de outros portais ficam fora da lista, com a contagem no rodapé.
+- **Ajustes de 18/12/2026 (pedido do dono do projeto, depois de acompanhar um pregão real):**
+  as mensagens **mais novas ficam em cima** (o botão "Ver mensagens anteriores" foi para o fim
+  da lista; quem desceu para ler as antigas não é tirado do lugar quando chega mensagem nova);
+  botão **"Marcar todas como vistas"**, com a contagem, que marca de uma vez os alertas do chat
+  daquela licitação (mesmo com filtro na tela); o botão do resumo do filtro passou a se chamar
+  **"Limpar filtro"**; e a lista de mensagens ganhou altura e largura: a tela Monitoramento
+  usa a largura toda, o título da página e o consumo do mês ficam na coluna da esquerda, a
+  situação, o filtro e a chave "Monitorar" dividem uma linha, e o chat vai do alto até o fim
+  da tela (a altura é medida na tela). No cartão do Quadro, o chat pode ocupar até 80% da
+  altura da tela.
 - **Admin > Monitoramento:** ligar e desligar o robô (com confirmação e aviso do custo), última
   rodada, consumo do Serpro no mês de apuração, limite de cada empresa e as licitações
   conferidas com o erro da última tentativa.

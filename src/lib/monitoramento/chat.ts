@@ -309,6 +309,11 @@ export function agruparPorDia(mensagens: MensagemNaTela[], agora: Date): DiaDeMe
   return dias;
 }
 
+/** A mesma separação por dia, com o mais novo em cima: é a ordem em que o chat aparece na tela. */
+export function doMaisNovoParaOMaisAntigo(dias: DiaDeMensagens[]): DiaDeMensagens[] {
+  return dias.map((dia) => ({ ...dia, mensagens: [...dia.mensagens].reverse() })).reverse();
+}
+
 // ---------------------------------------------------------------------------
 // Filtro do chat
 // ---------------------------------------------------------------------------

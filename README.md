@@ -637,7 +637,9 @@ Resumo do que existe (partes 11.1 a 11.4):
   um texto.
 - **Tela Monitoramento** (menu): as licitações aprovadas do Compras.gov em três grupos (sendo
   acompanhadas, começam no dia da disputa, paradas com chat guardado), com a hora da última
-  conferência de cada uma e quanto do limite do mês já foi usado.
+  conferência de cada uma e quanto do limite do mês já foi usado. No chat, as mensagens mais
+  novas ficam em cima, e o botão "Marcar todas como vistas" marca de uma vez os alertas
+  daquela licitação.
 - **Admin > Monitoramento:** liga e desliga o robô, mostra a última rodada, o consumo do
   Serpro no mês de apuração (dia 21 a dia 20), o limite de cada empresa e os erros.
 

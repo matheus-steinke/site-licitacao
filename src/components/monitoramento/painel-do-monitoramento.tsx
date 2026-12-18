@@ -3,7 +3,7 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ChatDoPregao } from "@/components/monitoramento/chat-do-pregao";
 import { SeloDeAlertas } from "@/components/monitoramento/sino-dos-alertas";
@@ -71,14 +71,44 @@ function Item({ licitacao, agora, consumo, ativa, aoAbrir }: { licitacao: Licita
   );
 }
 
-/** Tela Monitoramento: a lista das licitações acompanhadas e o chat da escolhida. */
+/**
+ * O chat ocupa a tela do ponto em que começa até embaixo: a altura é medida, porque o que fica
+ * acima dele muda de tamanho (nome do órgão em duas linhas, tela estreita). "licitacao" é a que
+ * está aberta: trocando, mede de novo.
+ */
+function useAlturaAteOFimDaTela(licitacao: string | null) {
+  const caixa = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const medir = () => {
+      const el = caixa.current;
+      if (!el) return;
+      // Posição na página, não na janela: rolar a página não muda a altura.
+      const topo = el.getBoundingClientRect().top + window.scrollY;
+      // 46 px: a borda e o respiro do quadro do chat, mais a margem de baixo da página. Em tela
+      // baixa (celular), o chat fica com pelo menos 60% da altura e a página rola um pouco.
+      el.style.height = `${Math.round(Math.max(window.innerHeight * 0.6, window.innerHeight - topo - 46))}px`;
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [licitacao]);
+  return caixa;
+}
+
+/**
+ * Tela Monitoramento: a lista das licitações acompanhadas e o chat da escolhida. O título da
+ * página ("cabecalho") fica em cima da lista, na coluna da esquerda, para o chat começar no alto
+ * da tela e sobrar altura para as mensagens.
+ */
 export function PainelDoMonitoramento({
+  cabecalho,
   licitacoes,
   consumo,
   orgId,
   cnpjDaEmpresa,
   inicial,
 }: {
+  cabecalho: React.ReactNode;
   licitacoes: LicitacaoMonitorada[];
   consumo: ConsumoDoMes;
   orgId: string;
@@ -140,15 +170,26 @@ export function PainelDoMonitoramento({
   const outrosPortais = atuais.filter((licitacao) => !licitacao.situacao.chaveCompra).length;
   const paradas = atuais.length - naLista - outrosPortais;
   const aberta = atuais.find((licitacao) => licitacao.id === escolhida) ?? null;
+  const caixaDoChat = useAlturaAteOFimDaTela(aberta?.id ?? null);
+
+  // Fica em cima da lista de licitações, e não em cima de tudo, para o chat começar mais alto.
+  const consumoDoMes = (
+    <p className="text-sm text-muted-foreground" data-testid="consumo-do-monitoramento">
+      <span className="font-medium text-foreground tabular-nums">
+        {consumo.usadas} de {consumo.limite}
+      </span>{" "}
+      licitações monitoradas neste mês de apuração ({textoDoPeriodo(periodoDoSerpro(agora))}).
+    </p>
+  );
 
   return (
     <>
-      <p className="mb-4 text-sm text-muted-foreground" data-testid="consumo-do-monitoramento">
-        <span className="font-medium text-foreground tabular-nums">
-          {consumo.usadas} de {consumo.limite}
-        </span>{" "}
-        licitações monitoradas neste mês de apuração ({textoDoPeriodo(periodoDoSerpro(agora))}).
-      </p>
+      {naLista === 0 ? (
+        <>
+          {cabecalho}
+          <div className="mb-4">{consumoDoMes}</div>
+        </>
+      ) : null}
 
       {naLista === 0 ? (
         <div className="rounded-xl border border-dashed p-6 text-sm">
@@ -159,28 +200,32 @@ export function PainelDoMonitoramento({
           </p>
         </div>
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <nav aria-label="Licitações monitoradas" className={cn("grid gap-4", aberta && "hidden lg:grid")}>
-            {porGrupo.map(({ grupo, titulo, itens }) => (
-              <section key={grupo} aria-label={titulo}>
-                <h2 className="mb-1.5 text-xs font-medium text-muted-foreground">
-                  {titulo} ({itens.length})
-                </h2>
-                <ul className="grid gap-1.5">
-                  {itens.map((licitacao) => (
-                    <Item
-                      key={licitacao.id}
-                      licitacao={licitacao}
-                      agora={agora}
-                      consumo={consumo}
-                      ativa={licitacao.id === escolhida}
-                      aoAbrir={() => escolher(licitacao.id)}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </nav>
+        <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)] 2xl:grid-cols-[20rem_minmax(0,1fr)]">
+          <div className={cn("grid gap-4", aberta && "hidden lg:grid")}>
+            <div className="-mb-2 *:mb-0">{cabecalho}</div>
+            {consumoDoMes}
+            <nav aria-label="Licitações monitoradas" className="grid gap-4">
+              {porGrupo.map(({ grupo, titulo, itens }) => (
+                <section key={grupo} aria-label={titulo}>
+                  <h2 className="mb-1.5 text-xs font-medium text-muted-foreground">
+                    {titulo} ({itens.length})
+                  </h2>
+                  <ul className="grid gap-1.5">
+                    {itens.map((licitacao) => (
+                      <Item
+                        key={licitacao.id}
+                        licitacao={licitacao}
+                        agora={agora}
+                        consumo={consumo}
+                        ativa={licitacao.id === escolhida}
+                        aoAbrir={() => escolher(licitacao.id)}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </nav>
+          </div>
 
           {aberta ? (
             <section className="min-w-0 rounded-xl border p-3 lg:sticky lg:top-4" aria-label={`Chat de ${aberta.orgao}`}>
@@ -188,7 +233,8 @@ export function PainelDoMonitoramento({
                 <ArrowLeft className="size-4" aria-hidden />
                 Voltar para a lista
               </button>
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+              {/* Em tela larga, o nome e os botões dividem a linha: sobra altura para as mensagens. */}
+              <div className="mb-2 flex flex-wrap items-start justify-between gap-2 sm:flex-nowrap">
                 <div className="min-w-0">
                   <h2 className="text-base leading-snug font-semibold break-words">{aberta.orgao}</h2>
                   <p className="text-sm text-muted-foreground">
@@ -196,7 +242,7 @@ export function PainelDoMonitoramento({
                     {aberta.uf} · {aberta.statusNome}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <Link href={`/oportunidades/${aberta.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                     Abrir a licitação
                   </Link>
@@ -208,7 +254,9 @@ export function PainelDoMonitoramento({
                   ) : null}
                 </div>
               </div>
-              <ChatDoPregao key={aberta.id} oportunidadeId={aberta.id} cnpjDaEmpresa={cnpjDaEmpresa} className="h-[calc(100dvh-17rem)] min-h-80" />
+              <div ref={caixaDoChat} className="flex h-[calc(100dvh-14rem)] min-h-[60dvh] flex-col">
+                <ChatDoPregao key={aberta.id} oportunidadeId={aberta.id} cnpjDaEmpresa={cnpjDaEmpresa} className="min-h-0 flex-1" />
+              </div>
             </section>
           ) : (
             <p className="hidden rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground lg:block">Escolha uma licitação para ver o chat.</p>

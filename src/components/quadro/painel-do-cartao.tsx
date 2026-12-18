@@ -304,7 +304,7 @@ export function PainelDoCartao({
               <h3 id="painel-chat-titulo" className="mb-2 text-xs font-medium text-muted-foreground">
                 Chat do pregão
               </h3>
-              <ChatDoPregao key={cartao.id} oportunidadeId={cartao.id} cnpjDaEmpresa={cnpjDaEmpresa} className="max-h-112" />
+              <ChatDoPregao key={cartao.id} oportunidadeId={cartao.id} cnpjDaEmpresa={cnpjDaEmpresa} className="max-h-[80dvh]" />
             </section>
 
             <section className="border-t px-4 py-4" aria-labelledby="painel-linha-titulo">

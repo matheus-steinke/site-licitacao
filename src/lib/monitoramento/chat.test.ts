@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   agruparPorDia,
   conferenciaAtrasada,
+  doMaisNovoParaOMaisAntigo,
   descreverMonitoramento,
   grupoDaLicitacao,
   haQuantoTempo,
@@ -205,6 +206,17 @@ describe("mensagens", () => {
     expect(dias.map((d) => d.rotulo)).toEqual(["quinta, 10/12/2026", "Hoje, 11/12/2026"]);
     expect(dias[0].mensagens.map((m) => m.hora)).toEqual(["23:30:00"]);
     expect(dias[1].mensagens.map((m) => m.hora)).toEqual(["09:00:01", "09:05:00"]);
+  });
+
+  it("na tela, o dia e a mensagem mais novos ficam em cima, sem mexer na lista original", () => {
+    const dias = agruparPorDia(
+      [mensagem(1, "2026-12-11T02:30:00Z"), mensagem(2, "2026-12-11T12:00:01Z"), mensagem(3, "2026-12-11T12:05:00Z")],
+      AGORA,
+    );
+    const naTela = doMaisNovoParaOMaisAntigo(dias);
+    expect(naTela.map((d) => d.rotulo)).toEqual(["Hoje, 11/12/2026", "quinta, 10/12/2026"]);
+    expect(naTela[0].mensagens.map((m) => m.id)).toEqual([3, 2]);
+    expect(dias[1].mensagens.map((m) => m.id)).toEqual([2, 3]);
   });
 });
 
