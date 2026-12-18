@@ -1,13 +1,14 @@
 "use client";
 
-import { CheckCheck, ListFilter } from "lucide-react";
+import { CheckCheck, ListFilter, Maximize2, X } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { definirMonitoramento } from "@/app/(app)/monitoramento/actions";
 import { marcarAlertasComoVistos } from "@/components/monitoramento/alertas-ao-vivo";
 import { EnvioAoClaude } from "@/components/monitoramento/envio-ao-claude";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { descreverMotivos, ROTULO_DO_NIVEL, type NivelDoAlerta } from "@/lib/monitoramento/alertas";
@@ -385,13 +386,30 @@ function Filtros({
 }
 
 /**
+ * O botão "Tela cheia" do chat. Na tela Monitoramento o chat se abre por cima da página; quem
+ * manda é a tela (o endereço guarda se está aberta, para o "voltar" do celular fechar). No cartão
+ * do Quadro, que é um painel por cima da página, o botão é um link para a tela Monitoramento.
+ */
+export type TelaCheiaDoChat = { link: string } | { aberta: boolean; titulo: string; aoAbrir: () => void; aoFechar: () => void };
+
+/**
  * Chat do pregão de uma licitação aprovada: mostra o que o robô gravou, a hora da última
  * conferência e a chave do cartão (automático, ligado, desligado). Lê direto do banco, com a
  * sessão da pessoa (o RLS só entrega o chat de quem tem a licitação no quadro), a cada 10 segundos
  * enquanto a aba está visível. As mensagens mais novas ficam em cima.
  * Use com key={oportunidadeId}, para o estado recomeçar quando a licitação muda.
  */
-export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { oportunidadeId: string; cnpjDaEmpresa: string | null; className?: string }) {
+export function ChatDoPregao({
+  oportunidadeId,
+  cnpjDaEmpresa,
+  className,
+  telaCheia,
+}: {
+  oportunidadeId: string;
+  cnpjDaEmpresa: string | null;
+  className?: string;
+  telaCheia?: TelaCheiaDoChat;
+}) {
   const [supabase] = useState(criarClienteNavegador);
   const [situacao, setSituacao] = useState<SituacaoDoMonitoramento | null>(null);
   const [consumo, setConsumo] = useState<ConsumoDoMes | null>(null);
@@ -563,6 +581,24 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
     desenhoAnterior.current = { maisNova, altura: caixa.scrollHeight };
   });
 
+  // Em tela cheia: Esc fecha, e a página de trás não rola junto com a lista.
+  const expandido = telaCheia !== undefined && "aberta" in telaCheia && telaCheia.aberta;
+  const fecharTelaCheia = telaCheia !== undefined && "aoFechar" in telaCheia ? telaCheia.aoFechar : null;
+  useEffect(() => {
+    if (!expandido || !fecharTelaCheia) return;
+    const aoTeclar = (evento: KeyboardEvent) => {
+      if (evento.key === "Escape") fecharTelaCheia();
+    };
+    const raiz = document.documentElement;
+    const antes = raiz.style.overflow;
+    raiz.style.overflow = "hidden";
+    document.addEventListener("keydown", aoTeclar);
+    return () => {
+      raiz.style.overflow = antes;
+      document.removeEventListener("keydown", aoTeclar);
+    };
+  }, [expandido, fecharTelaCheia]);
+
   async function mudarModo(modo: ModoDeMonitorar) {
     setSalvando(true);
     const resultado = await definirMonitoramento({ id: oportunidadeId, modo });
@@ -641,7 +677,24 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   const faltam = Math.max(0, (doFiltro ?? (filtrando ? 0 : situacao.mensagens)) - mensagens.length);
 
   const situacaoNaTela = <Situacao situacao={situacao} consumo={consumo} />;
-  const chaveDeMonitorar = situacao.chaveCompra ? (
+  const rotuloDaTelaCheia = (
+    <>
+      <Maximize2 aria-hidden />
+      Tela cheia
+    </>
+  );
+  const botaoDeTelaCheia =
+    !telaCheia || expandido ? null : "link" in telaCheia ? (
+      <Link href={telaCheia.link} className={buttonVariants({ variant: "outline", size: "sm" })} title="Ver o chat em tela cheia" data-testid="expandir-chat">
+        {rotuloDaTelaCheia}
+      </Link>
+    ) : (
+      <Button type="button" variant="outline" size="sm" title="Ver o chat em tela cheia" onClick={telaCheia.aoAbrir} data-testid="expandir-chat">
+        {rotuloDaTelaCheia}
+      </Button>
+    );
+  // Em tela cheia a chave "Monitorar" sai da linha: o espaço é das mensagens.
+  const chaveDeMonitorar = situacao.chaveCompra && !expandido ? (
     <label className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
       Monitorar
       <select
@@ -660,7 +713,21 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
   ) : null;
 
   return (
-    <div className={cn("flex min-h-0 flex-col gap-2", className)} data-testid="chat-do-pregao">
+    <div
+      className={cn("flex min-h-0 flex-col gap-2", expandido ? "fixed inset-0 z-50 bg-background p-3" : className)}
+      data-testid="chat-do-pregao"
+      data-tela-cheia={expandido ? "sim" : undefined}
+    >
+      {expandido && telaCheia && "titulo" in telaCheia ? (
+        <div className="flex items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{telaCheia.titulo}</p>
+          <Button type="button" variant="outline" size="sm" onClick={telaCheia.aoFechar} data-testid="fechar-tela-cheia">
+            <X aria-hidden />
+            Fechar tela cheia
+          </Button>
+        </div>
+      ) : null}
+
       {situacao.chaveCompra && (situacao.mensagens > 0 || filtrando) ? (
         <Filtros
           filtro={filtro}
@@ -671,10 +738,26 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
           inicio={situacaoNaTela}
           acoes={
             <>
+              {botaoDeTelaCheia}
               {porVer > 0 ? (
-                <Button type="button" variant="outline" size="sm" disabled={marcandoTodas} onClick={() => void marcarTodasComoVistas()} data-testid="marcar-todas-como-vistas">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={marcandoTodas}
+                  title="Marcar todas as mensagens como vistas"
+                  onClick={() => void marcarTodasComoVistas()}
+                  data-testid="marcar-todas-como-vistas"
+                >
                   <CheckCheck aria-hidden />
-                  {marcandoTodas ? "Marcando…" : `Marcar todas como vistas (${porVer})`}
+                  {marcandoTodas ? (
+                    "Marcando…"
+                  ) : (
+                    // No celular o nome encurta, para os botões caberem em menos linhas.
+                    <span>
+                      Marcar todas<span className="max-sm:sr-only"> como vistas</span> ({porVer})
+                    </span>
+                  )}
                 </Button>
               ) : null}
               {chaveDeMonitorar}
@@ -711,7 +794,7 @@ export function ChatDoPregao({ oportunidadeId, cnpjDaEmpresa, className }: { opo
               noTopo.current = caixa.scrollTop < 40;
             }}
             // A lista cuida sozinha de segurar a leitura no lugar quando entra mensagem em cima.
-            className="min-h-0 flex-1 overflow-y-auto rounded-lg border bg-muted/30 p-2 [overflow-anchor:none]"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-lg border bg-muted/30 p-2 [overflow-anchor:none]"
             tabIndex={0}
             role="log"
             aria-label="Mensagens do chat do pregão, da mais nova para a mais antiga"

@@ -375,6 +375,13 @@ grava.
   situação, o filtro e a chave "Monitorar" dividem uma linha, e o chat vai do alto até o fim
   da tela (a altura é medida na tela). No cartão do Quadro, o chat pode ocupar até 80% da
   altura da tela.
+- **Tela cheia (18/12/2026, pedido do dono do projeto, vendo pelo celular):** botão "Tela
+  cheia" ao lado do "Filtrar". Na tela Monitoramento o chat se abre por cima da página
+  inteira, com o nome do pregão, a situação, o filtro e o "Marcar todas" (a chave "Monitorar"
+  sai, para sobrar altura), e fecha pelo botão "Fechar tela cheia", pela tecla Esc ou pelo
+  "voltar" do celular: o estado fica no endereço (`?id=...&tela=cheia`), então fechar não
+  recarrega o chat nem perde o lugar da leitura. No cartão do Quadro, que é um painel por cima
+  da página, o botão é um link que leva à tela Monitoramento já em tela cheia.
 - **Admin > Monitoramento:** ligar e desligar o robô (com confirmação e aviso do custo), última
   rodada, consumo do Serpro no mês de apuração, limite de cada empresa e as licitações
   conferidas com o erro da última tentativa.

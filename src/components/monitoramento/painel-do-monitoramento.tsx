@@ -122,7 +122,12 @@ export function PainelDoMonitoramento({
   const [escolhida, setEscolhida] = useState<string | null>(inicial);
   // O endereço acompanha a licitação aberta. Quando ele muda com a tela aberta (o sino e o aviso
   // levam para ?id=...), a licitação pedida abre.
-  const pedido = useSearchParams().get("id");
+  const endereco = useSearchParams();
+  const pedido = endereco.get("id");
+  // O chat em tela cheia também fica no endereço: o "voltar" do celular fecha a tela cheia.
+  const telaCheia = endereco.get("tela") === "cheia";
+  /** A tela cheia foi aberta pelo botão (há uma entrada no histórico para voltar)? */
+  const abriuAqui = useRef(false);
   const [doEndereco, setDoEndereco] = useState(pedido);
   if (pedido !== doEndereco) {
     setDoEndereco(pedido);
@@ -132,6 +137,18 @@ export function PainelDoMonitoramento({
   function escolher(id: string | null) {
     setEscolhida(id);
     window.history.replaceState(null, "", id ? `/monitoramento?id=${id}` : "/monitoramento");
+  }
+
+  function abrirTelaCheia(id: string) {
+    abriuAqui.current = true;
+    window.history.pushState(null, "", `/monitoramento?id=${id}&tela=cheia`);
+  }
+
+  function fecharTelaCheia(id: string) {
+    if (abriuAqui.current) {
+      abriuAqui.current = false;
+      window.history.back();
+    } else window.history.replaceState(null, "", `/monitoramento?id=${id}`);
   }
 
   // A situação muda sem a pessoa mexer (o robô confere a cada 15 segundos): busca de novo de tempos em tempos.
@@ -255,7 +272,18 @@ export function PainelDoMonitoramento({
                 </div>
               </div>
               <div ref={caixaDoChat} className="flex h-[calc(100dvh-14rem)] min-h-[60dvh] flex-col">
-                <ChatDoPregao key={aberta.id} oportunidadeId={aberta.id} cnpjDaEmpresa={cnpjDaEmpresa} className="min-h-0 flex-1" />
+                <ChatDoPregao
+                  key={aberta.id}
+                  oportunidadeId={aberta.id}
+                  cnpjDaEmpresa={cnpjDaEmpresa}
+                  className="min-h-0 flex-1"
+                  telaCheia={{
+                    aberta: telaCheia,
+                    titulo: `${aberta.codigo} · ${aberta.orgao}`,
+                    aoAbrir: () => abrirTelaCheia(aberta.id),
+                    aoFechar: () => fecharTelaCheia(aberta.id),
+                  }}
+                />
               </div>
             </section>
           ) : (
