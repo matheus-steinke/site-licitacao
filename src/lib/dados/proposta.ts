@@ -4,6 +4,7 @@ import { limparBusca, palavrasDaBusca } from "@/lib/dados/catalogo";
 import { numeroComAno, siglaDaModalidade } from "@/lib/integracoes/conteudo";
 import type { ItemDaProposta, ItemDoEdital, OrigemDoItem } from "@/lib/proposta/conferir";
 import type { ItemDoEditalParaPlanilha, SugestaoDaTriagem } from "@/lib/proposta/planilha";
+import { registroDaLinha, type RegistroNoPortal } from "@/lib/proposta/portal";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import type { Tables } from "@/lib/supabase/tipos";
 import { extrairLote } from "@/lib/triagem/lote";
@@ -54,6 +55,8 @@ export type DadosDaProposta = {
     planilha: { em: string; por: string | null; arquivo: string | null } | null;
   } | null;
   itens: ItemDaProposta[];
+  /** O que a extensão avisou ter feito no portal, por número do item. */
+  noPortal: [number, RegistroNoPortal][];
   /** Sem proposta ainda: quantos itens a triagem casou com o catálogo. */
   sugestoes: { compativeis: number; aVerificar: number };
   /** Os itens da proposta como estão hoje no edital. null: os itens não estão mais guardados. */
@@ -136,14 +139,22 @@ export async function carregarProposta(
   if (!c?.id || !c.compra_id) return null;
   const compraId = c.compra_id;
 
-  const [compra, linhas, total] = await Promise.all([
+  const [compra, linhas, total, avisos] = await Promise.all([
     supabase.from("compras").select("itens_removidos_em").eq("id", compraId).maybeSingle(),
     proposta.data
       ? supabase.from("proposta_itens").select("*").eq("proposta_id", proposta.data.id).order("numero_item").limit(5000)
       : Promise.resolve({ data: [] as Tables<"proposta_itens">[], error: null }),
     supabase.from("compra_itens").select("id", { count: "exact", head: true }).eq("compra_id", compraId),
+    proposta.data
+      ? supabase
+          .from("proposta_no_portal")
+          .select("numero_item, situacao, como, criado_em, pessoa_nome")
+          .eq("org_id", org.id)
+          .eq("proposta_id", proposta.data.id)
+          .limit(5000)
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  const erro2 = compra.error ?? linhas.error ?? total.error;
+  const erro2 = compra.error ?? linhas.error ?? total.error ?? avisos.error;
   if (erro2) throw new Error(`Falha ao carregar os itens da proposta: ${erro2.message}`);
 
   const itens = (linhas.data ?? []).map(itemDaLinha);
@@ -221,6 +232,10 @@ export async function carregarProposta(
         }
       : null,
     itens,
+    noPortal: (avisos.data ?? []).flatMap((linha) => {
+      const registro = registroDaLinha(linha);
+      return registro ? [registro] : [];
+    }),
     sugestoes: {
       compativeis: (sugeridos.data ?? []).filter((s) => s.nivel === "compativel").length,
       aVerificar: (sugeridos.data ?? []).filter((s) => s.nivel === "verificar").length,
@@ -430,20 +445,63 @@ export async function buscarProdutosParaProposta(orgId: string, busca: string): 
 }
 
 /** Resumo das propostas da empresa, por oportunidade (para o cartão do quadro). */
-export type ResumoDaProposta = { situacao: "rascunho" | "pronta"; itens: number; valorTotal: number };
+export type ResumoDaProposta = {
+  situacao: "rascunho" | "pronta";
+  itens: number;
+  valorTotal: number;
+  /** O que a extensão avisou: itens que conferem com a proposta de hoje e itens que pedem atenção. null sem nenhum aviso. */
+  noPortal: { conferem: number; comAviso: number } | null;
+};
+
+/** Teto de páginas de 1.000 avisos lidos para o quadro. */
+const MAXIMO_DE_PAGINAS_DE_AVISOS = 10;
 
 export async function resumosDasPropostas(orgId: string): Promise<Map<string, ResumoDaProposta>> {
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase
     .from("propostas_resumo")
-    .select("oportunidade_id, situacao, itens_que_entram, valor_total")
+    .select("id, oportunidade_id, situacao, itens_que_entram, valor_total")
     .eq("org_id", orgId)
     .limit(5000);
   if (error) throw new Error(`Falha ao carregar as propostas: ${error.message}`);
+
+  // Um aviso por item que a extensão já cadastrou: conta por proposta.
+  const noPortal = new Map<string, { conferem: number; comAviso: number }>();
+  if (data.length > 0) {
+    for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS_DE_AVISOS; pagina++) {
+      const avisos = await supabase
+        .from("proposta_no_portal")
+        .select("proposta_id, numero_item, situacao")
+        .eq("org_id", orgId)
+        .order("proposta_id")
+        .order("numero_item")
+        .range(pagina * PAGINA, (pagina + 1) * PAGINA - 1);
+      if (avisos.error) throw new Error(`Falha ao carregar o cadastro no portal: ${avisos.error.message}`);
+      for (const aviso of avisos.data) {
+        if (!aviso.proposta_id || aviso.situacao === "fora") continue;
+        const conta = noPortal.get(aviso.proposta_id) ?? { conferem: 0, comAviso: 0 };
+        if (aviso.situacao === "confere") conta.conferem += 1;
+        else conta.comAviso += 1;
+        noPortal.set(aviso.proposta_id, conta);
+      }
+      if (avisos.data.length < PAGINA) break;
+    }
+  }
+
   return new Map(
     data.flatMap((l) =>
       l.oportunidade_id
-        ? [[l.oportunidade_id, { situacao: l.situacao === "pronta" ? "pronta" : "rascunho", itens: l.itens_que_entram ?? 0, valorTotal: Number(l.valor_total ?? 0) }] as const]
+        ? [
+            [
+              l.oportunidade_id,
+              {
+                situacao: l.situacao === "pronta" ? "pronta" : "rascunho",
+                itens: l.itens_que_entram ?? 0,
+                valorTotal: Number(l.valor_total ?? 0),
+                noPortal: (l.id ? noPortal.get(l.id) : undefined) ?? null,
+              },
+            ] as const,
+          ]
         : [],
     ),
   );

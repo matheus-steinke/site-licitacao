@@ -22,7 +22,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { DadosDaProposta } from "@/lib/dados/proposta";
 import { formatarDataHora, formatarDiaSemana, formatarMoeda } from "@/lib/formato";
 import { conferirProposta, type ContextoDaProposta, type GrupoIncompleto, type ItemDaProposta } from "@/lib/proposta/conferir";
+import { ehDoComprasGov, listarItens, resumirNoPortal, type ResumoNoPortal } from "@/lib/proposta/portal";
 import { extrairLote } from "@/lib/triagem/lote";
+import { cn } from "@/lib/utils";
 
 type Mudanca = { tipo: "campos"; numero: number; campos: CamposDoItem } | { tipo: "tirar"; numero: number };
 
@@ -67,6 +69,8 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
   );
   const produtos = useMemo(() => new Map(dados.produtos.map((produto) => [produto.id, produto])), [dados.produtos]);
   const conferencia = useMemo(() => conferirProposta(itens, contexto), [itens, contexto]);
+  const noPortal = useMemo(() => new Map(dados.noPortal), [dados.noPortal]);
+  const resumoNoPortal = useMemo(() => resumirNoPortal(itens, noPortal), [itens, noPortal]);
 
   const itemDoProduto = produtoPara === null ? null : (itens.find((item) => item.numero === produtoPara) ?? null);
 
@@ -271,6 +275,8 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t pt-4">{acoesDaProposta("")}</div>
       </section>
 
+      {noPortal.size > 0 || (pronta && ehDoComprasGov(licitacao.linkDoPortal)) ? <NoPortal resumo={resumoNoPortal} /> : null}
+
       {proposta.planilha ? (
         <p className="mb-2 text-sm text-muted-foreground" data-testid="ultima-planilha">
           Última planilha importada: {proposta.planilha.arquivo ?? "sem nome"}, em {formatarDataHora(proposta.planilha.em)}
@@ -278,8 +284,9 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
         </p>
       ) : null}
       <p className="mb-4 text-sm text-muted-foreground">
-        A proposta fica guardada aqui no site: nada é enviado ao portal. O PNCP não informa os grupos (lotes) do edital; o site só reconhece o
-        grupo quando a descrição do item começa pelo lote. Confira no edital se algum item faz parte de um grupo.
+        A proposta fica guardada aqui no site: o site não envia nada ao portal. No Compras.gov.br, quem leva os itens ao portal é a extensão
+        do navegador, depois que a proposta é marcada como pronta. O PNCP não informa os grupos (lotes) do edital; o site só reconhece o grupo
+        quando a descrição do item começa pelo lote. Confira no edital se algum item faz parte de um grupo.
       </p>
 
       {conferencia.grupos.map((grupo) => (
@@ -306,6 +313,7 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
               lote={contexto.lotes.get(item.numero) ?? extrairLote(item.descricao)}
               produto={item.produtoId ? produtos.get(item.produtoId) : undefined}
               conferencias={conferencia.porItem.get(item.numero) ?? []}
+              noPortal={noPortal.get(item.numero)}
               somenteLeitura={pronta}
               salvando={salvando.has(item.numero)}
               aoSalvar={(campos) =>
@@ -390,6 +398,78 @@ export function Proposta({ dados, ehDono }: { dados: DadosDaProposta; ehDono: bo
         aoFechar={() => setIncluindo(false)}
       />
     </>
+  );
+}
+
+/**
+ * O que a extensão avisou ter feito no Compras.gov.br. O site só sabe o que a extensão viu com a
+ * tela do portal aberta: o texto diz o fato e a hora, não o estado do portal agora.
+ */
+function NoPortal({ resumo }: { resumo: ResumoNoPortal }) {
+  const completo = resumo.entram > 0 && resumo.conferem === resumo.entram;
+  const atencao = resumo.propostaMudou.length + resumo.mudouNoPortal.length > 0;
+  const item = (n: number) => (n === 1 ? "O item" : "Os itens");
+  return (
+    <section
+      className={cn("mb-4 rounded-xl border bg-card p-4 text-sm", atencao && "border-amber-500")}
+      aria-labelledby="no-portal-titulo"
+      data-testid="no-portal"
+    >
+      <h2 id="no-portal-titulo" className="text-xs font-medium text-muted-foreground">
+        No portal, pela extensão
+      </h2>
+      <p className="mt-1 flex items-center gap-1.5">
+        {completo ? <CircleCheck className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden /> : null}
+        <span>
+          <span className="text-lg font-semibold tabular-nums" data-testid="no-portal-conta">
+            {resumo.conferem} de {resumo.entram}
+          </span>{" "}
+          {resumo.entram === 1 ? "item da proposta gravado ou conferido" : "itens da proposta gravados ou conferidos"} no Compras.gov.br.
+        </span>
+      </p>
+      {resumo.ultimo ? (
+        <p className="mt-1 text-muted-foreground" data-testid="no-portal-ultimo">
+          Último registro: {formatarDataHora(resumo.ultimo.em)}
+          {resumo.ultimo.pessoa ? `, no navegador de ${resumo.ultimo.pessoa}` : ""}.
+        </p>
+      ) : (
+        <p className="mt-1 text-muted-foreground">
+          A extensão ainda não avisou nenhum item. Com a proposta pronta, abra a tela “Cadastrar proposta” do pregão no portal com a extensão
+          ligada.
+        </p>
+      )}
+      {atencao || (resumo.ultimo && resumo.semRegistro.length > 0) ? (
+        <ul className="mt-2 grid gap-1">
+          {resumo.mudouNoPortal.length > 0 ? (
+            <li className="flex items-start gap-1.5" data-testid="no-portal-mudou-no-portal">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+              <span>
+                {item(resumo.mudouNoPortal.length)} {listarItens(resumo.mudouNoPortal)}: a extensão viu que o que está salvo no portal deixou
+                de ser o da proposta. Confira no portal.
+              </span>
+            </li>
+          ) : null}
+          {resumo.propostaMudou.length > 0 ? (
+            <li className="flex items-start gap-1.5" data-testid="no-portal-proposta-mudou">
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+              <span>
+                {item(resumo.propostaMudou.length)} {listarItens(resumo.propostaMudou)}: a proposta mudou aqui no site depois do cadastro. Falta
+                levar de novo ao portal.
+              </span>
+            </li>
+          ) : null}
+          {resumo.ultimo && resumo.semRegistro.length > 0 ? (
+            <li className="text-muted-foreground" data-testid="no-portal-sem-registro">
+              Ainda sem registro da extensão: {resumo.semRegistro.length === 1 ? "item" : "itens"} {listarItens(resumo.semRegistro)}.
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+      <p className="mt-2 text-xs text-muted-foreground">
+        O site mostra o que a extensão viu na hora em que a tela do portal estava aberta, sem guardar nenhum valor lido de lá. O que for
+        alterado direto no portal depois só aparece aqui quando a extensão abrir a tela de novo. Antes da disputa, confira no portal.
+      </p>
+    </section>
   );
 }
 

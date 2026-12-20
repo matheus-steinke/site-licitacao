@@ -156,8 +156,9 @@ select teste.espera(
   and jsonb_array_length(:'r'::jsonb -> 'proposta' -> 'itens') = 1,
   'proposta em preparo: vem com a situação e só com os itens que entram');
 select teste.espera(
-  :'r'::jsonb -> 'proposta' -> 'itens' -> 0 = '{"numero":1,"descricao":"FIO GUIA","quantidade":10,"valor_unitario":150.1234,"marca_fabricante":"MARCA A / FAB A","modelo":"RF13A"}'::jsonb,
-  'o item leva número, descrição, quantidade, valor, marca e modelo');
+  (:'r'::jsonb -> 'proposta' -> 'itens' -> 0) - 'selo' = '{"numero":1,"descricao":"FIO GUIA","quantidade":10,"valor_unitario":150.1234,"marca_fabricante":"MARCA A / FAB A","modelo":"RF13A"}'::jsonb
+  and :'r'::jsonb -> 'proposta' -> 'itens' -> 0 ->> 'selo' ~ '^[0-9a-f]{32}$',
+  'o item leva número, descrição, quantidade, valor, marca, modelo e o selo (sem mais nada)');
 select teste.espera(
   position('minimo' in :'r') = 0
   and not exists (select 1 from jsonb_array_elements(:'r'::jsonb -> 'proposta' -> 'itens') e where e::text like '%98%'),

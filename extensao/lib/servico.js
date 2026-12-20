@@ -1,5 +1,6 @@
 // Conversa com o serviço da extensão (Edge Function "extensao"). A chave do navegador vai no
-// cabeçalho Authorization; nada lido do portal é enviado, só o código da compra do endereço.
+// cabeçalho Authorization. Do portal, vão só o código da compra, que está no endereço, e, em
+// "registrar", o número de cada item cadastrado com um sinal (lib/registro.js). Nenhum valor.
 import { SERVICO } from "../config.js";
 
 /**
@@ -8,7 +9,7 @@ import { SERVICO } from "../config.js";
  */
 
 /**
- * @param {"ligar" | "proposta" | "desligar"} acao
+ * @param {"ligar" | "proposta" | "registrar" | "desligar"} acao
  * @param {Record<string, unknown>} dados
  * @param {{ chave?: string | null, versao: string, buscar?: typeof fetch }} opcoes
  * @returns {Promise<RespostaBoa | RespostaRuim>}

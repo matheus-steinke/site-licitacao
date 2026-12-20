@@ -2118,6 +2118,74 @@ export type Database = {
           },
         ]
       }
+      proposta_portal_registros: {
+        Row: {
+          como: string
+          criado_em: string
+          id: number
+          ligacao_id: string | null
+          numero_item: number
+          org_id: string
+          pessoa_nome: string | null
+          proposta_id: string
+          selo: string
+          user_id: string | null
+        }
+        Insert: {
+          como: string
+          criado_em?: string
+          id?: never
+          ligacao_id?: string | null
+          numero_item: number
+          org_id: string
+          pessoa_nome?: string | null
+          proposta_id: string
+          selo: string
+          user_id?: string | null
+        }
+        Update: {
+          como?: string
+          criado_em?: string
+          id?: never
+          ligacao_id?: string | null
+          numero_item?: number
+          org_id?: string
+          pessoa_nome?: string | null
+          proposta_id?: string
+          selo?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_portal_registros_ligacao_id_fkey"
+            columns: ["ligacao_id"]
+            isOneToOne: false
+            referencedRelation: "extensao_ligacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_portal_registros_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_portal_registros_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "proposta_portal_registros_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_resumo"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       propostas: {
         Row: {
           atualizado_em: string
@@ -2610,6 +2678,40 @@ export type Database = {
           },
         ]
       }
+      proposta_no_portal: {
+        Row: {
+          como: string | null
+          criado_em: string | null
+          numero_item: number | null
+          org_id: string | null
+          pessoa_nome: string | null
+          proposta_id: string | null
+          situacao: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposta_portal_registros_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proposta_portal_registros_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas"
+            referencedColumns: ["id", "org_id"]
+          },
+          {
+            foreignKeyName: "proposta_portal_registros_proposta_id_org_id_fkey"
+            columns: ["proposta_id", "org_id"]
+            isOneToOne: false
+            referencedRelation: "propostas_resumo"
+            referencedColumns: ["id", "org_id"]
+          },
+        ]
+      }
       propostas_resumo: {
         Row: {
           atualizado_em: string | null
@@ -2902,6 +3004,15 @@ export type Database = {
         Args: { p_chave: string; p_codigo_compra: string; p_versao?: string }
         Returns: Json
       }
+      extensao_registrar: {
+        Args: {
+          p_chave: string
+          p_codigo_compra: string
+          p_itens: Json
+          p_versao?: string
+        }
+        Returns: Json
+      }
       importar_produtos: {
         Args: {
           p_linhas: Json
@@ -2981,6 +3092,15 @@ export type Database = {
       proposta_importar: {
         Args: { p_arquivo?: string; p_itens: Json; p_oportunidade: string }
         Returns: Json
+      }
+      proposta_item_selo: {
+        Args: {
+          p_marca: string
+          p_modelo: string
+          p_quantidade: number
+          p_valor: number
+        }
+        Returns: string
       }
       proposta_marcar: {
         Args: { p_pronta: boolean; p_proposta: string }

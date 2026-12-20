@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { criarServicoDaExtensao, lerChave, lerPedido, versaoMenor, VERSAO_MINIMA_DA_EXTENSAO } from "./servico";
+import { criarServicoDaExtensao, lerChave, lerPedido, MAXIMO_DE_ITENS_POR_REGISTRO, versaoMenor, VERSAO_MINIMA_DA_EXTENSAO } from "./servico";
 
 const CHAVE = `lsx_${"a".repeat(64)}`;
 const AMBIENTE: Record<string, string> = { SUPABASE_URL: "https://banco.exemplo/", SUPABASE_SERVICE_ROLE_KEY: "chave-do-servico" };
@@ -91,7 +91,112 @@ describe("lerPedido", () => {
   });
 });
 
+describe("lerPedido: registrar", () => {
+  const SELO = "0123456789abcdef0123456789abcdef";
+  const autorizacao = `Bearer ${CHAVE}`;
+  const base = { acao: "registrar", compra: "92665805001322026", versao: "0.4.0" };
+
+  it("lê o número, o selo e o sinal de cada item", () => {
+    const lido = lerPedido(
+      { ...base, itens: [{ numero: 1, selo: SELO, como: "gravado" }, { numero: 77, selo: SELO, como: "conferido" }, { numero: 3, selo: SELO, como: "mudou" }] },
+      autorizacao,
+    );
+    expect(lido).toEqual({
+      ok: true,
+      pedido: {
+        acao: "registrar",
+        chave: CHAVE,
+        compra: "92665805001322026",
+        versao: "0.4.0",
+        itens: [{ numero: 1, selo: SELO, como: "gravado" }, { numero: 77, selo: SELO, como: "conferido" }, { numero: 3, selo: SELO, como: "mudou" }],
+      },
+    });
+  });
+
+  it("descarta o que vier a mais no item: nenhum valor do portal segue adiante", () => {
+    const lido = lerPedido(
+      { ...base, sobra: "x", itens: [{ numero: 1, selo: SELO, como: "gravado", valor: "150,1234", marca: "MARCA", quantidade: 10, substituiu: "R$ 90,0000" }] },
+      autorizacao,
+    );
+    expect(lido.ok && lido.pedido).toEqual({ acao: "registrar", chave: CHAVE, compra: "92665805001322026", versao: "0.4.0", itens: [{ numero: 1, selo: SELO, como: "gravado" }] });
+    expect(JSON.stringify(lido)).not.toMatch(/150|MARCA|substituiu|sobra/);
+  });
+
+  it("pede a chave no cabeçalho", () => {
+    expect(lerPedido({ ...base, itens: [{ numero: 1, selo: SELO, como: "gravado" }] }, null)).toMatchObject({ ok: false, status: 401 });
+  });
+
+  it("sem o código da compra não há onde registrar", () => {
+    for (const compra of [undefined, null, "abc", "9266580500132202", 92665805001322026]) {
+      expect(lerPedido({ ...base, compra, itens: [{ numero: 1, selo: SELO, como: "gravado" }] }, autorizacao)).toMatchObject({ ok: false, status: 400 });
+    }
+  });
+
+  it("recusa lista vazia, grande demais ou com item fora do formato", () => {
+    const bom = { numero: 1, selo: SELO, como: "gravado" };
+    const ruins: unknown[] = [
+      undefined,
+      [],
+      "itens",
+      { 0: bom },
+      Array.from({ length: MAXIMO_DE_ITENS_POR_REGISTRO + 1 }, (_, i) => ({ ...bom, numero: i + 1 })),
+      [bom, null],
+      [bom, "1"],
+      [{ ...bom, numero: "1" }],
+      [{ ...bom, numero: 1.5 }],
+      [{ ...bom, numero: 0 }],
+      [{ ...bom, numero: -3 }],
+      [{ ...bom, numero: 1_000_000 }],
+      [{ ...bom, selo: "XYZ" }],
+      [{ ...bom, selo: SELO.toUpperCase() }],
+      [{ ...bom, selo: undefined }],
+      [{ ...bom, como: "apagado" }],
+      [{ ...bom, como: undefined }],
+    ];
+    for (const itens of ruins) {
+      expect(lerPedido({ ...base, itens }, autorizacao), JSON.stringify(itens)?.slice(0, 80)).toMatchObject({ ok: false, status: 400 });
+    }
+    const cheio = Array.from({ length: MAXIMO_DE_ITENS_POR_REGISTRO }, (_, i) => ({ ...bom, numero: i + 1 }));
+    expect(lerPedido({ ...base, itens: cheio }, autorizacao).ok).toBe(true);
+  });
+});
+
 describe("serviço da extensão", () => {
+  it("registrar manda a chave, a compra e só número, selo e sinal de cada item", async () => {
+    const SELO = "0123456789abcdef0123456789abcdef";
+    const { atender, chamadas } = montar({ ok: true, situacao: "registrado", gravados: 2, repetidos: 0, ignorados: 0 });
+    const resposta = await atender(
+      pedido(
+        { acao: "registrar", compra: "92665805001322026", versao: "0.4.0", itens: [{ numero: 1, selo: SELO, como: "gravado", valor: 150.1234 }, { numero: 2, selo: SELO, como: "mudou" }] },
+        { Authorization: `Bearer ${CHAVE}` },
+      ),
+    );
+    expect(await resposta.json()).toEqual({ ok: true, situacao: "registrado", gravados: 2, repetidos: 0, ignorados: 0 });
+    expect(chamadas).toEqual([
+      {
+        url: "https://banco.exemplo/rest/v1/rpc/extensao_registrar",
+        corpo: {
+          p_chave: CHAVE,
+          p_codigo_compra: "92665805001322026",
+          p_itens: [{ numero: 1, selo: SELO, como: "gravado" }, { numero: 2, selo: SELO, como: "mudou" }],
+          p_versao: "0.4.0",
+        },
+        autorizacao: "Bearer chave-do-servico",
+      },
+    ]);
+  });
+
+  it("registrar com 100 itens cabe no tamanho do pedido; fora do formato não chega ao banco", async () => {
+    const SELO = "0123456789abcdef0123456789abcdef";
+    const { atender, chamadas } = montar({ ok: true, situacao: "registrado", gravados: 100, repetidos: 0, ignorados: 0 });
+    const itens = Array.from({ length: 100 }, (_, i) => ({ numero: 999_900 + i, selo: SELO, como: "conferido" }));
+    expect((await atender(pedido({ acao: "registrar", compra: "92665805001322026", versao: "0.4.0", itens }, { Authorization: `Bearer ${CHAVE}` }))).status).toBe(200);
+    expect(chamadas).toHaveLength(1);
+    expect((await atender(pedido({ acao: "registrar", compra: "92665805001322026", versao: "0.4.0", itens: [] }, { Authorization: `Bearer ${CHAVE}` }))).status).toBe(400);
+    expect((await atender(pedido({ acao: "registrar", compra: "92665805001322026", versao: "0.4.0", itens }))).status).toBe(401);
+    expect(chamadas).toHaveLength(1);
+  });
+
   it("só aceita POST", async () => {
     const { atender, chamadas } = montar({});
     expect((await atender(pedido(null, {}, "GET"))).status).toBe(405);
@@ -107,7 +212,7 @@ describe("serviço da extensão", () => {
   it("recusa corpo que não é JSON e corpo grande demais", async () => {
     const { atender, chamadas } = montar({});
     expect((await atender(pedido("{acao"))).status).toBe(400);
-    expect((await atender(pedido({ acao: "ligar", codigo: "ABCDE-FGHJK", versao: "0.1.0", sobra: "x".repeat(3000) }))).status).toBe(413);
+    expect((await atender(pedido({ acao: "ligar", codigo: "ABCDE-FGHJK", versao: "0.1.0", sobra: "x".repeat(13_000) }))).status).toBe(413);
     expect(chamadas).toHaveLength(0);
   });
 

@@ -293,6 +293,15 @@ export function PainelDoCartao({
                   ) : (
                     <span className="text-muted-foreground">Ainda não preparada.</span>
                   )}
+                  {cartao.proposta?.noPortal ? (
+                    <span className="mt-0.5 block text-muted-foreground" data-testid="painel-proposta-no-portal">
+                      No portal, pela extensão: {cartao.proposta.noPortal.conferem} de {cartao.proposta.itens}{" "}
+                      {cartao.proposta.itens === 1 ? "item" : "itens"}
+                      {cartao.proposta.noPortal.comAviso > 0
+                        ? ` · ${cartao.proposta.noPortal.comAviso} ${cartao.proposta.noPortal.comAviso === 1 ? "pede" : "pedem"} atenção`
+                        : ""}
+                    </span>
+                  ) : null}
                 </p>
                 <Link href={`/quadro/${cartao.id}/proposta`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                   {cartao.proposta ? "Abrir proposta" : "Preparar proposta"}

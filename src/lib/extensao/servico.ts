@@ -1,14 +1,18 @@
 // Serviço da extensão do navegador (etapa 13.2). Plano e regras em docs/PROPOSTA-E-DISPUTA.md.
 //
 // Roda numa Edge Function do Supabase (supabase/functions/extensao). A extensão não fala com o
-// banco: ela chama este serviço, que confere o pedido e repassa a uma de três funções do banco,
+// banco: ela chama este serviço, que confere o pedido e repassa a uma de quatro funções do banco,
 // liberadas só para o serviço:
-//   - "ligar":    troca o código de uso único pela chave do navegador (extensao_ligar);
-//   - "proposta": a proposta da empresa para o pregão aberto no portal (extensao_proposta);
-//   - "desligar": apaga a chave deste navegador (extensao_desligar_pela_chave).
+//   - "ligar":     troca o código de uso único pela chave do navegador (extensao_ligar);
+//   - "proposta":  a proposta da empresa para o pregão aberto no portal (extensao_proposta);
+//   - "registrar": avisa quais itens a extensão gravou ou conferiu no portal (extensao_registrar);
+//   - "desligar":  apaga a chave deste navegador (extensao_desligar_pela_chave).
 //
 // A função é publicada sem exigir JWT: quem confere é o banco, pelo código ou pela chave.
-// Nada que venha do portal passa por aqui: só o código da compra, que está no endereço da tela.
+// Do portal, só passam por aqui o código da compra, que está no endereço da tela, e, em
+// "registrar", o número de cada item com o selo que o próprio site deu e um de três sinais
+// ("gravado", "conferido" ou "mudou"). Nenhum valor, quantidade, marca ou modelo lido do portal:
+// o pedido é remontado campo a campo, e o que vier a mais é descartado.
 //
 // Este arquivo não usa nada que só exista no Node nem no Deno: recebe o ambiente e o "fetch" de
 // quem chama, para rodar na Edge Function e nos testes.
@@ -16,16 +20,25 @@
 /** Versão mais antiga da extensão que este serviço ainda atende. */
 export const VERSAO_MINIMA_DA_EXTENSAO = "0.1.0";
 
-/** O pedido inteiro cabe com folga: código, nome do navegador e versão. */
-const TAMANHO_MAXIMO_DO_PEDIDO = 2_000;
+/** O maior pedido é o de "registrar" com 100 itens (uns 7 mil caracteres). */
+const TAMANHO_MAXIMO_DO_PEDIDO = 12_000;
+
+/** Quantos itens cabem num pedido de "registrar". O banco confere o mesmo teto. */
+export const MAXIMO_DE_ITENS_POR_REGISTRO = 100;
 
 const FORMATO_DA_VERSAO = /^[0-9]{1,4}(\.[0-9]{1,4}){1,3}$/;
 const FORMATO_DA_CHAVE = /^lsx_[0-9a-f]{64}$/;
 const FORMATO_DA_COMPRA = /^[0-9]{17}$/;
+const FORMATO_DO_SELO = /^[0-9a-f]{32}$/;
+const SINAIS = ["gravado", "conferido", "mudou"] as const;
+
+/** O que a extensão avisa de um item: o número, o selo que o site deu e o sinal. Mais nada. */
+export type ItemRegistrado = { numero: number; selo: string; como: (typeof SINAIS)[number] };
 
 export type Pedido =
   | { acao: "ligar"; codigo: string; nome: string; versao: string }
   | { acao: "proposta"; chave: string; compra: string | null; versao: string }
+  | { acao: "registrar"; chave: string; compra: string; itens: ItemRegistrado[]; versao: string }
   | { acao: "desligar"; chave: string; versao: string };
 
 export type PedidoLido = { ok: true; pedido: Pedido } | { ok: false; status: 400 | 401; erro: string };
@@ -53,6 +66,23 @@ export function versaoMenor(a: string, b: string): boolean {
   return false;
 }
 
+/** Lê os itens de "registrar". Um item fora do formato invalida o pedido inteiro. */
+function lerItensRegistrados(valor: unknown): ItemRegistrado[] | null {
+  if (!Array.isArray(valor) || valor.length < 1 || valor.length > MAXIMO_DE_ITENS_POR_REGISTRO) return null;
+  const itens: ItemRegistrado[] = [];
+  for (const bruto of valor) {
+    if (!bruto || typeof bruto !== "object" || Array.isArray(bruto)) return null;
+    const { numero, selo, como } = bruto as Record<string, unknown>;
+    if (typeof numero !== "number" || !Number.isInteger(numero) || numero < 1 || numero > 999_999) return null;
+    if (typeof selo !== "string" || !FORMATO_DO_SELO.test(selo)) return null;
+    const sinal = SINAIS.find((s) => s === como);
+    if (!sinal) return null;
+    // Remontado campo a campo: o que vier a mais no item não segue adiante.
+    itens.push({ numero, selo, como: sinal });
+  }
+  return itens;
+}
+
 /** Confere o formato do pedido. Não consulta nada. */
 export function lerPedido(corpo: unknown, autorizacao: string | null): PedidoLido {
   if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return { ok: false, status: 400, erro: "Pedido inválido." };
@@ -65,10 +95,16 @@ export function lerPedido(corpo: unknown, autorizacao: string | null): PedidoLid
     if (!codigo) return { ok: false, status: 400, erro: "Informe o código de ligação." };
     return { ok: true, pedido: { acao: "ligar", codigo, nome: texto(campos.nome, 200) ?? "", versao } };
   }
-  if (campos.acao === "proposta" || campos.acao === "desligar") {
+  if (campos.acao === "proposta" || campos.acao === "desligar" || campos.acao === "registrar") {
     const chave = lerChave(autorizacao);
     if (!chave) return { ok: false, status: 401, erro: "Navegador não ligado." };
     if (campos.acao === "desligar") return { ok: true, pedido: { acao: "desligar", chave, versao } };
+    if (campos.acao === "registrar") {
+      if (typeof campos.compra !== "string" || !FORMATO_DA_COMPRA.test(campos.compra)) return { ok: false, status: 400, erro: "Registro sem o código da compra." };
+      const itens = lerItensRegistrados(campos.itens);
+      if (!itens) return { ok: false, status: 400, erro: "Registro com itens fora do formato." };
+      return { ok: true, pedido: { acao: "registrar", chave, compra: campos.compra, itens, versao } };
+    }
     // Endereço sem o código da compra não é erro: o banco responde "sem_codigo".
     const compra = typeof campos.compra === "string" && FORMATO_DA_COMPRA.test(campos.compra) ? campos.compra : null;
     return { ok: true, pedido: { acao: "proposta", chave, compra, versao } };
@@ -131,6 +167,12 @@ export function criarServicoDaExtensao(ler: (nome: string) => string | undefined
       }
       if (pedido.acao === "desligar") {
         return responder(200, await banco("extensao_desligar_pela_chave", { p_chave: pedido.chave }));
+      }
+      if (pedido.acao === "registrar") {
+        return responder(
+          200,
+          await banco("extensao_registrar", { p_chave: pedido.chave, p_codigo_compra: pedido.compra, p_itens: pedido.itens, p_versao: pedido.versao }),
+        );
       }
       return responder(200, await banco("extensao_proposta", { p_chave: pedido.chave, p_codigo_compra: pedido.compra, p_versao: pedido.versao }));
     } catch (erro) {

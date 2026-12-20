@@ -7,7 +7,9 @@
 //     abre o item, digita os quatro campos, confere e clica em Salvar (13.3). Nunca exclui
 //     proposta, nunca salva item cujos campos não estejam iguais aos da proposta e não mexe
 //     em nada fora do item;
-//   - não manda ao site nada do que está na tela do portal.
+//   - avisa ao site quais itens gravou ou conferiu (número do item e um sinal), para o site
+//     mostrar "x de y no portal". Nenhum valor, quantidade, marca ou modelo lido do portal sai
+//     do navegador.
 import { SITE } from "./config.js";
 import { agirNaTela } from "./lib/agir-na-tela.js";
 import { assinaturaDoItem, camposADigitar, camposDiferentes, depoisDeSalvar, MOTIVOS, planejarItem, totalConfere } from "./lib/cadastrar.js";
@@ -25,6 +27,7 @@ import {
   valorParaDigitar,
 } from "./lib/formato.js";
 import { lerTelaDeProposta } from "./lib/ler-tela.js";
+import { contarNoSite, marcaDoSinal, oQueRegistrar, SINAIS_POR_PEDIDO } from "./lib/registro.js";
 import { chamarServico } from "./lib/servico.js";
 
 const VERSAO = chrome.runtime.getManifest().version;
@@ -81,7 +84,7 @@ function linkDoSite(caminho, texto) {
 
 function avisoSoLe() {
   return el("p", { class: "so-le", "data-testid": "so-le" }, [
-    "A extensão cadastra no portal só os itens da proposta que foi marcada como pronta no site. Ela nunca exclui proposta e não dá lances.",
+    "A extensão cadastra no portal só os itens da proposta que foi marcada como pronta no site. Ela nunca exclui proposta e não dá lances. Ao site, ela avisa só quais itens gravou ou conferiu, sem nenhum valor lido do portal.",
   ]);
 }
 
@@ -375,7 +378,7 @@ function resumoDaConferencia(resultado) {
         : null,
       naoReconhecidos > 0 ? p(`Não reconheci ${varios(naoReconhecidos, "cartão", "cartões")} desta página: confira à mão.`, "atencao") : null,
       resumo.conferem > 0 ? p("Com o item fechado no portal só dá para conferir o valor. Campo de item aberto é o que está digitado na tela, que pode ainda não estar salvo.", "discreto") : null,
-      p("A conferência é feita neste navegador. Nada da tela do portal é enviado ao Licita Saúde.", "discreto"),
+      p("A conferência é feita neste navegador. Nenhum valor da tela do portal é enviado ao Licita Saúde.", "discreto"),
     ].filter((no) => !!no),
   };
 }
@@ -450,6 +453,7 @@ async function conferir() {
     ultimaLeitura = lido;
     desenharCadastro();
     talvezComecar();
+    void enviarRegistros(alvo);
   }
 }
 
@@ -479,7 +483,17 @@ const cadastro = {
   pendentes: /** @type {Map<string, { motivo: string, detalhe: string }>} */ (new Map()),
   /** O que a extensão já cadastrou do pregão que está no painel (cópia do que fica guardado). */
   compra: "",
-  registros: /** @type {Record<string, import("./lib/cadastrar.js").Registro & { conferido?: boolean }>} */ ({}),
+  registros: /** @type {Record<string, import("./lib/registro.js").RegistroLocal>} */ ({}),
+};
+
+/** O aviso ao site do que foi cadastrado (entrega 3 da 13.3). */
+const noSite = {
+  enviando: false,
+  /** Depois de uma falha, só tenta de novo a partir deste instante. */
+  esperarAte: 0,
+  falhas: 0,
+  /** Itens que a leitura anterior viu como mudados no portal ("numero:selo"). */
+  mudancasVistas: /** @type {Set<string>} */ (new Set()),
 };
 
 const pausa = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
@@ -495,11 +509,61 @@ async function carregarRegistros(compra) {
   const guardado = await chrome.storage.local.get(nome);
   cadastro.compra = compra;
   cadastro.registros = guardado[nome] && typeof guardado[nome] === "object" ? guardado[nome] : {};
+  noSite.mudancasVistas = new Set();
+  noSite.esperarAte = 0;
+  noSite.falhas = 0;
 }
 
 async function anotarCadastro(compra, item, dados) {
   cadastro.registros = { ...cadastro.registros, [String(item.numero)]: { assinatura: assinaturaDoItem(item), em: new Date().toISOString(), ...dados } };
   await chrome.storage.local.set({ [`cadastro:${compra}`]: cadastro.registros });
+}
+
+/**
+ * Avisa ao site o que a extensão gravou ou conferiu no portal. Vai só o número do item, o selo
+ * que o site deu e o sinal; nenhum valor. Chamada depois de cada leitura da tela, com o
+ * cadastro parado, para não falar de um item no meio da gravação.
+ * @param {NonNullable<typeof conferindo>} alvo
+ */
+async function enviarRegistros(alvo) {
+  if (!ligacao || noSite.enviando || conferindo !== alvo || cadastro.fase !== "parado" || cadastro.compra !== alvo.compra) return;
+  if (Date.now() < noSite.esperarAte) return;
+  const linhas = planoDaPagina(alvo).map((linha) => ({ ...linha, registro: cadastro.registros[String(linha.item.numero)] }));
+  const { enviar, mudancasVistas } = oQueRegistrar(linhas, noSite.mudancasVistas);
+  noSite.mudancasVistas = mudancasVistas;
+  if (enviar.length === 0) return;
+
+  const lote = enviar.slice(0, SINAIS_POR_PEDIDO);
+  /** Os registros de que este lote fala: se um deles mudar no meio, a marca não é posta. */
+  const enviados = new Map(lote.map((sinal) => [String(sinal.numero), cadastro.registros[String(sinal.numero)]]));
+  noSite.enviando = true;
+  try {
+    const resposta = await chamarServico("registrar", { compra: alvo.compra, itens: lote }, { chave: ligacao.chave, versao: VERSAO });
+    if (!resposta.ok || resposta.situacao !== "registrado") {
+      // Sem conexão, serviço fora do ar ou proposta que saiu do lugar: tenta de novo mais tarde.
+      noSite.falhas += 1;
+      noSite.esperarAte = Date.now() + Math.min(30_000 * 2 ** (noSite.falhas - 1), 600_000);
+      return;
+    }
+    noSite.falhas = 0;
+    noSite.esperarAte = 0;
+    if (cadastro.compra !== alvo.compra) return;
+    const registros = { ...cadastro.registros };
+    let mudou = false;
+    for (const sinal of lote) {
+      const nome = String(sinal.numero);
+      if (registros[nome] && registros[nome] === enviados.get(nome)) {
+        registros[nome] = { ...registros[nome], noSite: marcaDoSinal(sinal) };
+        mudou = true;
+      }
+    }
+    if (!mudou) return;
+    cadastro.registros = registros;
+    await chrome.storage.local.set({ [`cadastro:${alvo.compra}`]: registros });
+    if (conferindo === alvo) desenharCadastro();
+  } finally {
+    noSite.enviando = false;
+  }
 }
 
 /** O que falta fazer com cada item da proposta, pela última leitura da tela. */
@@ -802,9 +866,17 @@ function desenharCadastro() {
       pendentes.length > 0 && el("li", { class: "ruim" }, [`${varios(pendentes.length, "item", "itens")} desta página não ${pendentes.length === 1 ? "foi cadastrado" : "foram cadastrados"}: termine à mão ou tente de novo`]),
       alterados.length > 0 && el("li", { class: "atencao" }, [`${varios(alterados.length, "item mudou", "itens mudaram")} no portal depois do cadastro`]),
     ].filter(Boolean);
+    const sabe = contarNoSite(linhas.map((linha) => ({ item: linha.item, registro: cadastro.registros[String(linha.item.numero)] })));
     nos.push(
       contas.length > 0 ? el("ul", { class: "contas" }, contas) : p("Nenhum item desta página para cadastrar agora.", "discreto"),
       pendentes.length > 0 ? botaoDoCadastro("Tentar de novo os pendentes", "tentar-pendentes", () => comecarJa(new Set(pendentes.map((linha) => linha.item.numero)))) : null,
+      sabe.sabidos + sabe.faltam > 0
+        ? el("p", { class: "discreto", "data-testid": "registro-no-site", "data-faltam": String(sabe.faltam) }, [
+            sabe.faltam === 0
+              ? `O site já registrou ${varios(sabe.sabidos, "item cadastrado", "itens cadastrados")} por este navegador (só o número do item, sem valores).`
+              : `Falta avisar o site de ${varios(sabe.faltam, "item cadastrado", "itens cadastrados")}. A extensão tenta de novo sozinha.`,
+          ])
+        : null,
     );
   }
   quadro.setAttribute("data-estado", estado);

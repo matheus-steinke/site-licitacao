@@ -1,5 +1,6 @@
 // Compara a proposta do site com o que a tela de proposta do portal mostra (lido por
-// ler-tela.js). Roda no painel da extensão: nada do que veio do portal sai do navegador.
+// ler-tela.js). Roda no painel da extensão: nenhum valor que veio do portal sai do navegador
+// (ao site vai só o sinal de lib/registro.js: número do item e "gravado", "conferido" ou "mudou").
 
 /**
  * Número escrito à brasileira ("1.234,5000", "R$ 89,99", "120") vira número.

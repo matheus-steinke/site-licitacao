@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); falta a entrega 2 (declarações e passar as páginas) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -992,6 +992,31 @@ decisões técnicas.
     (`privado.claude_espera_para_juntar()`); o agendador chama o robô, só para os envios,
     enquanto há alerta nessa espera. Migration `20261220002452_envio_ao_claude_com_contexto`;
     Edge Function `monitorar` versão 8.
+176. **Registro no site do cadastro no portal, extensão 0.4.0 (13.3, entrega 3,
+    20/12/2026).** Parte do plano aprovado em 16/12 ("o site registra quem cadastrou, quando
+    e quais itens, e a contagem x de y no portal").
+    - **Selo em vez de valor.** `proposta_item_selo` resume quantidade, valor, marca e modelo
+      do item (md5). `extensao_proposta` entrega o selo de cada item; a extensão devolve
+      número, selo e sinal (`gravado`, `conferido`, `mudou`). Assim o site sabe a que
+      conteúdo o aviso se refere sem receber nada lido do portal, e uma mudança posterior
+      no site invalida o aviso sozinha (o selo deixa de bater).
+    - **O sinal `mudou`** (o salvo no portal deixou de ser o da proposta) vai um passo além
+      do texto aprovado ("só item n confere") e está registrado como tal em
+      `PROPOSTA-E-DISPUTA.md`. Só vale o que está salvo no portal, visto em duas leituras
+      seguidas.
+    - **Registro só de acréscimo.** `proposta_portal_registros` (RLS: membro lê; ninguém
+      grava pela API) e a função `extensao_registrar` (só `service_role`), que confere a
+      chave, acha a proposta pelo código da compra e ignora item que não entra nela. A visão
+      `proposta_no_portal` (security_invoker) dá a situação pelo último aviso de cada item.
+    - **O serviço remonta o pedido.** A ação `registrar` de `servico.ts` copia só número,
+      selo e sinal de cada item; qualquer outro campo é descartado antes do banco. O teto do
+      pedido subiu de 2.000 para 12.000 caracteres (100 itens).
+    - **A extensão marca o que o site aceitou** na anotação do navegador (`noSite`), envia
+      só com o cadastro parado e espera antes de tentar de novo quando o serviço falha.
+    - **A tela diz o fato e a hora**, não o estado do portal: `src/lib/proposta/portal.ts`
+      resume "x de y" e separa o que pede atenção.
+    - Migration `20261220045139_registro_do_cadastro_no_portal`; Edge Function `extensao`
+      versão 2 (publicada como um arquivo só, montado com esbuild, como a `monitorar`).
 
 ## Medição da nota por segmento (15/12/2026)
 

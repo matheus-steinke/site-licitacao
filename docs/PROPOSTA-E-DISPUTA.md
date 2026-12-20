@@ -478,7 +478,7 @@ projeto no mesmo dia, que mudam o que estava aprovado:
 |---|---|---|
 | 1 | Preencher e salvar sozinha os itens da página aberta, com as conferências e o resumo (o termo a pessoa aceita à mão) | Pronta em 16/12/2026 (versão 0.3.0), testada com a imitação da tela. **Falta o teste num pregão real** |
 | 2 | Marcar o Termo de Aceitação e as declarações de desempate pelo padrão de Configurações, e passar as páginas sozinha | A fazer |
-| 3 | Registro no site de quem cadastrou, quando e quais itens, e a contagem "x de y no portal" | A fazer |
+| 3 | Registro no site de quem cadastrou, quando e quais itens, e a contagem "x de y no portal" | Pronta em 20/12/2026 (versão 0.4.0), testada com a imitação da tela e do serviço. **Não foi vista no portal real** (depende do teste da entrega 1) |
 
 **O que foi mostrado ao dono do projeto antes de aprovar (termos).** A IN 73/2022 não cita
 robôs nem extensões e põe na empresa a responsabilidade por tudo o que é feito em seu nome; o
@@ -497,6 +497,77 @@ gravação divergente (para tudo), Continuar, mudança à mão no portal (não r
 de novo", e a conferência de que nunca clicou na lixeira nem tocou em item fora da proposta.
 **Nada disso foi visto no portal real**: a forma de digitar e as frases que a extensão
 procura ("Valor total", "Operação realizada com sucesso") vêm do mapa das telas.
+
+### Entrega 3: o registro no site (20/12/2026, versão 0.4.0)
+
+**O que sai do navegador.** Para cada item que a extensão cadastrou, um aviso com três
+coisas: o número do item, o **selo** e um **sinal**. Nenhum valor, quantidade, marca ou
+modelo lido do portal.
+
+- O **selo** é um resumo (md5) do que o item da proposta leva ao portal (quantidade, valor,
+  marca e modelo), calculado pelo site (`proposta_item_selo`) e entregue à extensão junto
+  com a proposta. A extensão só o devolve. Serve para o site saber a qual conteúdo da
+  proposta o aviso se refere: se o item mudar no site depois, o selo muda e o aviso antigo
+  deixa de valer.
+- O **sinal** é uma de três palavras: `gravado` (a extensão digitou e salvou), `conferido`
+  (o item já estava, ou voltou a estar, igual à proposta) e `mudou` (o que está **salvo** no
+  portal deixou de ser o da proposta depois do cadastro: valor salvo diferente, ou a
+  proposta do item excluída no portal). O que alguém digitou e não salvou não conta. O
+  `mudou` só é enviado quando duas leituras seguidas da tela viram a mudança.
+
+O plano aprovado dizia "só 'item n confere', sem valores". O sinal `mudou` é o complemento
+disso ("o item n deixou de conferir"), também sem valor; fica registrado aqui porque vai um
+passo além do texto aprovado.
+
+**Quando a extensão avisa.** Depois de cada leitura da tela, com o cadastro parado (nunca
+no meio da gravação de um item), ela manda de uma vez os itens que têm novidade (até 100
+por pedido). O que o site já aceitou fica marcado na anotação do navegador
+(`cadastro:<compra>`, campo `noSite`) e não é enviado de novo, nem depois de reabrir o
+painel. Se o serviço não responde, ela espera (30 segundos, dobrando até 10 minutos) e
+tenta de novo sozinha; o painel mostra "Falta avisar o site de n itens".
+
+**O que o site guarda.** Uma linha por aviso em `proposta_portal_registros`: proposta,
+número do item, sinal, selo, a pessoa que ligou aquele navegador (com o nome copiado, para o
+registro sobreviver à saída dela), o navegador e a hora. A tabela não tem coluna para valor.
+O cliente só lê; quem grava é a função `extensao_registrar`, chamada só pelo serviço, que
+aceita apenas itens que **entram** na proposta daquela empresa para aquele pregão. Aviso
+repetido (mesmo sinal, mesmo selo, mesma pessoa) não vira linha nova; o registro de uma
+proposta para em 5.000 linhas.
+
+**O que o site mostra.** A visão `proposta_no_portal` pega o último aviso de cada item e
+compara o selo dele com o da proposta de hoje:
+
+| Situação | Quando | O que a tela diz |
+|---|---|---|
+| `confere` | Último aviso é `gravado` ou `conferido` e o item não mudou no site depois | "No portal: gravado (ou conferido) em dia e hora (pessoa)" |
+| `proposta_mudou` | O item mudou no site depois do aviso | "Mudou aqui depois do cadastro no portal": falta levar de novo |
+| `mudou_no_portal` | Último aviso é `mudou` | "Mudou no portal (visto em dia e hora)": conferir no portal |
+| `fora` | O item deixou de entrar na proposta | Sem marca |
+
+Na página da proposta há o bloco "No portal, pela extensão": "x de y itens da proposta
+gravados ou conferidos no Compras.gov.br", o último registro (hora e pessoa) e a lista do
+que pede atenção. O painel do cartão, no Quadro, mostra "No portal, pela extensão: x de y
+itens". O bloco aparece quando há algum aviso, ou quando a proposta está pronta e o pregão
+é do Compras.gov.br.
+
+**Limite que a tela declara.** O site sabe o que a extensão viu com a tela do portal
+aberta. Alteração feita direto no portal depois disso só chega ao site quando a extensão
+abrir aquela tela de novo (e só para os itens da página à vista). Por isso o texto diz
+"gravado em tal hora", nunca "está no portal", e termina com "antes da disputa, confira no
+portal".
+
+**Como foi testada.** Banco: `supabase/tests/rls_o_registro_no_portal.sql` (quem pode
+avisar, item fora da proposta, aviso repetido, quem lê, as quatro situações, o registro de
+quem saiu da empresa). Serviço: `src/lib/extensao/servico.test.ts` (o pedido é remontado
+campo a campo: o que vier a mais no item é descartado). Extensão:
+`src/lib/extensao/registro.test.ts`. A extensão inteira rodou num Chromium de teste, com o
+portal e o serviço imitados: serviço fora do ar na primeira tentativa (o painel avisa e
+tenta de novo), um pedido só com os itens gravados e o conferido, nada reenviado depois,
+`mudou` quando o valor salvo é trocado à mão, `gravado` de novo depois de "Gravar de novo",
+nada enviado quando alguém digita e não salva, e a conferência de que nenhum valor, marca
+ou modelo aparece nos avisos. A tela da proposta foi vista no navegador com avisos de
+mentira (notebook e celular). **Nada disso foi visto no portal real**, e o bloco do Quadro
+não foi aberto no navegador.
 
 ## Regras que valem para a etapa toda
 

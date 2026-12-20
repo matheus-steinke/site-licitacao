@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ProdutoDaProposta } from "@/lib/dados/proposta";
-import { formatarMoeda } from "@/lib/formato";
+import { formatarDataHora, formatarMoeda } from "@/lib/formato";
 import { precoParaCampo } from "@/lib/formato-cliente";
 import {
   lerQuantidade,
@@ -17,6 +17,7 @@ import {
   type ItemDaProposta,
   type ValorLido,
 } from "@/lib/proposta/conferir";
+import type { RegistroNoPortal } from "@/lib/proposta/portal";
 import { cn } from "@/lib/utils";
 
 /** Os campos que a pessoa altera na ficha. */
@@ -136,6 +137,7 @@ export function FichaDoItem({
   lote,
   produto,
   conferencias,
+  noPortal,
   somenteLeitura,
   salvando,
   aoSalvar,
@@ -148,6 +150,8 @@ export function FichaDoItem({
   lote: string | null;
   produto: ProdutoDaProposta | undefined;
   conferencias: Conferencia[];
+  /** O último aviso da extensão sobre este item no portal, se houver. */
+  noPortal?: RegistroNoPortal;
   somenteLeitura: boolean;
   salvando: boolean;
   aoSalvar: (campos: CamposDoItem) => void;
@@ -193,6 +197,24 @@ export function FichaDoItem({
         {item.nivel === "verificar" ? <Badge variant="outline">A verificar</Badge> : null}
         {ROTULO_DA_ORIGEM[item.origem] ? <Badge variant="outline">{ROTULO_DA_ORIGEM[item.origem]}</Badge> : null}
         {item.exclusivoMeEpp ? <Badge variant="outline">Exclusivo ME/EPP</Badge> : null}
+        {item.entra && noPortal ? (
+          <Badge
+            variant={noPortal.situacao === "confere" ? "secondary" : "outline"}
+            className={cn(
+              // O texto traz data e nome: no celular precisa quebrar de linha.
+              "h-auto max-w-full shrink text-left whitespace-normal",
+              noPortal.situacao !== "confere" && "border-amber-500 text-amber-800 dark:text-amber-300",
+            )}
+            data-testid={`${base}-no-portal`}
+            data-situacao={noPortal.situacao}
+          >
+            {noPortal.situacao === "confere"
+              ? `No portal: ${noPortal.como === "conferido" ? "conferido" : "gravado"} em ${formatarDataHora(noPortal.em)}${noPortal.pessoa ? ` (${noPortal.pessoa})` : ""}`
+              : noPortal.situacao === "proposta_mudou"
+                ? "Mudou aqui depois do cadastro no portal"
+                : `Mudou no portal (visto em ${formatarDataHora(noPortal.em)})`}
+          </Badge>
+        ) : null}
         <span className="ml-auto flex items-center gap-2">
           {salvando ? <span className="text-xs text-muted-foreground">Salvando…</span> : null}
           {somenteLeitura ? null : (

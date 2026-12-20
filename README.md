@@ -22,7 +22,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 10 | Leitura do edital para os alertas de amostra, comodato e visita técnica | Pronta |
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
-| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e concluiu que o portal não tem robô oficial de lances (sem campo de valor final mínimo nem lance automático): os lances são da pessoa, e lance automático só por robô próprio, com plano próprio. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026 e construída: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão (versão 0.2.0), que reconhece o pregão aberto, mostra a proposta e confere item a item com a tela do portal, só lendo; testada num pregão real em 16/12/2026. Parte 13.3 aprovada em 16/12/2026: a extensão (versão 0.3.0) cadastra e salva os itens no portal quando a proposta está marcada como pronta; entrega 1 pronta, falta o teste num pregão real |
+| 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e concluiu que o portal não tem robô oficial de lances (sem campo de valor final mínimo nem lance automático): os lances são da pessoa, e lance automático só por robô próprio, com plano próprio. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026 e construída: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão (versão 0.2.0), que reconhece o pregão aberto, mostra a proposta e confere item a item com a tela do portal, só lendo; testada num pregão real em 16/12/2026. Parte 13.3 aprovada em 16/12/2026: a extensão cadastra e salva os itens no portal quando a proposta está marcada como pronta (entrega 1, versão 0.3.0; falta o teste num pregão real) e avisa o site do que cadastrou, que mostra "x de y itens no portal", quem e quando (entrega 3, versão 0.4.0, de 20/12/2026); falta a entrega 2 (declarações e passar as páginas) |
 | 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | Pronta para Urologia: a regra fica no segmento (Admin > Segmentos), as Oportunidades "só pelo segmento" passam a depender da nota e o detalhe explica cada ponto: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
 
 ## Stack
@@ -791,6 +791,16 @@ digita, confere e salva. Nunca exclui proposta e não dá lances. Plano e regras
    avisa. Não mexa na tela do portal enquanto ela cadastra. O portal mostra 10 itens por
    página: passe a página e ela continua.
 
+7. **Registro no site.** Depois de cadastrar, a extensão avisa o Licita Saúde de quais itens
+   gravou ou conferiu. Vai só o número do item e um sinal ("gravado", "conferido" ou
+   "mudou"); nenhum valor lido do portal. Na página da proposta aparece o bloco "No portal,
+   pela extensão": "x de y itens gravados ou conferidos", o último registro (hora e pessoa)
+   e, em cada item, a marca com a situação. O cartão do Quadro mostra a mesma contagem. Se
+   o item for alterado no site depois, a marca vira "Mudou aqui depois do cadastro no
+   portal" (falta levar de novo); se a extensão vir que o valor salvo no portal foi
+   trocado, vira "Mudou no portal". O site mostra o que a extensão viu com a tela do portal
+   aberta: antes da disputa, confira no portal.
+
 A proposta do site é a oficial: valor que já estava no portal é substituído, e o painel
 mostra o que trocou. Depois de cadastrado, o item não é regravado sozinho; se alguém mudar
 no portal, o painel mostra e oferece "Gravar de novo".
@@ -818,11 +828,14 @@ de quem autorizou e quando. A extensão só vai usar esse padrão quando passar 
 - **A tela "Cadastrar proposta"** do portal, para ler os itens à vista (número, situação,
   valor salvo e os campos do item aberto), conferir com a proposta e, com a proposta pronta,
   preencher e salvar os itens. A leitura fica no navegador.
-- **O serviço do Licita Saúde**, para ligar o navegador e buscar a proposta. Só o código do
-  pregão (que está no endereço) é enviado; nada do que aparece na tela do portal vai para o
-  site. O valor final mínimo não é enviado à extensão.
-- **O armazenamento do próprio navegador**, onde fica a chave daquela ligação. No banco fica
-  só o resumo (sha256) da chave.
+- **O serviço do Licita Saúde**, para ligar o navegador, buscar a proposta e avisar o que
+  foi cadastrado. Do portal, vão só o código do pregão (que está no endereço) e, para cada
+  item que a extensão cadastrou, o número do item e um sinal ("gravado", "conferido" ou
+  "mudou"), junto com o selo que o próprio site deu ao item. Nenhum valor, quantidade, marca
+  ou modelo que aparece na tela do portal vai para o site. O valor final mínimo não é
+  enviado à extensão.
+- **O armazenamento do próprio navegador**, onde ficam a chave daquela ligação e a anotação
+  do que a extensão cadastrou em cada pregão. No banco fica só o resumo (sha256) da chave.
 
 ### Para quem mantém
 
@@ -831,16 +844,20 @@ de quem autorizou e quando. A extensão só vai usar esse padrão quando passar 
   `lib/formato.js` e `config.js` (endereços do serviço e do site); `lib/ler-tela.js` (lê os
   cartões de item; é injetada na página e por isso não usa nada de fora dela),
   `lib/comparar.js` (a conferência), `lib/agir-na-tela.js` (a única que escreve na página:
-  abrir, preencher, salvar e desfazer um item) e `lib/cadastrar.js` (decide o que fazer e
-  confere). Os testes ficam em `src/lib/extensao/`: `extensao.test.ts`, `tela.test.ts` e
-  `cadastrar.test.ts`, os dois últimos em cima de `imitacao-do-portal.ts`.
+  abrir, preencher, salvar e desfazer um item), `lib/cadastrar.js` (decide o que fazer e
+  confere) e `lib/registro.js` (decide o que avisar ao site). Os testes ficam em
+  `src/lib/extensao/`: `extensao.test.ts`, `tela.test.ts`, `cadastrar.test.ts` (os dois
+  últimos em cima de `imitacao-do-portal.ts`) e `registro.test.ts`.
 - **Se a tela do portal mudar:** os seletores e as frases que a leitura procura estão no alto
   de `lib/ler-tela.js`; atualize também a imitação e [`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md).
 - **Serviço:** Edge Function `extensao`
   ([`supabase/functions/extensao/`](supabase/functions/extensao/index.ts)), com a lógica em
   [`src/lib/extensao/servico.ts`](src/lib/extensao/servico.ts). Ela repassa o pedido às
-  funções do banco `extensao_ligar`, `extensao_proposta` e `extensao_desligar_pela_chave`,
-  liberadas só para o serviço. Depois de mudar o serviço, publique de novo:
+  funções do banco `extensao_ligar`, `extensao_proposta`, `extensao_registrar` e
+  `extensao_desligar_pela_chave`, liberadas só para o serviço. Em "registrar" o serviço
+  remonta cada item só com número, selo e sinal; o que vier a mais é descartado. O registro
+  fica em `proposta_portal_registros` e a situação de cada item na visão
+  `proposta_no_portal`. Depois de mudar o serviço, publique de novo:
   `supabase functions deploy extensao --no-verify-jwt` (quem confere o acesso é o banco, pelo
   código ou pela chave do navegador; por isso não usa JWT). Não há segredo a configurar.
 - **Empacotar:** `pnpm build` (ou `pnpm extensao:empacotar`) gera
