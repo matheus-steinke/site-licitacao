@@ -159,8 +159,59 @@ describe("montarTexto", () => {
     expect(texto.length).toBeLessThan(3500);
   });
 
+  // O caso do PE 88/2026 (18/12): a convocação do sistema, com o prazo, e cinco minutos depois a
+  // cobrança do pregoeiro. A sessão da cobrança precisa receber a convocação.
+  it("leva como contexto as mensagens urgentes anteriores do mesmo pregão, separadas da nova", () => {
+    const convocacao = {
+      ...bruto().mensagens[0],
+      id: 5,
+      enviada_em: "2026-12-14T16:02:28+00:00",
+      tipo_remetente: 0,
+      item: "77",
+      texto: "Sr. Fornecedor, você foi convocado para enviar anexos para o item 77. Prazo para encerrar o envio: 15:05:00. Responsável: CPF 123.456.789-09.",
+      motivos: ["dirigida", "cita_cnpj"],
+      prazo_em: "2026-12-14T18:05:00+00:00",
+      prazo_trecho: "Prazo para encerrar o envio: 15:05:00",
+    };
+    const pedido = { ...bruto().mensagens[0], id: 4, enviada_em: "2026-12-14T16:02:12+00:00", item: "77", texto: "Solicito a proposta adequada.", prazo_tipo: null, prazo_em: null, prazo_trecho: null };
+    const cobranca = { ...bruto().mensagens[0], id: 7, item: "77", texto: "Fico no aguardo o mais breve possível.", motivos: ["dirigida"], prazo_tipo: null, prazo_em: null, prazo_trecho: null };
+    const e = envio({ mensagens: [cobranca], contexto: [pedido, convocacao] });
+    expect(e.contexto.map((m) => m.id)).toEqual([4, 5]);
+    const texto = montarTexto(e, null, AGORA);
+    const nova = texto.indexOf("MENSAGEM NOVA (é ela que pede a resposta agora):");
+    const contexto = texto.indexOf("CONTEXTO: as 2 mensagens urgentes anteriores deste pregão nas últimas 24 horas, já enviadas antes a esta tarefa");
+    expect(nova).toBeGreaterThan(0);
+    expect(contexto).toBeGreaterThan(nova);
+    expect(texto.indexOf("Fico no aguardo")).toBeGreaterThan(nova);
+    expect(texto.indexOf("Fico no aguardo")).toBeLessThan(contexto);
+    expect(texto).toContain("Anterior 1 de 2 · Pregoeiro · 14/12/2026 às 13:02 · Item 77");
+    expect(texto).toContain("Anterior 2 de 2 · Sistema · 14/12/2026 às 13:02 · Item 77");
+    expect(texto.indexOf("você foi convocado para enviar anexos")).toBeGreaterThan(contexto);
+    expect(texto).toContain('Prazo lido na mensagem: hoje às 15:05 (trecho: "Prazo para encerrar o envio: 15:05:00"). Confira na mensagem.');
+    // Os mesmos cuidados valem para o contexto.
+    expect(texto).toContain("CPF [CPF omitido]");
+    expect(texto).not.toContain("123.456.789-09");
+  });
+
+  it("uma mensagem de contexto só; a de contexto comprida é cortada mais curta; a nova não se repete no contexto", () => {
+    const antiga = { ...bruto().mensagens[0], id: 3, texto: "b".repeat(4000), prazo_tipo: null, prazo_em: null, prazo_trecho: null };
+    const e = envio({ contexto: [antiga, bruto().mensagens[0], "lixo"] });
+    expect(e.contexto.map((m) => m.id)).toEqual([3]);
+    const texto = montarTexto(e, null, AGORA);
+    expect(texto).toContain("CONTEXTO: a mensagem urgente anterior deste pregão nas últimas 24 horas, já enviada antes a esta tarefa");
+    expect(texto).toContain("Anterior 1 de 1 · ");
+    expect(texto).toContain(`${"b".repeat(1500)} […cortada; a mensagem inteira está no chat]`);
+    expect(texto).not.toContain("b".repeat(1501));
+  });
+
+  it("sem contexto o texto fica como era: não fala em mensagem nova nem em contexto", () => {
+    const texto = montarTexto(envio(), null, AGORA);
+    expect(envio().contexto).toEqual([]);
+    expect(texto).not.toMatch(/MENSAGE(M|NS) NOVA|CONTEXTO|Anterior \d/);
+  });
+
   it("o teste diz que é teste e não leva nada de pregão", () => {
-    const texto = montarTexto(envio({ tipo: "teste", licitacao: null, mensagens: [] }), "https://licita.exemplo", AGORA);
+    const texto = montarTexto(envio({ tipo: "teste", licitacao: null, mensagens: [], contexto: [bruto().mensagens[0]] }), "https://licita.exemplo", AGORA);
     expect(texto).toContain("Teste do Licita Saúde");
     expect(texto).toContain("não traz mensagem de nenhum pregão");
     expect(texto).not.toContain("Licitação");

@@ -257,6 +257,7 @@ export type Database = {
         Row: {
           compra_id: string | null
           concluido_em: string | null
+          contexto: number[]
           criado_em: string
           erro: string | null
           id: number
@@ -273,6 +274,7 @@ export type Database = {
         Insert: {
           compra_id?: string | null
           concluido_em?: string | null
+          contexto?: number[]
           criado_em?: string
           erro?: string | null
           id?: never
@@ -289,6 +291,7 @@ export type Database = {
         Update: {
           compra_id?: string | null
           concluido_em?: string | null
+          contexto?: number[]
           criado_em?: string
           erro?: string | null
           id?: never

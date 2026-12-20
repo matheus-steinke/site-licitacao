@@ -348,7 +348,7 @@ funcionando.
 | `chat_alertas_lista` (view) | O alerta com a mensagem e a licitação, para o sino. Só mostra o que está no quadro |
 | `claude_tarefas` | A tarefa do Claude de cada empresa: endereço de disparo, ligada ou não, desde quando |
 | `privado.claude_chaves` | A chave de disparo de cada tarefa. Nenhum papel da API lê (nem a chave de serviço) |
-| `claude_envios` | Um registro por disparo (alerta ou teste): licitação, mensagens, motivos, situação, tentativas, link da sessão, erro |
+| `claude_envios` | Um registro por disparo (alerta ou teste): licitação, mensagens, mensagens que foram como contexto, motivos, situação, tentativas, link da sessão, erro |
 | `monitoramento_consumo` | Licitações que contaram no limite mensal de cada empresa |
 | `serpro_consumo` | Consultas feitas ao Serpro, por licitação e mês de apuração |
 | `monitoramento_situacao` (view) | Cada cartão do quadro com a situação do monitoramento |
@@ -549,7 +549,9 @@ o dono do projeto escolheu esse caminho e assumiu a responsabilidade, com estas 
 todas construídas:
 
 - Vai **só a mensagem do alerta** (até 5 por envio, cada uma cortada em 2.500 caracteres),
-  nunca o chat inteiro.
+  nunca o chat inteiro. Desde 20/12/2026 vão junto, como contexto, as mensagens urgentes da
+  mesma licitação que já tinham sido enviadas à tarefa nas últimas 24 horas (até 8, cada uma
+  cortada em 1.500 caracteres). Veja "Contexto e espera para juntar", abaixo.
 - **CPF nunca vai:** o texto passa por uma máscara antes de sair (CPF com pontuação sempre;
   11 dígitos seguidos, quando vêm depois da palavra "CPF"). O CPF do destinatário já não era
   guardado.
@@ -569,7 +571,8 @@ todas construídas:
 2. A cada rodada, depois de gravar os alertas, o robô pede a fila ao banco
    (`claude_envios_pendentes`). Entram os alertas **urgentes**, ainda não vistos, criados
    depois de a tarefa ser ligada, de mensagens com até 24 horas. Os alertas da mesma licitação
-   viram um envio só. Um alerta nunca entra em dois envios.
+   viram um envio só. Um alerta nunca entra em dois envios. A licitação só vira envio quando o
+   alerta mais antigo à espera tem 45 segundos; o que chegou nesse meio-tempo vai junto.
 3. O robô monta o texto (empresa, licitação, órgão, link do portal, link do chat no site,
    mensagem, motivo, prazo lido com o trecho e "confira na mensagem") e chama o endereço da
    tarefa. A resposta traz o link da sessão, que aparece no alerta do sino, na mensagem do
@@ -586,6 +589,40 @@ todas construídas:
 
 O sino mostra, embaixo das preferências, se a tarefa está ligada, desligada ou não
 configurada. Só os alertas urgentes disparam; os importantes ficam no sino.
+
+**Contexto e espera para juntar (20/12/2026).** No PE 88/2026, em 18/12, o chat trouxe o
+pedido do pregoeiro às 11:02:12, a convocação do sistema com o prazo (15:05) às 11:02:28 e,
+às 11:07, a cobrança "fico no aguardo". Cada mensagem abriu uma sessão do Claude só com o seu
+texto: a sessão da cobrança não tinha o pedido nem o prazo, e respondeu que "o pedido original
+não veio no alerta". O site tinha enviado a convocação, mas em outra sessão. O dono do projeto
+aprovou duas mudanças:
+
+- **Contexto.** Cada envio guarda em `claude_envios.contexto` e manda, depois das mensagens
+  novas, as mensagens urgentes da mesma licitação e da mesma empresa que estavam em envio
+  **aceito** pela tarefa, das últimas 24 horas, as 8 mais recentes. Mensagem de envio que
+  falhou ou parou no limite não entra, nem mensagem que não era alerta urgente. No texto, as
+  novas vêm sob "MENSAGEM NOVA (é ela que pede a resposta agora)" e as anteriores sob
+  "CONTEXTO", como "Anterior 1 de N", da mais antiga para a mais recente, com o prazo lido e a
+  mesma máscara de CPF. Sem contexto, o texto é o de antes.
+- **Espera de 45 segundos** (`privado.claude_espera_para_juntar()`). O disparo sai quando o
+  alerta urgente mais antigo à espera completa 45 segundos; as mensagens que chegam em
+  sequência vão na mesma sessão. Enquanto há alerta nessa espera, o agendador chama o robô só
+  para os envios (sem consulta ao Serpro), para o disparo não depender da rodada seguinte. O
+  aviso no sino e o som não esperam.
+- **Na tarefa do Claude,** a instrução precisa de uma frase a mais, que o dono do projeto cola
+  na tela da tarefa (o site não altera a tarefa): a resposta é para a mensagem nova, e o pedido
+  original, a convocação e os prazos podem estar no bloco "CONTEXTO". O texto do disparo já
+  diz isso por si; a frase reforça.
+- **Limite que continua:** a sessão não vê o resto do chat. Se o pedido original não era um
+  alerta urgente da empresa (por exemplo, uma mensagem geral do pregoeiro), ele não vai.
+- **O que foi testado:** `claude.test.ts` (o caso do PE 88/2026, corte, máscara, texto sem
+  contexto igual ao de antes) e `rls_h_tarefa_do_claude.sql` (espera, mensagens em sequência no
+  mesmo envio, contexto só do que foi aceito, da mesma empresa, das últimas 24 horas, no máximo
+  8, sem repetir a mensagem nova; o agendador chama o robô durante a espera). Migration
+  aplicada em produção e Edge Function `monitorar` versão 8 publicada, idêntica ao pacote
+  local; a função publicada respondeu a uma chamada com passe inválido. **Ainda não testado:**
+  um disparo de verdade com contexto. Acontece no próximo alerta urgente de um pregão que já
+  teve envio aceito nas 24 horas anteriores.
 
 **A tarefa da MEDHCIR** foi criada em 13/12/2026 no Claude com o nome "Alerta urgente do chat
 do pregão (Licita Saúde)", sem horário (só o gatilho por API), com uma sessão nova a cada
@@ -733,6 +770,12 @@ Aprovadas em 13/12/2026, para a parte 11.3:
    com as salvaguardas descritas em "Disparo da tarefa do Claude (11.3)".
 10. Só os alertas **urgentes** disparam a tarefa.
 11. **Cada empresa** configura a sua tarefa em Configurações.
+
+Aprovada em 20/12/2026, depois do PE 88/2026:
+
+11a. Cada envio leva como contexto as mensagens urgentes do mesmo pregão já enviadas nas
+   últimas 24 horas (até 8), e o site espera 45 segundos para juntar as mensagens em
+   sequência. Continua não indo o chat inteiro nem CPF.
 
 Aprovadas em 14/12/2026, para a parte 11.4:
 

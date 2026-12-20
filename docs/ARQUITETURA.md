@@ -65,7 +65,7 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `quadro_etapas`, `quadro_status` | colunas do quadro e os status de cada uma: ordem, resultado (andamento, ganha, perdida, sem resultado), status inicial, próxima ação e prazo padrão. As views `quadro_cartoes` e `quadro_status_uso` servem às telas | status → etapa |
 | `email_envios` | registro do e-mail diário: um por empresa e por dia, com o resultado | — |
 | `monitoramento_consumo` | licitações que contaram no limite mensal de monitoramento da empresa (mês de apuração do Serpro). A view `monitoramento_situacao` mostra cada cartão com a situação do monitoramento | → `compras` |
-| `claude_tarefas`, `claude_envios` | tarefa agendada do Claude que a empresa ligou ao site (endereço de disparo, ligada ou não) e o registro de cada disparo (alerta ou teste, licitação, mensagens, motivos, situação, link da sessão, erro). A chave de disparo fica em `privado.claude_chaves`, sem acesso pela API | → `compras`, `chat_alertas` |
+| `claude_tarefas`, `claude_envios` | tarefa agendada do Claude que a empresa ligou ao site (endereço de disparo, ligada ou não) e o registro de cada disparo (alerta ou teste, licitação, mensagens, mensagens de contexto, motivos, situação, link da sessão, erro). A chave de disparo fica em `privado.claude_chaves`, sem acesso pela API | → `compras`, `chat_alertas` |
 
 As tabelas são criadas na etapa que as usa, não todas de uma vez.
 
@@ -981,6 +981,17 @@ decisões técnicas.
       página (a aba e o endereço são conferidos antes de cada ação).
     - **Sem permissão nova** e sem mudança no serviço: nada do portal vai ao site nesta
       entrega (o registro no site é a entrega 3).
+175. **Envio ao Claude com contexto e espera para juntar (20/12/2026, aprovado pelo dono do
+    projeto).** No PE 88/2026, quatro mensagens urgentes em cinco minutos abriram quatro
+    sessões do Claude, cada uma só com a sua mensagem; a que cobrava a resposta não levava a
+    convocação com o prazo. Mudou a salvaguarda da decisão 152: além da mensagem do alerta,
+    cada envio leva as mensagens urgentes da mesma licitação que já tinham sido aceitas pela
+    tarefa nas últimas 24 horas, até 8 (`claude_envios.contexto`), cortadas em 1.500
+    caracteres, com a mesma máscara de CPF. Continua não indo o chat. E a licitação só vira
+    envio quando o alerta urgente mais antigo à espera tem 45 segundos
+    (`privado.claude_espera_para_juntar()`); o agendador chama o robô, só para os envios,
+    enquanto há alerta nessa espera. Migration `20261220002452_envio_ao_claude_com_contexto`;
+    Edge Function `monitorar` versão 8.
 
 ## Medição da nota por segmento (15/12/2026)
 

@@ -684,7 +684,11 @@ Cada empresa liga a sua, em **Configurações > Tarefa do Claude** (só o respon
 A chave fica em uma tabela fechada do banco (`privado.claude_chaves`) e não volta à tela; ela
 não vai para o git, para a Vercel nem para conversa com ninguém. Vai ao Claude só a mensagem
 do alerta (nunca o chat inteiro, nem CPF), uma vez por alerta, com até 20 disparos por hora
-por empresa, e cada envio fica registrado na mesma tela. O link "Chat no Licita Saúde" do
+por empresa, e cada envio fica registrado na mesma tela. Desde 20/12/2026 o site espera 45
+segundos depois da primeira mensagem urgente (as que chegam em sequência vão na mesma sessão)
+e manda junto, num bloco "CONTEXTO", até 8 mensagens urgentes do mesmo pregão já enviadas nas
+últimas 24 horas. A instrução da tarefa deve dizer que a resposta é para a mensagem nova e
+que o pedido original e os prazos podem estar no contexto. O link "Chat no Licita Saúde" do
 texto usa `monitoramento_config.url_do_site` (já configurado em produção). O gatilho por API
 das tarefas do Claude está em prévia e pode mudar; os detalhes e o que foi testado estão em
 [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md).

@@ -215,7 +215,7 @@ async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono
     supabase.from("claude_tarefas").select("endereco, ligado, chave_em").eq("org_id", orgId).maybeSingle(),
     supabase
       .from("claude_envios")
-      .select("id, tipo, situacao, criado_em, concluido_em, sessao_url, erro, compra:compras(modalidade_nome, numero_compra, ano)")
+      .select("id, tipo, situacao, criado_em, concluido_em, sessao_url, erro, mensagens, contexto, compra:compras(modalidade_nome, numero_compra, ano)")
       .eq("org_id", orgId)
       .order("id", { ascending: false })
       .limit(8),
@@ -227,8 +227,8 @@ async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono
         <CardTitle>Tarefa do Claude</CardTitle>
         <CardDescription>
           Quando chega um alerta urgente do chat, o site dispara uma tarefa agendada na sua conta do Claude, que abre uma sessão e começa a preparar a resposta. Vai
-          só a mensagem do alerta (nunca o chat inteiro, nem CPF), e cada envio fica registrado aqui. O Claude não envia nada no portal: a resposta continua sendo
-          sua.
+          a mensagem do alerta e, como contexto, as mensagens urgentes do mesmo pregão já enviadas nas últimas 24 horas (nunca o chat inteiro, nem CPF), e cada
+          envio fica registrado aqui. O Claude não envia nada no portal: a resposta continua sendo sua.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -263,6 +263,12 @@ async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono
                       <time dateTime={e.criado_em} className="tabular-nums">
                         {formatarDataHora(e.criado_em)}
                       </time>
+                      {e.tipo === "alerta" && e.mensagens.length > 0 ? (
+                        <span data-testid="mensagens-do-envio">
+                          {e.mensagens.length === 1 ? "1 mensagem nova" : `${e.mensagens.length} mensagens novas`}
+                          {e.contexto.length > 0 ? ` + ${e.contexto.length} de contexto` : ""}
+                        </span>
+                      ) : null}
                     </p>
                     {envio ? <EnvioAoClaude envio={envio} agora={agora} className="mt-1" /> : null}
                   </li>
@@ -273,7 +279,9 @@ async function CartaoDaTarefaDoClaude({ orgId, ehDono }: { orgId: string; ehDono
             <p className="text-sm text-muted-foreground">Nenhum envio até agora.</p>
           )}
           <p className="text-xs text-muted-foreground">
-            Só os alertas urgentes disparam a tarefa, uma vez cada, com até 20 disparos por hora. O link da sessão abre para quem é dono da conta do Claude.
+            Só os alertas urgentes disparam a tarefa, uma vez cada, com até 20 disparos por hora. O site espera 45 segundos antes de disparar, para as mensagens
+            em sequência irem juntas, e manda como contexto até 8 mensagens urgentes do mesmo pregão que já tinham sido enviadas. O link da sessão abre para quem
+            é dono da conta do Claude.
           </p>
         </div>
       </CardContent>

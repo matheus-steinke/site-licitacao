@@ -192,6 +192,22 @@ insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos,
   (:'org_r', :'compra_g', :'msg_g4', 'urgente', '{dirigida}', null, null, null),
   (:'org_s', :'compra_g', :'msg_g1', 'urgente', '{cita_nome}', null, null, null);
 
+-- Espera para juntar: o alerta recém-criado ainda não dispara; o agendador segue chamando o robô.
+set local role service_role;
+select teste.espera(
+  jsonb_array_length(public.claude_envios_pendentes(:'passe') -> 'envios') = 0
+  and (select count(*) from public.claude_envios where tipo = 'alerta') = 0,
+  'alerta urgente com menos de 45 segundos ainda não vira envio');
+reset role;
+select count(*) as pedidos_antes from net.pedidos \gset
+select privado.monitoramento_tique('2026-12-11 20:02:10-03');
+select teste.espera(
+  (select count(*) from net.pedidos) = :pedidos_antes + 1
+  and (select headers ->> 'x-so' = 'envios' from net.pedidos order by id desc limit 1),
+  'com alerta urgente esperando para virar envio, o agendador chama o robô só para os envios');
+-- A primeira mensagem completa 45 segundos; a segunda, que acabou de chegar, vai junto.
+update public.chat_alertas set criado_em = now() - interval '50 seconds' where org_id = :'org_r' and mensagem_id = :'msg_g1';
+
 set local role service_role;
 select public.claude_envios_pendentes(:'passe') as fila \gset
 reset role;
@@ -202,8 +218,9 @@ select teste.espera(
 select teste.espera(
   (select compra_id = :'compra_g' and mensagens = array[:msg_g2, :msg_g1]::bigint[]
           and motivos = '{dirigida,item_do_catalogo,palavra_chave}' and situacao = 'pendente' and tentativas = 1
+          and contexto = '{}'
    from public.claude_envios where id = :'envio_g'),
-  'o registro guarda a licitação, as mensagens enviadas e os motivos');
+  'o registro guarda a licitação, as mensagens enviadas e os motivos; sem envio anterior, sem contexto');
 select teste.espera(
   (select count(*) from public.chat_alertas where envio_id = :'envio_g') = 2
   and (select envio_id is null from public.chat_alertas where org_id = :'org_r' and mensagem_id = :'msg_g3')
@@ -223,6 +240,7 @@ select teste.espera(
   and :'fila'::jsonb -> 'envios' -> 0 -> 'mensagens' -> 0 ->> 'prazo_trecho' = 'até as 16:00'
   and :'fila'::jsonb -> 'envios' -> 0 -> 'mensagens' -> 0 -> 'motivos' = '["dirigida", "item_do_catalogo"]'::jsonb
   and (:'fila'::jsonb -> 'envios' -> 0 ->> 'outras')::int = 0
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' = '[]'::jsonb
   and :'fila'::jsonb::text not like '%destinatario%',
   'o robô recebe a licitação e as mensagens na ordem, com motivos e prazo, sem o destinatário');
 
@@ -274,8 +292,8 @@ select id as msg_g5 from public.chat_mensagens where compra_id = :'compra_g' and
 select id as msg_g6 from public.chat_mensagens where compra_id = :'compra_g' and chave_mensagem = 'g-6' \gset
 insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos, visto_em)
 values (:'org_r', :'compra_g', :'msg_g5', 'urgente', '{dirigida}', now());
-insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos)
-values (:'org_r', :'compra_g', :'msg_g6', 'urgente', '{dirigida}');
+insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos, criado_em)
+values (:'org_r', :'compra_g', :'msg_g6', 'urgente', '{dirigida}', now() - interval '1 minute');
 update public.claude_tarefas set ligado_em = now() where org_id = :'org_r';
 set local role service_role;
 select teste.espera(
@@ -307,6 +325,121 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b1"}';
 select teste.falha_com('select public.claude_teste_pedir()', 'Limite de disparos', 'no limite por hora o teste também é recusado');
 reset role;
 delete from public.claude_envios where org_id = :'org_r' and tipo = 'teste' and id <> :'envio_teste';
+
+-- ---------------------------------------------------------------------------
+-- Contexto: as mensagens urgentes já enviadas vão junto com a nova
+-- ---------------------------------------------------------------------------
+-- Até aqui nada desta licitação foi de fato enviado: um envio falhou (g-1 e g-2) e o outro parou
+-- no limite (g-6). A convocação (g-7) é a primeira que chega à tarefa.
+insert into public.chat_mensagens (compra_id, origem, chave_mensagem, enviada_em, texto, categoria, tipo_remetente, item, destinatario, tem_destinatario, alertas_em)
+values (:'compra_g', 'sessao', 'g-7', now() - interval '6 minutes', 'Sr. Fornecedor, você foi convocado para enviar anexos para o item 1. Prazo para encerrar o envio: 15:05:00.', 8, 0, '1', '66889977000110', true, now())
+returning id as msg_g7 \gset
+insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos, prazo_tipo, prazo_em, prazo_trecho, criado_em)
+values (:'org_r', :'compra_g', :'msg_g7', 'urgente', '{dirigida}', 'prazo', now() + interval '4 hours', 'Prazo para encerrar o envio: 15:05:00', now() - interval '6 minutes');
+set local role service_role;
+select public.claude_envios_pendentes(:'passe') as fila \gset
+reset role;
+select id as envio_7 from public.claude_envios where org_id = :'org_r' and mensagens = array[:msg_g7]::bigint[] \gset
+select teste.espera(
+  jsonb_array_length(:'fila'::jsonb -> 'envios') = 1
+  and (select contexto = '{}' from public.claude_envios where id = :'envio_7')
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' = '[]'::jsonb,
+  'mensagem de envio que falhou ou parou no limite não entra como contexto');
+set local role service_role;
+select public.claude_envios_gravar(format($$[{"id": %s, "ok": true, "sessao_url": "https://claude.ai/code/session_01CONVOCACAO"}]$$, :'envio_7')::jsonb);
+reset role;
+
+-- O que não pode entrar: envio de outra empresa na mesma licitação e mensagem de mais de 24 horas.
+insert into public.claude_envios (org_id, tipo, compra_id, mensagens, situacao, concluido_em)
+values (:'org_s', 'alerta', :'compra_g', array[:msg_g3]::bigint[], 'enviado', now()),
+       (:'org_r', 'alerta', :'compra_g', array[:msg_g4]::bigint[], 'enviado', now());
+
+-- Cinco minutos depois, a cobrança do pregoeiro (g-8): ainda dentro da espera, não sai.
+insert into public.chat_mensagens (compra_id, origem, chave_mensagem, enviada_em, texto, categoria, tipo_remetente, item, destinatario, tem_destinatario, alertas_em)
+values (:'compra_g', 'sessao', 'g-8', now() - interval '1 minute', 'Fico no aguardo o mais breve possível.', 8, 3, '1', '66889977000110', true, now())
+returning id as msg_g8 \gset
+insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos)
+values (:'org_r', :'compra_g', :'msg_g8', 'urgente', '{dirigida}');
+set local role service_role;
+select teste.espera(
+  jsonb_array_length(public.claude_envios_pendentes(:'passe') -> 'envios') = 0
+  and (select envio_id is null from public.chat_alertas where org_id = :'org_r' and mensagem_id = :'msg_g8'),
+  'a mensagem seguinte também espera os 45 segundos');
+reset role;
+update public.chat_alertas set criado_em = now() - interval '45 seconds' where org_id = :'org_r' and mensagem_id = :'msg_g8';
+set local role service_role;
+select public.claude_envios_pendentes(:'passe') as fila \gset
+reset role;
+select id as envio_8 from public.claude_envios where org_id = :'org_r' and mensagens = array[:msg_g8]::bigint[] \gset
+select teste.espera(
+  (select contexto = array[:msg_g7]::bigint[] and situacao = 'pendente' from public.claude_envios where id = :'envio_8'),
+  'o registro guarda como contexto só a mensagem já enviada desta empresa, das últimas 24 horas');
+select teste.espera(
+  jsonb_array_length(:'fila'::jsonb -> 'envios') = 1
+  and jsonb_array_length(:'fila'::jsonb -> 'envios' -> 0 -> 'mensagens') = 1
+  and (:'fila'::jsonb -> 'envios' -> 0 -> 'mensagens' -> 0 ->> 'id')::bigint = :msg_g8
+  and jsonb_array_length(:'fila'::jsonb -> 'envios' -> 0 -> 'contexto') = 1
+  and (:'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 0 ->> 'id')::bigint = :msg_g7
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 0 ->> 'texto' like '%você foi convocado%'
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 0 ->> 'prazo_trecho' = 'Prazo para encerrar o envio: 15:05:00'
+  and (:'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 0 ->> 'tipo_remetente')::int = 0
+  and :'fila'::jsonb::text not like '%destinatario%'
+  and :'fila'::jsonb::text not like '%A sessão será suspensa%'
+  and :'fila'::jsonb::text not like '%Mensagem antiga%',
+  'o robô recebe a cobrança como mensagem nova e a convocação, com o prazo, como contexto');
+set local role service_role;
+select public.claude_envios_gravar(format($$[{"id": %s, "ok": true, "sessao_url": "https://claude.ai/code/session_01COBRANCA"}]$$, :'envio_8')::jsonb);
+reset role;
+
+-- No máximo 8 de contexto, as mais recentes; a mensagem nova nunca se repete no contexto.
+insert into public.chat_mensagens (compra_id, origem, chave_mensagem, enviada_em, texto, categoria, tipo_remetente, destinatario, tem_destinatario, alertas_em)
+select :'compra_g', 'sessao', 'c-' || n, now() - interval '30 seconds', 'Mensagem urgente de número ' || n, 8, 3, '66889977000110', true, now()
+from generate_series(1, 10) n;
+insert into public.claude_envios (org_id, tipo, compra_id, mensagens, situacao, concluido_em)
+select :'org_r', 'alerta', :'compra_g', array_agg(id order by id), 'enviado', now()
+from public.chat_mensagens where compra_id = :'compra_g' and chave_mensagem in ('c-1', 'c-2', 'c-3', 'c-4', 'c-5');
+insert into public.claude_envios (org_id, tipo, compra_id, mensagens, situacao, concluido_em)
+select :'org_r', 'alerta', :'compra_g', array_agg(id order by id), 'enviado', now()
+from public.chat_mensagens where compra_id = :'compra_g' and chave_mensagem in ('c-6', 'c-7', 'c-8', 'c-9');
+select id as msg_c10 from public.chat_mensagens where compra_id = :'compra_g' and chave_mensagem = 'c-10' \gset
+-- A c-10 chega de novo como alerta junto com a c-9, que já tinha ido: a c-9 vai como nova, não como contexto.
+insert into public.chat_alertas (org_id, compra_id, mensagem_id, nivel, motivos, criado_em)
+select :'org_r', :'compra_g', id, 'urgente', '{dirigida}', now() - interval '1 minute'
+from public.chat_mensagens where compra_id = :'compra_g' and chave_mensagem in ('c-9', 'c-10');
+set local role service_role;
+select public.claude_envios_pendentes(:'passe') as fila \gset
+reset role;
+select id as envio_c from public.claude_envios where org_id = :'org_r' and situacao = 'pendente' \gset
+select teste.espera(
+  (select cardinality(e.contexto) = 8
+          and e.mensagens = array[:msg_c10, :msg_c10 - 1]::bigint[]
+          and not e.contexto && e.mensagens
+          and not e.contexto && array[:msg_g7, :msg_g8, :msg_g3, :msg_g4]::bigint[]
+          and e.contexto = (select array_agg(m.id order by m.id desc) from public.chat_mensagens m
+                            where m.compra_id = :'compra_g' and m.chave_mensagem in ('c-1', 'c-2', 'c-3', 'c-4', 'c-5', 'c-6', 'c-7', 'c-8'))
+   from public.claude_envios e where e.id = :'envio_c'),
+  'o contexto fica nas 8 mensagens enviadas mais recentes e não repete a mensagem nova');
+select teste.espera(
+  jsonb_array_length(:'fila'::jsonb -> 'envios' -> 0 -> 'contexto') = 8
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 0 ->> 'texto' = 'Mensagem urgente de número 1'
+  and :'fila'::jsonb -> 'envios' -> 0 -> 'contexto' -> 7 ->> 'texto' = 'Mensagem urgente de número 8',
+  'o contexto chega ao robô da mensagem mais antiga para a mais recente');
+select teste.falha_com(
+  format($$update public.claude_envios set contexto = array[1,2,3,4,5,6,7,8,9]::bigint[] where id = %s$$, :'envio_c'),
+  'violates check', 'o banco não aceita mais de 8 mensagens de contexto');
+set local role service_role;
+select public.claude_envios_gravar(format($$[{"id": %s, "ok": true, "sessao_url": "https://claude.ai/code/session_01OITO"}]$$, :'envio_c')::jsonb);
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2"}';
+select teste.espera(
+  (select contexto = array[:msg_g7]::bigint[] from public.claude_envios where id = :'envio_8'),
+  'membro da empresa vê no registro o que foi como contexto');
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b3"}';
+select teste.espera(
+  (select count(*) from public.claude_envios where org_id = :'org_r') = 0,
+  'outra empresa continua sem ver os envios, com ou sem contexto');
+reset role;
 
 -- ---------------------------------------------------------------------------
 -- O agendador acorda o robô quando há envio esperando
@@ -372,5 +505,5 @@ select teste.espera(
 delete from public.oportunidades where id = :'op_rg';
 select teste.espera(
   not exists (select 1 from public.chat_alertas where org_id = :'org_r')
-  and (select count(*) from public.claude_envios where org_id = :'org_r' and tipo = 'alerta') = 3,
+  and (select count(*) from public.claude_envios where org_id = :'org_r' and tipo = 'alerta') = 9,
   'apagar o cartão leva os alertas, mas o registro dos envios fica');

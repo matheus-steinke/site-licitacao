@@ -4,8 +4,9 @@
 // endereço e a chave da tarefa da empresa. Aqui o envio vira um texto e uma chamada ao Claude, e
 // o resultado volta para o banco (claude_envios_gravar), que guarda o registro de cada envio.
 //
-// Cuidados (contrato do Integra Compras, cláusula 3.1.5): vai só a mensagem do alerta, nunca o
-// chat inteiro; o destinatário não vai; CPF escrito no texto é mascarado; a chave não aparece em
+// Cuidados (contrato do Integra Compras, cláusula 3.1.5): vão só mensagens de alerta urgente,
+// nunca o chat inteiro (a nova e, como contexto, as urgentes da mesma licitação que já tinham
+// sido enviadas nas últimas 24 horas, decisão de 20/12/2026); o destinatário não vai; CPF escrito no texto é mascarado; a chave não aparece em
 // log nem em mensagem de erro; e o robô só chama o endereço de disparo de tarefas do Claude.
 //
 // Como robo.ts, este arquivo não usa nada que só exista no Node nem no Deno.
@@ -24,6 +25,8 @@ const CABECALHOS_DO_CLAUDE = { "anthropic-beta": "experimental-cc-routine-2026-0
 const PRAZO_DO_DISPARO_MS = 10_000;
 const ENVIOS_POR_RODADA = 10;
 const TAMANHO_DA_MENSAGEM = 2_500;
+/** As mensagens de contexto vão mais curtas: servem para entender o pedido, não para responder. */
+const TAMANHO_DO_CONTEXTO = 1_500;
 
 export type MensagemDoEnvio = {
   id: number;
@@ -60,6 +63,8 @@ export type EnvioPendente = {
   oportunidadeId: string | null;
   licitacao: LicitacaoDoEnvio | null;
   mensagens: MensagemDoEnvio[];
+  /** Mensagens urgentes anteriores da mesma licitação, já enviadas antes: vão para dar contexto. */
+  contexto: MensagemDoEnvio[];
   /** Alertas urgentes da mesma licitação que não couberam neste envio. */
   outras: number;
 };
@@ -120,6 +125,7 @@ export function lerEnvio(dado: unknown): EnvioPendente | null {
   const mensagens = Array.isArray(e.mensagens) ? e.mensagens.map(lerMensagem).filter((m): m is MensagemDoEnvio => m !== null) : [];
   // Alerta sem mensagem (apagada nesse meio-tempo) não tem o que enviar.
   if (e.tipo === "alerta" && mensagens.length === 0) return null;
+  const novas = new Set(mensagens.map((m) => m.id));
   return {
     id: e.id,
     tipo: e.tipo,
@@ -129,6 +135,7 @@ export function lerEnvio(dado: unknown): EnvioPendente | null {
     oportunidadeId: texto(e.oportunidade_id),
     licitacao: lerLicitacao(e.licitacao),
     mensagens: e.tipo === "teste" ? [] : mensagens,
+    contexto: e.tipo === "teste" || !Array.isArray(e.contexto) ? [] : e.contexto.map(lerMensagem).filter((m): m is MensagemDoEnvio => m !== null && !novas.has(m.id)),
     outras: typeof e.outras === "number" && e.outras > 0 ? Math.floor(e.outras) : 0,
   };
 }
@@ -192,18 +199,40 @@ export function montarTexto(envio: EnvioPendente, site: string | null, agora: Da
   }
   if (site && envio.oportunidadeId) linhas.push(`Chat no Licita Saúde: ${site.replace(/\/+$/, "")}/monitoramento?id=${envio.oportunidadeId}`);
 
-  envio.mensagens.forEach((m, i) => {
-    const cabecalho = [remetente(m.tipoRemetente), quando(m.enviadaEm), m.item ? (/^g/i.test(m.item) ? `Grupo ${m.item.toUpperCase()}` : `Item ${m.item}`) : null, m.origem === "diligencia" ? "diligência" : null]
+  const cabecalhoDe = (m: MensagemDoEnvio) =>
+    [remetente(m.tipoRemetente), quando(m.enviadaEm), m.item ? (/^g/i.test(m.item) ? `Grupo ${m.item.toUpperCase()}` : `Item ${m.item}`) : null, m.origem === "diligencia" ? "diligência" : null]
       .filter(Boolean)
       .join(" · ");
-    linhas.push("", `Mensagem ${i + 1} de ${envio.mensagens.length} · ${cabecalho}`);
+  const corpoDe = (m: MensagemDoEnvio, tamanho: number) => {
+    const corpo = mascararCpf(m.texto.trim());
+    return corpo.length > tamanho ? `${corpo.slice(0, tamanho)} […cortada; a mensagem inteira está no chat]` : corpo;
+  };
+
+  const comContexto = envio.contexto.length > 0;
+  if (comContexto) linhas.push("", envio.mensagens.length === 1 ? "MENSAGEM NOVA (é ela que pede a resposta agora):" : "MENSAGENS NOVAS (são elas que pedem a resposta agora):");
+  envio.mensagens.forEach((m, i) => {
+    linhas.push("", `Mensagem ${i + 1} de ${envio.mensagens.length} · ${cabecalhoDe(m)}`);
     const motivos = descreverMotivos(m.motivos, m.palavras);
     if (motivos) linhas.push(`Por que é urgente: ${motivos}`);
     const prazo = linhaDoPrazo(m, agora);
     if (prazo) linhas.push(prazo);
-    const corpo = mascararCpf(m.texto.trim());
-    linhas.push("Texto da mensagem:", '"""', corpo.length > TAMANHO_DA_MENSAGEM ? `${corpo.slice(0, TAMANHO_DA_MENSAGEM)} […cortada; a mensagem inteira está no chat]` : corpo, '"""');
+    linhas.push("Texto da mensagem:", '"""', corpoDe(m, TAMANHO_DA_MENSAGEM), '"""');
   });
+
+  if (comContexto) {
+    const n = envio.contexto.length;
+    linhas.push(
+      "",
+      `CONTEXTO: ${n === 1 ? "a mensagem urgente anterior" : `as ${n} mensagens urgentes anteriores`} deste pregão nas últimas 24 horas, já ${n === 1 ? "enviada" : "enviadas"} antes a esta tarefa, da mais antiga para a mais recente.`,
+      "Use para entender o que foi pedido e os prazos. O pedido original ou a convocação pode estar aqui.",
+    );
+    envio.contexto.forEach((m, i) => {
+      linhas.push("", `Anterior ${i + 1} de ${n} · ${cabecalhoDe(m)}`);
+      const prazo = linhaDoPrazo(m, agora);
+      if (prazo) linhas.push(prazo);
+      linhas.push("Texto da mensagem:", '"""', corpoDe(m, TAMANHO_DO_CONTEXTO), '"""');
+    });
+  }
 
   linhas.push("");
   if (envio.outras > 0) {
