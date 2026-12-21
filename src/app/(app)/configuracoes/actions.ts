@@ -494,7 +494,7 @@ export async function desligarExtensao(ligacaoId: string): Promise<ResultadoSimp
 
 /**
  * Padrão da empresa para as declarações da tela de proposta do Compras.gov.br (só o responsável).
- * Fica registrado quem autorizou e quando; a extensão só usa o padrão na parte 13.3.
+ * Fica registrado quem autorizou e quando; a extensão marca por esse padrão (parte 13.3, entrega 2).
  */
 export async function salvarDeclaracoesDaProposta(_anterior: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   const atual = await obterOrganizacao();

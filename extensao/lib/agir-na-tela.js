@@ -1,9 +1,11 @@
 // Age na tela "Cadastrar proposta" do Compras.gov.br (parte 13.3): abre o item, digita nos
-// quatro campos, clica em Salvar ou em "Desfazer alterações" DAQUELE item. É a única peça da
-// extensão que escreve na página.
+// quatro campos, clica em Salvar ou em "Desfazer alterações" DAQUELE item, e passa a página da
+// lista de itens (botões "Próxima Página" e "Página Anterior"). As declarações ficam em
+// lib/declaracoes-na-tela.js.
 //
 // O que ela nunca faz: excluir proposta (lixeira), mexer em item que não foi pedido, clicar
-// em qualquer botão fora do bloco do item, chamar o portal por conta própria.
+// em outro botão fora do bloco do item além dos dois de página, chamar o portal por conta
+// própria.
 //
 // É injetada na página pelo painel (chrome.scripting.executeScript), então precisa ser
 // completa em si mesma. Quem decide o que fazer e confere o resultado é o painel
@@ -18,7 +20,7 @@
  *   numero: number,
  *   campos?: { quantidade?: string, valor?: string, marca?: string, modelo?: string },
  *   modo?: "valor" | "teclado",
- * }} Pedido
+ * } | { acao: "pagina", para: "proxima" | "anterior" }} Pedido
  */
 
 /**
@@ -58,6 +60,21 @@ export function agirNaTela(pedido) {
     let no = botao.parentElement;
     while (no?.parentElement && no.parentElement !== document.body && quantos(no.parentElement, ABRIR) === 1) no = no.parentElement;
     return no;
+  }
+
+  if (pedido?.acao === "pagina") {
+    const rotulo = pedido.para === "proxima" ? "Próxima Página" : pedido.para === "anterior" ? "Página Anterior" : null;
+    if (!rotulo) return { ok: false, motivo: "pedido_invalido" };
+    // Não troca de página com item aberto e editado: a edição se perderia sem aviso.
+    const editando = [...document.querySelectorAll("button")].some((b) => texto(b) === "Desfazer alterações" && !b.disabled && b.closest("[hidden]") === null);
+    if (editando) return { ok: false, motivo: "item_em_edicao" };
+    const desligado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled");
+    const botoes = [...document.querySelectorAll("button[aria-label]")].filter((b) => (b.getAttribute("aria-label") ?? "").trim() === rotulo);
+    if (botoes.length === 0) return { ok: false, motivo: "sem_botao_de_pagina" };
+    const vivo = botoes.find((b) => !desligado(b) && b.closest("[hidden]") === null);
+    if (!vivo) return { ok: false, motivo: "sem_mais_paginas" };
+    vivo.click();
+    return { ok: true, feito: "clicou" };
   }
 
   if (!pedido || !Number.isInteger(pedido.numero)) return { ok: false, motivo: "pedido_invalido" };

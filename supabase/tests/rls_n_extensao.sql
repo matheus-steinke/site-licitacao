@@ -163,6 +163,9 @@ select teste.espera(
   position('minimo' in :'r') = 0
   and not exists (select 1 from jsonb_array_elements(:'r'::jsonb -> 'proposta' -> 'itens') e where e::text like '%98%'),
   'o valor final mínimo (piso) não vai para a extensão');
+select teste.espera(
+  :'r'::jsonb ? 'declaracoes' and :'r'::jsonb -> 'declaracoes' = 'null'::jsonb,
+  'sem padrão autorizado, as declarações vão vazias para a extensão');
 reset role;
 select teste.espera(
   (select ultimo_uso_em is not null and versao = '1.0.0' from public.extensao_ligacoes where org_id = :'org_x'),
@@ -312,3 +315,21 @@ select teste.espera(
   (select count(*) from public.proposta_declaracoes) = 0 and (select count(*) from public.proposta_declaracoes_historico) = 0,
   'outra empresa não lê as declarações');
 reset role;
+
+-- A extensão recebe o padrão que está valendo, com quem autorizou e quando.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000172"}';
+select public.extensao_gerar_codigo() as codigo_decl \gset
+reset role;
+set local role service_role;
+select public.extensao_ligar(:'codigo_decl', 'Chrome') ->> 'chave' as chave_decl \gset
+select public.extensao_proposta(:'chave_decl', '92665805001322026') as r \gset
+reset role;
+select teste.espera(
+  (:'r'::jsonb -> 'declaracoes') - 'autorizado_em'
+    = '{"aceitar_termo":false,"termo_versao":"2026-12-16","equidade":true,"integridade":true,"autorizado_nome":"Dona X"}'::jsonb
+  and (:'r'::jsonb -> 'declaracoes' ->> 'autorizado_em')::timestamptz > now() - interval '1 minute',
+  'a extensão recebe o padrão das declarações, quem autorizou e quando (sem mais nada)');
+select teste.espera(
+  :'r'::jsonb ->> 'situacao' = 'pronta' and jsonb_array_length(:'r'::jsonb -> 'proposta' -> 'itens') >= 1,
+  'a proposta continua vindo junto com as declarações');

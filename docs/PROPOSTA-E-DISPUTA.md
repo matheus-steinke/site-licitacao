@@ -188,7 +188,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 | 13.0 Validação (**feita**: sem robô oficial no portal; ficaram para depois o mapa da sala em disputa, que só a 13.4 e a 13.5 usam, e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar (**pronta**; testada pelo dono do projeto num pregão real em 16/12/2026) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br, mostra a proposta preparada ao lado e confere com a tela, só lendo |
-| 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; entrega 1 pronta, à espera do teste num pregão real**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
+| 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; as três entregas prontas, à espera do teste num pregão real**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
 | 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são dados pela pessoa (o portal não tem robô oficial) |
 | 13.5 Robô próprio | É o único caminho para lance automático. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
@@ -334,8 +334,9 @@ programa de integridade). Para salvar, ele marca que leu e autoriza em nome da e
 autorização fica registrada com nome, data e hora e a versão do texto do termo que estava na
 tela; o registro não é apagado nem alterado. As outras pessoas da empresa veem o padrão e o
 registro, sem poder mudar. Na 13.3, a extensão compara o texto do termo na tela do portal com
-a versão autorizada e, se for diferente, não marca e avisa. Enquanto a 13.3 não chega, o
-padrão só fica guardado.
+a versão autorizada e, se for diferente, não marca e avisa. A extensão passou a usar o
+padrão na entrega 2 da 13.3 (versão 0.5.0, de 21/12/2026); antes disso ele só ficava
+guardado.
 
 **Entregas**
 
@@ -470,14 +471,17 @@ projeto no mesmo dia, que mudam o que estava aprovado:
   cadastro" e oferece "Gravar de novo". Se a proposta mudar no site (reaberta e marcada como
   pronta de novo), os itens que mudaram são atualizados.
 - **Nunca:** excluir proposta, clicar fora do bloco do item, mexer em item que não está na
-  proposta do site, dar lance, chamar o portal por conta própria.
+  proposta do site, dar lance, chamar o portal por conta própria. Desde a entrega 2, os
+  cliques fora do bloco do item são só os que ela pede: o link e o diálogo do Termo de
+  Aceitação, as opções das duas declarações de desempate e os botões "Próxima Página" e
+  "Página Anterior".
 
 **Entregas**
 
 | Entrega | O que é | Situação |
 |---|---|---|
 | 1 | Preencher e salvar sozinha os itens da página aberta, com as conferências e o resumo (o termo a pessoa aceita à mão) | Pronta em 16/12/2026 (versão 0.3.0), testada com a imitação da tela. **Falta o teste num pregão real** |
-| 2 | Marcar o Termo de Aceitação e as declarações de desempate pelo padrão de Configurações, e passar as páginas sozinha | A fazer |
+| 2 | Marcar o Termo de Aceitação e as declarações de desempate pelo padrão de Configurações, e passar as páginas sozinha | Pronta em 21/12/2026 (versão 0.5.0), testada com a imitação da tela. **Não foi vista no portal real**; o diálogo do termo nunca foi visto por dentro |
 | 3 | Registro no site de quem cadastrou, quando e quais itens, e a contagem "x de y no portal" | Pronta em 20/12/2026 (versão 0.4.0), testada com a imitação da tela e do serviço. **Não foi vista no portal real** (depende do teste da entrega 1) |
 
 **O que foi mostrado ao dono do projeto antes de aprovar (termos).** A IN 73/2022 não cita
@@ -569,6 +573,80 @@ ou modelo aparece nos avisos. A tela da proposta foi vista no navegador com avis
 mentira (notebook e celular). **Nada disso foi visto no portal real**, e o bloco do Quadro
 não foi aberto no navegador.
 
+### Entrega 2: declarações pelo padrão e páginas (21/12/2026, versão 0.5.0)
+
+Feita depois da entrega 3, a pedido do dono do projeto ("Adiantar entrega 2", 21/12/2026).
+
+**Declarações.** A proposta que o site entrega à extensão passa a levar o padrão de
+Configurações (aceitar ou não o termo, a versão do texto autorizado, a resposta de cada
+declaração de desempate, quem autorizou e quando). Com a proposta pronta, antes dos itens:
+
+- **Termo de Aceitação.** Se o padrão autoriza e o termo ainda não está aceito, a extensão
+  clica no link "Termo de Aceitação", espera o diálogo, **compara o texto das nove
+  declarações com o texto autorizado**, marca as nove caixas e clica em Confirmar. A
+  comparação ignora pontuação, maiúsculas e espaços; qualquer palavra a mais ou a menos, ou
+  um número de caixas diferente de nove, faz a extensão fechar o diálogo sem marcar nada e
+  mostrar no painel o trecho que não reconheceu. Também não marca se a versão do texto
+  autorizada em Configurações não for a que a extensão conhece (peça ao responsável para
+  autorizar de novo, ou atualize a extensão).
+- **Declarações de desempate** (equidade entre mulheres e homens; programa de integridade).
+  Marca "Sim" ou "Não" conforme o padrão, só se a frase na tela for a conhecida. Com "a
+  extensão não marca", não toca.
+- **Não troca o que já está marcado.** Termo já aceito e resposta de desempate já marcada
+  ficam como estão. Resposta diferente do padrão vira aviso no painel: "no portal está Sim,
+  e o padrão da empresa é Não".
+- **Itens só depois.** O portal avisa que só libera o cadastro com o termo aceito e as
+  declarações marcadas. Enquanto esse aviso está na tela e a extensão não tem o que marcar
+  (sem padrão, texto diferente, "não marca"), ela não tenta os itens: o painel diz o que
+  falta marcar à mão e continua sozinho quando a pessoa marcar. Há o botão "Tentar
+  cadastrar os itens mesmo assim", para o caso de o aviso estar errado.
+- O quadro "Declarações" do painel mostra, para cada uma, a situação e por quê; depois de
+  marcar, "aceito pela extensão em tal hora, pelo padrão autorizado por fulano em tal data".
+  Essa anotação fica **só no navegador**. Nada sobre o termo ou as declarações é enviado ao
+  site (um registro no site de quem aceitou o termo em cada pregão não foi construído).
+
+**Páginas.** O portal mostra 10 itens por página. Depois de cadastrar os itens da página
+aberta, a extensão vê, pelos números, se falta item da proposta para a frente ou para trás,
+clica em "Próxima Página" (ou "Página Anterior"), espera a lista trocar e continua. Anda uma
+página de cada vez e nunca passa a página com um item em edição. Item da proposta que não
+aparece em página nenhuma fica marcado "Não encontrei este item nas páginas do portal que
+percorri". Se a página não trocar, ela avisa e não insiste sozinha; se não achar os botões
+de página, pede para a pessoa passar à mão e continua de onde parou. Item que ela teve à
+vista numa página e não cadastrou (não conseguiu ler o cartão, por exemplo) não a faz voltar
+àquela página sozinha: fica marcado "a extensão passou por este item e não cadastrou", e o
+resumo diz quais são. "Procurar de novo nas
+páginas" repete a busca. A contagem inicial diz tudo o que vai ser feito: "Vou marcar 3
+declarações pelo padrão da empresa, cadastrar 2 itens desta página e procurar 3 itens nas
+outras páginas no portal em 5 s".
+
+**Peças.** `extensao/lib/declaracoes-na-tela.js` (lê e clica no termo e nas declarações; é
+injetada na página), `lib/declaracoes.js` (o texto autorizado, o plano e a ordem dos
+passos), `lib/paginas.js` (para onde ir), e os acréscimos em `lib/ler-tela.js` (botões de
+página) e `lib/agir-na-tela.js` (pedido `pagina`). No banco, só a função
+`extensao_proposta` mudou (migration `20261221205251_declaracoes_para_a_extensao`).
+
+**Como foi testada.** `src/lib/extensao/declaracoes.test.ts` e `paginas.test.ts`, sobre a
+imitação do portal, que ganhou o termo (link, diálogo com nove caixas, "Marcar todas",
+Confirmar que só acende com tudo marcado), as declarações de desempate (com o `value`
+invertido, como no portal), o aviso que trava os itens, a paginação e defeitos de
+propósito: texto do termo alterado, com declaração a mais, com oito caixas, Confirmar que
+não confirma, caixa que não marca, opção que não responde ao clique, página que não troca.
+Banco: `supabase/tests/rls_n_extensao.sql` (sem padrão, vai vazio; com padrão, vai o da
+empresa do navegador). A extensão inteira rodou num Chromium de teste: pregão de 25 itens
+em 3 páginas com o termo pendente (aceitou o termo, marcou as duas declarações, gravou os
+itens das três páginas, avisou o item que não existe, não regravou nada em "Procurar de
+novo") e pregão com o texto do termo alterado e uma declaração já marcada diferente do
+padrão (não aceitou, mostrou o trecho, não trocou a resposta, não tentou os itens, e
+seguiu sozinha quando o termo foi aceito à mão); pregão em que o botão de página não troca
+a página (avisou, não insistiu sozinha, e "Procurar de novo" tentou uma vez só); pregão
+começado pela última página (voltou pelas páginas com "Página Anterior"); e pregão com dois
+itens que a extensão não consegue ler, em páginas diferentes (foi até a última página,
+parou e avisou, sem ir e voltar). Conferido também
+que nada sobre as declarações aparece nos pedidos ao site. **Nada disso foi visto no portal real.** O mapa
+de 16/12 descreve o diálogo do termo (título, nove caixas, "Marcar todas", Confirmar) mas a
+estrutura dele por dentro não foi vista: se for diferente do que a extensão procura, ela
+não marca e diz por quê, e o termo continua sendo aceito à mão.
+
 ## Regras que valem para a etapa toda
 
 - A senha do gov.br **nunca passa pelo site**. A extensão trabalha na sessão que a pessoa
@@ -587,6 +665,10 @@ Licitações-e e outros portais, anexar documentos, responder no chat e negocia�
   proposta pode ser corrigida no portal só até a abertura da sessão; por isso a extensão só
   grava a proposta marcada como pronta, nunca salva campo diferente do da proposta, confere
   o valor depois de gravar e para tudo se o portal gravar outro valor.
+- **O termo é um compromisso da empresa.** A extensão aceita o Termo de Aceitação em nome
+  da empresa quando o responsável autorizou em Configurações. Por isso só aceita com o
+  texto igual ao autorizado, nunca troca resposta já marcada e deixa anotado no painel o
+  que marcou, quando e por autorização de quem.
 - **Gravação automática depende da tela.** O preenchimento por programa ainda não foi visto
   no portal real (o campo de valor tem máscara). As travas fazem o item ficar pendente em
   vez de ser gravado errado, mas só o teste num pregão real mostra se o cadastro funciona.

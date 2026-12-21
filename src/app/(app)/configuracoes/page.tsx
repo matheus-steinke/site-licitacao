@@ -306,9 +306,9 @@ async function CartaoDasDeclaracoes({ orgId, ehDono }: { orgId: string; ehDono: 
       <CardHeader>
         <CardTitle>Proposta: declarações no Compras.gov.br</CardTitle>
         <CardDescription>
-          Para cadastrar a proposta, o portal pede o Termo de Aceitação e duas declarações de desempate. Defina aqui a resposta padrão da empresa. Quando a
-          extensão do navegador passar a preencher a proposta, ela marca seguindo este padrão; por enquanto ele só fica guardado. Se o texto do termo mudar no
-          portal, a extensão não marca e avisa.
+          Para cadastrar a proposta, o portal pede o Termo de Aceitação e duas declarações de desempate. Defina aqui a resposta padrão da empresa. Com a
+          proposta marcada como pronta, a extensão do navegador (versão 0.5.0 em diante) marca seguindo este padrão antes de cadastrar os itens. Ela não troca
+          resposta que já esteja marcada no portal e, se o texto do termo no portal for diferente do autorizado aqui, não marca e avisa.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

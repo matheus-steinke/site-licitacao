@@ -25,6 +25,7 @@ describe("leitura da tela de proposta", () => {
       botoes: 3,
       naoReconhecidos: 0,
       sucesso: false,
+      paginas: { proxima: "sem", anterior: "sem" },
       cartoes: [
         { numero: 1, situacao: "sem_proposta", meuValor: null, aberto: false, campos: null, valorTotal: null },
         { numero: 3, situacao: "com_proposta", meuValor: "1.234,5000", aberto: false, campos: null, valorTotal: null },
@@ -53,7 +54,7 @@ describe("leitura da tela de proposta", () => {
 
   it("tela sem itens (outra tela do portal)", () => {
     montar("<main><h1>Compras</h1><p>Quantidade solicitada 3</p></main>");
-    expect(lerTelaDeProposta()).toEqual({ cartoes: [], naoReconhecidos: 0, botoes: 0, sucesso: false });
+    expect(lerTelaDeProposta()).toEqual({ cartoes: [], naoReconhecidos: 0, botoes: 0, sucesso: false, paginas: { proxima: "sem", anterior: "sem" } });
   });
 
   it("na dúvida, não reconhece", () => {

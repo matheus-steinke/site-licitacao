@@ -64,6 +64,12 @@ Rota `/seguro/fornecedor/cadastro-propostas?compra=<código>`.
   `btn-declarar-sim-equidade-genero` / `btn-declarar-nao-equidade-genero` e
   `btn-declarar-sim-programaintegridade` / `btn-declarar-nao-programaintegridade`. **O `value`
   é invertido** ("Não" tem `value="true"`): usar o `data-test`, nunca o `value`.
+- **O que a extensão procura aqui (0.5.0, entrega 2 da 13.3):** o link de texto "Termo de
+  Aceitação", o diálogo pelo título, as caixas de marcação dentro dele (têm de ser nove, com
+  o texto igual ao autorizado), os botões `Marcar todas`, `Confirmar` e `Fechar`, o aviso de
+  que falta o aceite, e os quatro `data-test` acima. **A estrutura do diálogo por dentro não
+  foi vista** (só a descrição acima): se for diferente, a extensão não marca e diz por quê.
+  Ao ver a tela real, conferir `extensao/lib/declaracoes-na-tela.js` e a imitação.
 
 **Cartão do item**
 

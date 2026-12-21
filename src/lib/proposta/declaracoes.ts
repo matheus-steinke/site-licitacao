@@ -1,6 +1,6 @@
 // Declarações da tela de proposta do Compras.gov.br (etapa 13.2). O texto abaixo foi lido na
 // tela do portal em 16/12/2026 (docs/COMPRASGOV-TELAS.md). A empresa autoriza um padrão em
-// Configurações; a extensão só marca (parte 13.3) se o texto da tela for o desta versão.
+// Configurações; a extensão só marca (parte 13.3, entrega 2) se o texto da tela for o desta versão.
 
 /** Data em que o texto do termo foi lido no portal. Muda quando o portal mudar o texto. */
 export const VERSAO_DO_TERMO = "2026-12-16";

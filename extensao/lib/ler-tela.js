@@ -24,8 +24,15 @@
  */
 
 /**
- * @returns {{ cartoes: CartaoLido[], naoReconhecidos: number, botoes: number, sucesso: boolean }}
+ * @typedef {"ha" | "apagada" | "sem"} BotaoDePagina
+ *   ha: o botão está na tela e dá para clicar; apagada: está, mas desligado (não há mais
+ *   páginas para aquele lado); sem: não achei o botão.
+ */
+
+/**
+ * @returns {{ cartoes: CartaoLido[], naoReconhecidos: number, botoes: number, sucesso: boolean, paginas: { proxima: BotaoDePagina, anterior: BotaoDePagina } }}
  * sucesso: o aviso "Operação realizada com sucesso" está à vista.
+ * paginas: os botões "Próxima Página" e "Página Anterior" da lista de itens.
  */
 export function lerTelaDeProposta() {
   const ABRIR = 'button[data-test="btn-expandir-proposta"]';
@@ -113,5 +120,14 @@ export function lerTelaDeProposta() {
   naoReconhecidos += lidos.length - cartoes.length;
 
   const sucesso = /Opera[çc][ãa]o realizada com sucesso/i.test(document.body?.textContent ?? "");
-  return { cartoes, naoReconhecidos, botoes: botoes.length, sucesso };
+
+  /** @returns {BotaoDePagina} */
+  function botaoDePagina(rotulo) {
+    const achados = [...document.querySelectorAll("button[aria-label]")].filter((b) => (b.getAttribute("aria-label") ?? "").trim() === rotulo);
+    if (achados.length === 0) return "sem";
+    const apagado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled");
+    return achados.every(apagado) ? "apagada" : "ha";
+  }
+  const paginas = { proxima: botaoDePagina("Próxima Página"), anterior: botaoDePagina("Página Anterior") };
+  return { cartoes, naoReconhecidos, botoes: botoes.length, sucesso, paginas };
 }

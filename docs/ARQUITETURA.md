@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); falta a entrega 2 (declarações e passar as páginas) | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -1017,6 +1017,42 @@ decisões técnicas.
       resume "x de y" e separa o que pede atenção.
     - Migration `20261220045139_registro_do_cadastro_no_portal`; Edge Function `extensao`
       versão 2 (publicada como um arquivo só, montado com esbuild, como a `monitorar`).
+177. **Declarações pelo padrão e páginas, extensão 0.5.0 (13.3, entrega 2, 21/12/2026).**
+    Parte do plano aprovado em 16/12 ("marca as declarações conforme o padrão da empresa");
+    o dono do projeto pediu para adiantar em 21/12. Escolhas feitas na construção, a
+    confirmar com ele:
+    - **O padrão vai junto com a proposta.** `extensao_proposta` passa a devolver
+      `declaracoes` (aceitar o termo, versão do texto, as duas respostas, quem autorizou e
+      quando), lido de `proposta_declaracoes`. Nada novo é guardado e o serviço não mudou
+      (repassa o que o banco devolve). Migration `20261221205251_declaracoes_para_a_extensao`.
+    - **Termo só com texto igual.** A extensão guarda o texto da versão autorizada
+      (`extensao/lib/declaracoes.js`; um teste garante que é o mesmo de
+      `src/lib/proposta/declaracoes.ts`) e compara com o que lê no diálogo, sem contar
+      pontuação, maiúsculas e espaços. Sobrou ou faltou texto, o número de caixas não é
+      nove, ou a versão autorizada não é a que a extensão conhece: fecha o diálogo sem
+      marcar e mostra o trecho. Mesma regra para a frase de cada declaração de desempate.
+    - **Não troca resposta já marcada.** Resposta de desempate que já está no portal fica
+      como está; se for diferente do padrão, o painel avisa.
+    - **Itens só depois das declarações.** Se o portal mostra o aviso de que falta o termo
+      ou as declarações e a extensão não tem o que marcar, os itens não são tentados; o
+      painel diz o que falta e oferece "Tentar cadastrar os itens mesmo assim".
+    - **Páginas.** `lib/ler-tela.js` lê se há "Próxima Página" e "Página Anterior";
+      `lib/paginas.js` decide para onde ir pelos números dos itens à vista (uma página de
+      cada vez, primeiro para a frente); `lib/agir-na-tela.js` ganhou o pedido `pagina`,
+      que só clica nesses dois botões e nunca com item em edição. Item que não aparece em
+      página nenhuma é avisado ("Não encontrei o item n"); troca de página que falha não é
+      repetida sozinha na mesma página; sem botões de página à vista, pede para passar à mão.
+      O painel lembra os itens que já teve à vista e não cadastrou, para não voltar à página
+      deles sozinho (dois itens ilegíveis em páginas diferentes o fariam ir e voltar).
+    - **Nada das declarações vai ao site.** O que a extensão marcou fica anotado só no
+      navegador (`declaracoes:<compra>`). Um registro no site de quem aceitou o termo em
+      cada pregão não foi feito (ficou como oferta).
+    - **Só clica onde a entrega pede.** As exceções à regra "nunca clicar fora do bloco do
+      item" são: o link do termo, as caixas e os botões do diálogo do termo, os dois pares
+      de opções de desempate (e a sanfona que os guarda) e os dois botões de página.
+    - **Não visto no portal real.** O diálogo do termo nunca foi visto por dentro: a
+      extensão procura títulos, frases e `data-test` do mapa de 16/12. Se a tela real for
+      diferente, ela se recusa a marcar e diz por quê.
 
 ## Medição da nota por segmento (15/12/2026)
 
