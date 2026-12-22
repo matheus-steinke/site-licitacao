@@ -125,7 +125,7 @@ export function lerTelaDeProposta() {
   function botaoDePagina(rotulo) {
     const achados = [...document.querySelectorAll("button[aria-label]")].filter((b) => (b.getAttribute("aria-label") ?? "").trim() === rotulo);
     if (achados.length === 0) return "sem";
-    const apagado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled");
+    const apagado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled") || b.classList.contains("p-disabled");
     return achados.every(apagado) ? "apagada" : "ha";
   }
   const paginas = { proxima: botaoDePagina("Próxima Página"), anterior: botaoDePagina("Página Anterior") };

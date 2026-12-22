@@ -1,4 +1,4 @@
-// Painel lateral da extensão (etapas 13.2 e 13.3):
+// Painel lateral da extensão (etapas 13.2, 13.3 e 13.4):
 //   - olha o ENDEREÇO da aba do Compras.gov.br para saber qual pregão está aberto;
 //   - pede ao serviço do Licita Saúde a proposta que a empresa preparou para ele;
 //   - na tela "Cadastrar proposta", lê os itens que estão à vista e confere com a proposta,
@@ -12,13 +12,17 @@
 //     não mexe em item que não é da proposta;
 //   - avisa ao site quais itens gravou ou conferiu (número do item e um sinal), para o site
 //     mostrar "x de y no portal". Nenhum valor, quantidade, marca ou modelo lido do portal sai
-//     do navegador.
+//     do navegador;
+//   - na sala de disputa (13.4), só lê: mostra a situação de cada item da proposta, o melhor
+//     valor, o seu valor, se está ganhando ou perdendo e o piso definido no site. Não dá
+//     lance, não clica em nada e não envia ao site nada do que leu na sala.
 import { SITE } from "./config.js";
 import { agirNaTela } from "./lib/agir-na-tela.js";
 import { assinaturaDoItem, camposADigitar, camposDiferentes, depoisDeSalvar, MOTIVOS, planejarItem, totalConfere } from "./lib/cadastrar.js";
 import { compararItem, compararProposta } from "./lib/comparar.js";
 import { decomporCompra, lerEndereco, PORTAL } from "./lib/compra.js";
 import { declaracoesNaTela } from "./lib/declaracoes-na-tela.js";
+import { avisosDaDisputa, contarDisputa, montarDisputa, nomeDaAba } from "./lib/disputa.js";
 import { declaracoesAMarcar, lerPadrao, linhasDasDeclaracoes, marcarDeclaracoes, pedidoDeDeclaracoes, planejarDeclaracoes, portalEsperaDeclaracoes, VERSAO_DO_TERMO } from "./lib/declaracoes.js";
 import {
   codigoCompleto,
@@ -31,6 +35,7 @@ import {
   quantidadeParaDigitar,
   valorParaDigitar,
 } from "./lib/formato.js";
+import { lerSalaDeDisputa } from "./lib/ler-disputa.js";
 import { lerTelaDeProposta } from "./lib/ler-tela.js";
 import { assinaturaDaPagina, paraOndeIr } from "./lib/paginas.js";
 import { contarNoSite, marcaDoSinal, oQueRegistrar, SINAIS_POR_PEDIDO } from "./lib/registro.js";
@@ -54,6 +59,11 @@ let naTela = "";
 let conferindo = null;
 /** A última conferência desenhada, para só mexer no painel quando algo mudar. */
 let conferenciaNaTela = "";
+/**
+ * A proposta que está no painel enquanto a aba do portal está na sala de disputa (13.4).
+ * @type {{ abaId: number, compra: string, itens: any[], pronta: boolean } | null}
+ */
+let disputando = null;
 
 // ---------------------------------------------------------------------------
 // Peças de tela
@@ -78,6 +88,9 @@ function el(tag, atributos = {}, filhos = []) {
 /** @param {(Node | string | null | undefined | false)[]} nos */
 function mostrar(...nos) {
   conferindo = null;
+  disputando = null;
+  disputaNaTela = "";
+  ultimaDisputa = null;
   conferenciaNaTela = "";
   pararContagem();
   cadastroNaTela = "";
@@ -1276,6 +1289,7 @@ function telaDaProposta(resposta, compra, tela, abaId) {
   const pronta = resposta.situacao === "pronta";
   const declaracoes = lerPadrao(resposta.declaracoes);
   const confere = tela === "proposta" && itens.length > 0 && typeof abaId === "number";
+  const naDisputa = tela === "disputa" && itens.length > 0 && typeof abaId === "number";
   // Uma passada de cadastro que estivesse em curso para aqui: a tela vai ser redesenhada.
   cadastro.passada += 1;
   cadastro.itemAtual = null;
@@ -1293,8 +1307,13 @@ function telaDaProposta(resposta, compra, tela, abaId) {
       ]),
       el("p", {}, [linkDoSite(caminhoDaProposta, "Abrir a proposta no site")]),
     ]),
-    pronta ? null : el("p", { class: "aviso", role: "status", "data-testid": "aviso-em-preparo" }, ["A proposta ainda não foi marcada como pronta no site. Os valores abaixo podem mudar."]),
-    tela === "proposta" ? null : el("p", { class: "discreto", "data-testid": "outra-tela" }, ["Para cadastrar e conferir, abra a tela “Cadastrar proposta” deste pregão no portal."]),
+    pronta
+      ? null
+      : el("p", { class: "aviso", role: "status", "data-testid": "aviso-em-preparo" }, [
+          naDisputa ? "A proposta ainda não foi marcada como pronta no site: o piso de cada item só vem para a extensão com a proposta pronta." : "A proposta ainda não foi marcada como pronta no site. Os valores abaixo podem mudar.",
+        ]),
+    tela === "outra" ? el("p", { class: "discreto", "data-testid": "outra-tela" }, ["Para cadastrar e conferir, abra a tela “Cadastrar proposta” deste pregão no portal. Para acompanhar os lances, abra a disputa."]) : null,
+    tela === "disputa" && !naDisputa && itens.length > 0 ? el("p", { class: "discreto" }, ["Não achei a aba do portal para acompanhar a disputa. Clique em Atualizar."]) : null,
     confere
       ? el("div", { class: "caixa conferencia", role: "status", "data-testid": "conferencia", "data-estado": "lendo" }, [
           el("h2", {}, ["Conferência com a tela do portal"]),
@@ -1303,9 +1322,18 @@ function telaDaProposta(resposta, compra, tela, abaId) {
       : null,
     confere ? el("div", { class: "caixa conferencia", role: "status", "data-testid": "declaracoes", "data-estado": "lendo" }, [el("h2", {}, ["Declarações"])]) : null,
     confere ? el("div", { class: "caixa conferencia", role: "status", "data-testid": "cadastro", "data-estado": "lendo" }, [el("h2", {}, ["Cadastro no portal"])]) : null,
-    itens.length > 0 ? el("ul", { class: "itens", "data-testid": "itens-da-proposta" }, itens.map(cartaoDoItem)) : el("p", { class: "discreto" }, ["Nenhum item marcado para entrar na proposta."]),
-    avisoSoLe(),
+    naDisputa ? caixaDaDisputa() : null,
+    naDisputa
+      ? el("ul", { class: "itens", "data-testid": "itens-da-disputa" })
+      : itens.length > 0
+        ? el("ul", { class: "itens", "data-testid": "itens-da-proposta" }, itens.map(cartaoDoItem))
+        : el("p", { class: "discreto" }, ["Nenhum item marcado para entrar na proposta."]),
+    naDisputa ? avisoSoLeDaDisputa() : avisoSoLe(),
   );
+  if (naDisputa) {
+    disputando = { abaId, compra, itens, pronta };
+    void lerDisputa();
+  }
   if (confere) {
     const alvo = { abaId, compra, itens, pronta, declaracoes };
     conferindo = alvo;
@@ -1366,6 +1394,246 @@ async function atualizar(forcar = false) {
 }
 
 // ---------------------------------------------------------------------------
+// Sala de disputa (13.4): só leitura
+// ---------------------------------------------------------------------------
+
+/** O que está desenhado no quadro "Disputa", para só mexer no painel quando algo mudar. */
+let disputaNaTela = "";
+/** As linhas da última leitura, para saber o que mudou (aviso sonoro). */
+let ultimaDisputa = null;
+let lendoASala = false;
+/** O último aviso dado (texto), mostrado no quadro até vir outro. */
+let ultimoAvisoDaDisputa = "";
+
+let somLigado = false;
+/** @type {AudioContext | null} */
+let audio = null;
+
+/** Um ou mais bipes curtos. Só toca com o aviso sonoro ligado pela pessoa. */
+function tocarAviso(vezes = 2) {
+  if (!somLigado) return;
+  try {
+    audio ??= new AudioContext();
+    void audio.resume();
+    for (let i = 0; i < vezes; i++) {
+      const inicio = audio.currentTime + i * 0.28;
+      const nota = audio.createOscillator();
+      const volume = audio.createGain();
+      nota.frequency.value = 880;
+      volume.gain.setValueAtTime(0.0001, inicio);
+      volume.gain.exponentialRampToValueAtTime(0.25, inicio + 0.02);
+      volume.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.2);
+      nota.connect(volume).connect(audio.destination);
+      nota.start(inicio);
+      nota.stop(inicio + 0.22);
+    }
+  } catch {
+    // Sem som neste navegador: o aviso continua aparecendo escrito no quadro.
+  }
+}
+
+function botaoDoSom() {
+  const botao = /** @type {HTMLButtonElement} */ (el("button", { type: "button", class: "pequeno", "data-testid": "som-da-disputa" }));
+  const escrever = () => {
+    botao.textContent = somLigado ? "Desligar aviso sonoro" : "Ligar aviso sonoro";
+    botao.setAttribute("aria-pressed", String(somLigado));
+  };
+  escrever();
+  botao.addEventListener("click", () => {
+    somLigado = !somLigado;
+    escrever();
+    void chrome.storage.local.set({ somDaDisputa: somLigado });
+    // Um bipe de amostra, para a pessoa saber como é (e para o navegador liberar o som).
+    tocarAviso(1);
+  });
+  return botao;
+}
+
+function caixaDaDisputa() {
+  return el("div", { class: "caixa conferencia", "data-testid": "disputa", "data-estado": "lendo" }, [
+    el("div", { class: "linha" }, [el("h2", {}, ["Disputa"]), botaoDoSom()]),
+    el("p", { class: "discreto" }, ["O aviso sonoro toca quando você passa a perder um item ou quando o melhor valor chega ao piso."]),
+    el("div", { class: "resumo-da-disputa", role: "status", "data-testid": "resumo-da-disputa" }, [el("p", { class: "discreto" }, ["Lendo a sala de disputa..."])]),
+  ]);
+}
+
+function avisoSoLeDaDisputa() {
+  return el("p", { class: "so-le", "data-testid": "so-le" }, [
+    "Na sala de disputa a extensão só lê a aba que está à vista no portal: não dá lances, não clica em nada e não envia ao site nada do que leu. O piso é o valor final mínimo definido na proposta do site; os lances são seus.",
+  ]);
+}
+
+const ROTULOS_DA_ETAPA = {
+  aberta: "Etapa aberta",
+  aleatorio: "Etapa aberta (aleatório): pode encerrar a qualquer momento",
+  fechada: "Etapa fechada: lance único",
+  encerrada: "Disputa encerrada",
+  aguardando: "Aguardando disputa",
+  reinicio: "Aguardando decisão sobre reinício",
+  anulado: "Anulado",
+};
+
+/** @param {import("./lib/disputa.js").LinhaDaDisputa} linha */
+function linhasDoPiso(linha) {
+  /** @type {{ tom: string, texto: string, marca: string }[]} */
+  const saida = [];
+  if (!linha.naAba || linha.piso === null) return saida;
+  if (!linha.comparavel) {
+    saida.push({ tom: "atencao", marca: "nao-comparado", texto: "Não comparei com o piso: os valores desta tela não estão em reais por unidade." });
+    return saida;
+  }
+  if (linha.melhorEPiso === "acima") saida.push({ tom: "neutro", marca: "melhor", texto: `O melhor valor está ${formatarValor(linha.distancia)} acima do piso.` });
+  if (linha.melhorEPiso === "no_piso") saida.push({ tom: "ruim", marca: "melhor", texto: "O melhor valor chegou ao piso." });
+  if (linha.melhorEPiso === "abaixo") saida.push({ tom: "ruim", marca: "melhor", texto: `O melhor valor está ${formatarValor(linha.distancia)} abaixo do piso.` });
+  if (linha.meuEPiso === "acima") saida.push({ tom: "neutro", marca: "meu", texto: `Seu valor ainda pode baixar ${formatarValor(linha.folga)} até o piso.` });
+  if (linha.meuEPiso === "no_piso") saida.push({ tom: "atencao", marca: "meu", texto: "Seu valor já está no piso." });
+  if (linha.meuEPiso === "abaixo") saida.push({ tom: "ruim", marca: "meu", texto: `Seu valor está ${formatarValor(linha.folga)} abaixo do piso.` });
+  return saida;
+}
+
+/**
+ * @param {import("./lib/disputa.js").LinhaDaDisputa} linha
+ * @param {import("./lib/disputa.js").Sala["aba"]} aba
+ */
+function cartaoDaDisputa(linha, aba) {
+  const piso = linha.piso !== null ? formatarValor(linha.piso) : "sem piso no site";
+  const cabeca = [el("h2", {}, [`Item ${linha.numero}`]), linha.descricao ? el("p", { class: "descricao" }, [linha.descricao]) : null];
+  if (!linha.naAba) {
+    return el("li", { class: "item", "data-testid": "item-da-disputa", "data-item": String(linha.numero), "data-etapa": "fora" }, [
+      ...cabeca,
+      el("p", { class: "discreto", "data-testid": "fora-da-aba" }, [`Não está na aba “${nomeDaAba(aba)}” do portal agora.`]),
+      el("dl", { class: "campos" }, [el("dt", {}, ["Piso"]), el("dd", { "data-campo": "piso" }, [piso]), el("span")]),
+    ]);
+  }
+  const etapa = linha.etapa ?? "outra";
+  const tomDaPosicao = linha.posicao === "ganhando" ? "ok" : linha.posicao === "perdendo" ? "ruim" : "neutro";
+  const textoDaPosicao =
+    linha.posicao === "ganhando" ? "Ganhando" : linha.posicao === "perdendo" ? "Perdendo" : linha.posicao === "sem_posicao" ? "Sem posição: a tela não mostra quem está ganhando agora" : null;
+  const valor = (numero, naTela) => (numero !== null ? formatarValor(numero) : naTela || "(não li)");
+  return el("li", { class: `item${linha.emDisputa ? " em-disputa" : ""}`, "data-testid": "item-da-disputa", "data-item": String(linha.numero), "data-etapa": etapa, "data-posicao": linha.posicao ?? "", "data-piso": linha.melhorEPiso ?? "" }, [
+    ...cabeca,
+    el("p", { class: "etapa", "data-testid": "etapa" }, [ROTULOS_DA_ETAPA[etapa] ?? (linha.situacaoNaTela ? `${linha.situacaoNaTela} (situação que a extensão não conhece)` : "Situação não reconhecida")]),
+    textoDaPosicao ? el("p", { class: `posicao ${tomDaPosicao}`, "data-testid": "posicao" }, [textoDaPosicao]) : null,
+    el("dl", { class: "campos" }, [
+      el("dt", {}, [etapa === "fechada" ? "Melhor valor da etapa aberta" : "Melhor valor"]),
+      el("dd", { "data-campo": "melhor" }, [valor(linha.melhor, linha.melhorNaTela)]),
+      el("span"),
+      el("dt", {}, ["Meu valor"]),
+      el("dd", { "data-campo": "meu" }, [valor(linha.meu, linha.meuNaTela)]),
+      el("span"),
+      el("dt", {}, ["Piso"]),
+      el("dd", { "data-campo": "piso" }, [piso]),
+      el("span"),
+      ...(linha.tempo ? [el("dt", {}, ["Tempo restante"]), el("dd", { "data-campo": "tempo" }, [`${linha.tempo} (aproximado)`]), el("span")] : []),
+    ]),
+    ...linhasDoPiso(linha).map((nota) => el("p", { class: `conferido ${nota.tom}`, "data-testid": "piso-do-item", "data-sobre": nota.marca }, [nota.texto])),
+  ]);
+}
+
+const horaDeAgora = () => new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+/** @param {import("./lib/disputa.js").Sala | null} sala a leitura da sala; null se não deu para ler */
+function desenharDisputa(sala) {
+  const alvo = disputando;
+  const caixa = conteudo.querySelector('[data-testid="disputa"]');
+  const resumo = conteudo.querySelector('[data-testid="resumo-da-disputa"]');
+  const lista = conteudo.querySelector('[data-testid="itens-da-disputa"]');
+  if (!alvo || !caixa || !resumo || !lista) return;
+
+  const p = (classe, marca, texto) => el("p", { class: classe, "data-testid": marca }, [texto]);
+  if (!sala || !sala.sala) {
+    const assinatura = "sem-sala";
+    if (disputaNaTela === assinatura) return;
+    disputaNaTela = assinatura;
+    ultimaDisputa = null;
+    caixa.setAttribute("data-estado", "sem_sala");
+    resumo.replaceChildren(p("atencao", "sem-sala", "Não reconheci a sala de disputa nesta tela. Se a página ainda está carregando, aguarde. Se continuar assim, o portal pode ter mudado: acompanhe direto por ele."));
+    lista.replaceChildren();
+    return;
+  }
+
+  const { linhas, foraDaProposta } = montarDisputa(alvo.itens, sala);
+  const semAba = sala.aba === null;
+  // O aviso sonoro só vale de uma leitura boa para outra, na mesma aba.
+  const avisos = semAba ? [] : avisosDaDisputa(ultimaDisputa, linhas);
+  ultimaDisputa = semAba ? null : linhas;
+  if (avisos.length > 0) {
+    ultimoAvisoDaDisputa = `${horaDeAgora()}: ${avisos.map((aviso) => (aviso.motivo === "perdendo" ? `você passou a perder o item ${aviso.numero}` : `o melhor valor do item ${aviso.numero} chegou ao piso`)).join("; ")}.`;
+    tocarAviso(avisos.some((aviso) => aviso.motivo === "piso") ? 3 : 2);
+  }
+
+  const assinatura = JSON.stringify([sala, linhas, ultimoAvisoDaDisputa]);
+  const lidoAs = p("discreto", "lido-as", `Lido às ${horaDeAgora()}.`);
+  if (disputaNaTela === assinatura) {
+    // Nada mudou na sala: só a hora da leitura anda.
+    resumo.querySelector('[data-testid="lido-as"]')?.replaceWith(lidoAs);
+    return;
+  }
+  disputaNaTela = assinatura;
+  caixa.setAttribute("data-estado", semAba ? "sem_aba" : "lida");
+  caixa.setAttribute("data-aba", sala.aba ?? "");
+
+  if (semAba) {
+    resumo.replaceChildren(p("atencao", "sem-aba", "Não consegui ver qual aba da sala está aberta. Clique em “Em disputa” no portal."), lidoAs);
+    lista.replaceChildren();
+    return;
+  }
+  const contas = contarDisputa(linhas);
+  const partes = [];
+  if (contas.ganhando) partes.push(`${contas.ganhando} ganhando`);
+  if (contas.perdendo) partes.push(`${contas.perdendo} perdendo`);
+  if (contas.semPosicao) partes.push(`${contas.semPosicao} sem posição`);
+  resumo.replaceChildren(
+    ...[
+      p("", "aba-a-vista", `Aba à vista no portal: ${nomeDaAba(sala.aba)}.`),
+      sala.aba === "em_disputa" ? null : p("atencao", "outra-aba", "Para acompanhar os lances, deixe o portal na aba “Em disputa”: a extensão só lê a aba que está à vista."),
+      sala.aba === "em_disputa"
+        ? p(contas.perdendo ? "ruim" : "", "contas-da-disputa", contas.emDisputa === 0 ? "Nenhum item da proposta em disputa agora." : `${varios(contas.emDisputa, "item da proposta em disputa", "itens da proposta em disputa")}: ${partes.join(", ")}.`)
+        : null,
+      contas.noPiso ? p("ruim", "no-piso", `${varios(contas.noPiso, "item com o melhor valor", "itens com o melhor valor")} no piso ou abaixo dele.`) : null,
+      ultimoAvisoDaDisputa ? p("atencao", "ultimo-aviso", `Último aviso, às ${ultimoAvisoDaDisputa}`) : null,
+      sala.conectado === false ? p("ruim", "sem-conexao", "O portal não está mostrando a conexão em verde: os valores podem estar parados. Recarregue a página do portal.") : null,
+      sala.escondida ? p("atencao", "aba-escondida", "A aba do portal está em segundo plano: o relógio pode estar atrasado.") : null,
+      sala.naoReconhecidos > 0 ? p("atencao", "nao-reconhecidos", `${varios(sala.naoReconhecidos, "cartão da sala que não reconheci", "cartões da sala que não reconheci")} (pode ser um grupo de itens): acompanhe direto pelo portal.`) : null,
+      foraDaProposta > 0 ? p("discreto", "fora-da-proposta", `${varios(foraDaProposta, "item desta aba não está", "itens desta aba não estão")} na proposta do site.`) : null,
+      lidoAs,
+    ].filter((no) => !!no),
+  );
+  lista.replaceChildren(...linhas.map((linha) => cartaoDaDisputa(linha, sala.aba)));
+}
+
+/** Lê a sala de disputa na aba do portal. Só lê. */
+async function lerDisputa() {
+  const alvo = disputando;
+  if (!alvo || lendoASala || document.visibilityState !== "visible") return;
+  lendoASala = true;
+  /** @type {import("./lib/disputa.js").Sala | null} */
+  let lido = null;
+  let mesmaTela = true;
+  try {
+    const naMesmaTela = async () => {
+      const endereco = lerEndereco((await chrome.tabs.get(alvo.abaId)).url);
+      return endereco.compra === alvo.compra && endereco.tela === "disputa";
+    };
+    if (await naMesmaTela()) {
+      const [resultado] = await chrome.scripting.executeScript({ target: { tabId: alvo.abaId }, func: lerSalaDeDisputa });
+      const veio = resultado?.result;
+      if (veio && Array.isArray(veio.itens) && (await naMesmaTela())) lido = veio;
+      else if (veio) mesmaTela = false;
+    } else {
+      mesmaTela = false;
+    }
+  } catch {
+    lido = null;
+  } finally {
+    lendoASala = false;
+  }
+  // A aba saiu da sala: o painel já vai se atualizar pelo aviso da aba.
+  if (disputando !== alvo || !mesmaTela) return;
+  desenharDisputa(lido);
+}
+
+// ---------------------------------------------------------------------------
 // Início e o que faz o painel se atualizar
 // ---------------------------------------------------------------------------
 
@@ -1383,7 +1651,10 @@ chrome.tabs.onActivated.addListener(atualizarLogo);
 chrome.tabs.onRemoved.addListener(atualizarLogo);
 // Ligado ou desligado em outro painel deste navegador.
 chrome.storage.onChanged.addListener((mudancas, area) => {
-  if (area === "local" && "chave" in mudancas) void lerLigacao().then(() => atualizar(true));
+  if (area === "local" && "chave" in mudancas) void chrome.storage.local.get("somDaDisputa").then((guardado) => {
+  somLigado = guardado.somDaDisputa === true;
+});
+void lerLigacao().then(() => atualizar(true));
 });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") void atualizar(true);
@@ -1392,5 +1663,10 @@ document.addEventListener("visibilitychange", () => {
 // A pessoa mexe na tela do portal (abre item, digita, salva, troca de página): a conferência
 // acompanha, relendo o que está à vista de tempos em tempos enquanto o painel está aberto.
 setInterval(() => void conferir(), 2500);
+// A sala de disputa muda sozinha (situação, valores, relógio): a leitura é a cada segundo.
+setInterval(() => void lerDisputa(), 1000);
 
+void chrome.storage.local.get("somDaDisputa").then((guardado) => {
+  somLigado = guardado.somDaDisputa === true;
+});
 void lerLigacao().then(() => atualizar(true));

@@ -362,7 +362,9 @@ async function CartaoDaExtensao({ orgId, usuarioId, ehDono }: { orgId: string; u
         <CardDescription>
           A extensão para Chrome e Edge mostra, ao lado do pregão aberto no Compras.gov.br, a proposta que você preparou aqui, e confere com o que está na tela do
           portal. Com a proposta marcada como pronta, ela cadastra os itens no portal e avisa o site de quais itens gravou ou conferiu (só o número do item,
-          sem nenhum valor lido do portal). Ela se liga à empresa por um código, nunca pela senha do gov.br.
+          sem nenhum valor lido do portal). Na sala de disputa (versão 0.6.0 em diante), ela só lê a tela e mostra, por item, o melhor valor, o seu valor, se
+          você está ganhando ou perdendo e o piso definido na proposta; não dá lances e não envia ao site nada do que leu. Ela se liga à empresa por um código,
+          nunca pela senha do gov.br.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

@@ -115,7 +115,8 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
   [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md)).
   No mesmo dia a **sala do fornecedor foi lida ao vivo** (modo Aberto/Fechado, um item do
   início ao fim): seletores, situações e a forma de atualização estão no mesmo documento.
-  Falta ver um lance de concorrente chegando e o modo Aberto.
+  Falta ver um lance de concorrente chegando e o modo Aberto. Com esse mapa a 13.4 foi
+  construída (seção "Extensão: acompanhar a disputa (13.4)").
 - O termo de uso da **conta gov.br** (a página pública não abre por acesso automático, que é
   barrado pela proteção do site) e algum termo aceito na área logada, se existir. O conjunto é
   mostrado ao dono do projeto antes da 13.3.
@@ -196,7 +197,7 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar (**pronta**; testada pelo dono do projeto num pregão real em 16/12/2026) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br, mostra a proposta preparada ao lado e confere com a tela, só lendo |
 | 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; as três entregas prontas, à espera do teste num pregão real**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
-| 13.4 Acompanhar a disputa | A extensão lê a sala de disputa: posição por item, melhor lance, item que chegou ao piso. Painel no site e alerta no sino. Os lances são dados pela pessoa (o portal não tem robô oficial) |
+| 13.4 Acompanhar a disputa (**aprovada e pronta em 22/12/2026, versão 0.6.0; à espera do teste numa disputa real**) | A extensão lê a sala de disputa e mostra no painel, por item da proposta: situação, melhor valor, meu valor, ganhando ou perdendo e o piso ao lado, com aviso quando o melhor valor chega ao piso. Só no painel da extensão: painel no site e sino ficaram de fora por decisão do dono do projeto. Os lances são dados pela pessoa (o portal não tem robô oficial). Detalhes na seção "Extensão: acompanhar a disputa (13.4)" |
 | 13.5 Robô próprio | É o único caminho para lance automático. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
 ## Decisões aprovadas (15/12/2026)
@@ -654,6 +655,66 @@ de 16/12 descreve o diálogo do termo (título, nove caixas, "Marcar todas", Con
 estrutura dele por dentro não foi vista: se for diferente do que a extensão procura, ela
 não marca e diz por quê, e o termo continua sendo aceito à mão.
 
+## Extensão: acompanhar a disputa (13.4)
+
+Plano aprovado pelo dono do projeto em 22/12/2026, com duas decisões: **o piso vai para a
+extensão** (só com a proposta pronta) e **a disputa fica só no painel da extensão**, sem
+painel no site e sem sino, por enquanto. Pronta no mesmo dia, na versão 0.6.0.
+
+**O que a pessoa vê.** Com o painel aberto na sala de disputa
+(`/seguro/fornecedor/disputa?compra=`) de um pregão com proposta no site, o painel troca a
+lista de cadastro pelo quadro **Disputa**:
+
+- no alto: a aba que está à vista no portal, quantos itens da proposta estão em disputa
+  (ganhando, perdendo, sem posição), quantos têm o melhor valor no piso ou abaixo dele, o
+  último aviso e a hora da última leitura;
+- um cartão por item da proposta, os que estão em disputa primeiro: a situação, "Ganhando"
+  ou "Perdendo", o melhor valor, o meu valor, o piso e, quando a tela mostra, o tempo
+  restante (marcado como aproximado);
+- contra o piso: "O melhor valor está R$ x acima do piso", "chegou ao piso" ou "está R$ x
+  abaixo do piso", e "Seu valor ainda pode baixar R$ x até o piso".
+
+**Regras da leitura**
+
+| Regra | Por quê |
+|---|---|
+| Só lê a aba à vista (`p-tabpanel-active`) | As três abas ficam na página ao mesmo tempo; misturar daria item aguardando como se estivesse em disputa. Para acompanhar, o portal fica na aba "Em disputa" |
+| A etapa vem do texto da situação, nunca do relógio | No período aleatório o relógio some com a disputa aberta |
+| Sem polegar na tela, "sem posição" | Na etapa fechada a sala não diz quem está ganhando; o painel não repete a posição anterior |
+| A sala não mostra número de posição | Só ganhando ou perdendo |
+| O relógio é aproximado | Pode atrasar com a aba do portal em segundo plano; o painel avisa quando ela está escondida |
+| Só compara com o piso valor em reais por unidade | O piso do site é em reais por unidade. Pregão por desconto ou valor total aparecem como estão na tela, sem comparação |
+| Cartão sem número claro não é lido | Grupo de itens não foi visto no mapa: o painel conta "cartões que não reconheci" e manda acompanhar pelo portal |
+| Situação desconhecida aparece com o texto da tela | Sem adivinhar o que quer dizer |
+| Indicador de conexão diferente de verde gera aviso | Os valores podem estar parados |
+
+**Aviso sonoro.** Desligado no começo; a pessoa liga por um botão do quadro (a escolha fica
+no navegador). Toca quando um item em disputa passa de ganhando para perdendo, ou quando o
+melhor valor chega ao piso (ou passa dele). Só vale de uma leitura para a seguinte: abrir
+o painel, trocar de aba no portal ou um item entrar em disputa não tocam.
+
+**O que a extensão não faz na sala.** Não dá lance, não digita no campo de lance, não clica
+em nada, não troca de aba, não chama o portal e não envia ao site nada do que leu. Ao
+serviço do site vai o mesmo pedido de sempre (a proposta do pregão).
+
+**O piso.** `extensao_proposta` devolve `valor_final_minimo` em cada item, só com a
+proposta marcada como pronta e só no item que tem piso (migration
+`20261222184925_piso_para_a_extensao`). Com a proposta em preparo o painel mostra a sala
+sem o piso e diz por quê.
+
+**Como foi testado.** Testes de unidade da leitura e das regras em cima de uma imitação da
+sala (`src/lib/extensao/imitacao-da-sala.ts`, feita a partir do mapa) e a extensão de
+verdade no Chromium, com a imitação no lugar do portal: leitura das etapas, lance de
+concorrente (passa a perder, melhor valor fura o piso), período aleatório, troca de aba,
+situação desconhecida, conexão, grupo de itens, proposta em preparo e o aviso sonoro.
+
+**Ainda não visto no portal real:** um lance de concorrente chegando, o modo Aberto com
+prorrogação automática, itens em grupo e a queda do indicador de conexão.
+
+**Pontos de extensão (não feitos):** painel da disputa no site e alerta no sino (pedem a
+decisão de mandar ao site valores lidos da sala); usar o prazo com segundos da mensagem de
+início da etapa fechada no lugar do relógio da tela; robô próprio (13.5).
+
 ## Regras que valem para a etapa toda
 
 - A senha do gov.br **nunca passa pelo site**. A extensão trabalha na sessão que a pessoa
@@ -689,3 +750,6 @@ Licitações-e e outros portais, anexar documentos, responder no chat e negocia�
 - **A extensão depende da tela do portal.** Quando o portal mudar, a extensão pode parar de
   reconhecer os campos e precisar de ajuste. Ela deve avisar e não preencher quando não
   reconhecer a tela.
+- **O quadro da disputa é um apoio, não a fonte.** O que vale é a tela do portal. A leitura
+  é feita a cada segundo, o relógio pode atrasar e a comparação com o piso depende de o
+  piso estar certo no site. O lance é sempre conferido e dado pela pessoa no portal.

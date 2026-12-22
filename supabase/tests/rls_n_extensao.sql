@@ -162,7 +162,7 @@ select teste.espera(
 select teste.espera(
   position('minimo' in :'r') = 0
   and not exists (select 1 from jsonb_array_elements(:'r'::jsonb -> 'proposta' -> 'itens') e where e::text like '%98%'),
-  'o valor final mínimo (piso) não vai para a extensão');
+  'com a proposta em preparo, o valor final mínimo (piso) não vai para a extensão');
 select teste.espera(
   :'r'::jsonb ? 'declaracoes' and :'r'::jsonb -> 'declaracoes' = 'null'::jsonb,
   'sem padrão autorizado, as declarações vão vazias para a extensão');
@@ -176,7 +176,21 @@ set local role service_role;
 select teste.espera(
   public.extensao_proposta(:'chave', '92665805001322026') ->> 'situacao' = 'pronta',
   'proposta marcada como pronta');
+-- Etapa 13.4: com a proposta pronta, o piso acompanha o item, para a extensão mostrar na disputa.
+select public.extensao_proposta(:'chave', '92665805001322026') as r \gset
+select teste.espera(
+  (:'r'::jsonb -> 'proposta' -> 'itens' -> 0 ->> 'valor_final_minimo')::numeric = 98
+  and jsonb_array_length(:'r'::jsonb -> 'proposta' -> 'itens') = 1
+  and position('60' in (:'r'::jsonb -> 'proposta' -> 'itens')::text) = 0,
+  'com a proposta pronta, o piso vai junto do item (e nada do item que não entra)');
 reset role;
+update public.proposta_itens set valor_final_minimo = null where proposta_id = :'proposta' and numero_item = 1;
+set local role service_role;
+select teste.espera(
+  not ((public.extensao_proposta(:'chave', '92665805001322026') -> 'proposta' -> 'itens' -> 0) ? 'valor_final_minimo'),
+  'item sem piso vai sem o campo do piso');
+reset role;
+update public.proposta_itens set valor_final_minimo = 98 where proposta_id = :'proposta' and numero_item = 1;
 
 -- ---------------------------------------------------------------------------
 -- Quem vê e quem desliga

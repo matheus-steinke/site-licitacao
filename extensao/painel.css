@@ -61,5 +61,12 @@ a { color: var(--primaria); }
 .conferido p:first-child { font-weight: 600; }
 .cadastro-do-item button.texto { justify-self: start; }
 .conferencia .ruim { font-weight: 500; }
+.resumo-da-disputa { display: grid; gap: 4px; font-size: 13px; }
+.item.em-disputa { border-color: var(--primaria); border-width: 2px; }
+.item .etapa { font-size: 12.5px; color: var(--discreto); }
+.item .posicao { font-weight: 600; }
+.item .posicao.ok { color: var(--ok); }
+.item .posicao.ruim { color: var(--erro); }
+.item .posicao.neutro { color: var(--discreto); font-weight: 500; }
 .rodape { border-top: 1px solid var(--borda); padding: 10px 14px; font-size: 12.5px; color: var(--discreto); display: grid; gap: 4px; }
 [hidden] { display: none !important; }

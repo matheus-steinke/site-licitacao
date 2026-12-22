@@ -162,7 +162,8 @@ a sessão, pelo Claude no Chrome, só olhando.
 
 Lida ao vivo pelo Claude no Chrome, das 15:00 às 15:31, só olhando (nada digitado nem
 enviado): um item do início ao encerramento e outro aguardando abertura. É a tela que a
-13.4 lê. **Os seletores não são os da página pública:** aqui não existem `app-card-item`
+13.4 lê (`extensao/lib/ler-disputa.js`; a imitação usada nos testes está em
+`src/lib/extensao/imitacao-da-sala.ts`). **Os seletores não são os da página pública:** aqui não existem `app-card-item`
 nem `[data-test="item"]`.
 
 **A página**

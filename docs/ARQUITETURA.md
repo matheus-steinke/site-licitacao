@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real; **13.4 (acompanhar a disputa) aprovada e pronta em 22/12/2026** (decisão 178: a extensão 0.6.0 lê a sala de disputa e mostra o piso ao lado; só no painel, nada vai ao site), à espera do teste numa disputa real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -950,9 +950,10 @@ decisões técnicas.
       automático; a 13.5 (robô próprio) é o único caminho para isso e continua dependendo de
       plano e aprovação próprios.
     - O valor final mínimo continua na proposta do site como o piso da empresa por item. Ele
-      continua sem ir para a extensão enquanto nenhuma parte precisar dele.
+      continua sem ir para a extensão enquanto nenhuma parte precisar dele (passou a ir na
+      13.4, decisão 178).
     - A 13.4 e a 13.5 precisam antes do mapa da sala com um item em disputa (posição,
-      cronômetro, campo e botão de lance), que ainda não foi lido.
+      cronômetro, campo e botão de lance). Lido em 22/12/2026 (`COMPRASGOV-TELAS.md`).
 
 174. **A extensão cadastra e salva no portal, 0.3.0 (13.3, entrega 1, 16/12/2026).** Três
     decisões do dono do projeto mudaram o aprovado em 15/12: a extensão clica em Salvar,
@@ -1053,6 +1054,40 @@ decisões técnicas.
     - **Não visto no portal real.** O diálogo do termo nunca foi visto por dentro: a
       extensão procura títulos, frases e `data-test` do mapa de 16/12. Se a tela real for
       diferente, ela se recusa a marcar e diz por quê.
+
+178. **Acompanhar a disputa, extensão 0.6.0 (13.4, 22/12/2026).** Plano aprovado pelo dono do
+    projeto em 22/12/2026, depois do mapa da sala do fornecedor lido no mesmo dia.
+    - **Duas decisões dele.** O piso vai para a extensão; e a disputa fica **só no painel
+      da extensão**: sem painel no site e sem sino, por enquanto. Assim continua valendo que
+      nenhum valor lido do portal sai do navegador. Levar a disputa ao site fica como ponto
+      de extensão (pediria uma decisão sobre mandar lances lidos ao site).
+    - **O piso vai junto com a proposta.** `extensao_proposta` passa a pôr
+      `valor_final_minimo` no item, só com a proposta `pronta` e só no item que entra e tem
+      piso. Nada novo é guardado e o serviço não mudou. Migration
+      `20261222184925_piso_para_a_extensao`. Escolha da construção: o piso vem em toda
+      consulta da proposta pronta (também na tela de cadastro, onde não é mostrado), para
+      não mudar o serviço.
+    - **Só leitura.** `lib/ler-disputa.js` é injetada na sala e lê a aba à vista
+      (`p-tabpanel-active`): número, texto da situação, relógio, melhor valor, meu valor e
+      o polegar. Não clica, não digita, não troca de aba e não chama o portal.
+      `lib/disputa.js` (pura, com testes) decide a etapa **pelo texto da situação, nunca
+      pelo relógio**, junta com a proposta e calcula a distância até o piso. A leitura é a
+      cada segundo, com o painel aberto.
+    - **Na dúvida, não afirma.** Sem saber qual aba está à vista, não lê item nenhum.
+      Cartão sem número claro (grupo de itens) é contado como não reconhecido. Sem polegar
+      na tela (etapa fechada), mostra "sem posição", nunca repete a anterior. Valor que não
+      está em reais por unidade (pregão por desconto, valor total) aparece como está na
+      tela e não é comparado com o piso. Situação desconhecida aparece com o texto da tela.
+    - **Aviso sonoro opcional**, ligado por um botão do painel (fica guardado no
+      navegador): toca quando um item em disputa passa de ganhando para perdendo ou quando
+      o melhor valor chega ao piso, só de uma leitura para a seguinte (abrir o painel ou
+      trocar de aba não toca). O último aviso fica escrito no quadro.
+    - **De passagem:** o botão de página apagado passa a ser reconhecido também pela classe
+      `p-disabled` (visto no paginador da página pública), em `ler-tela.js` e
+      `agir-na-tela.js`.
+    - **Não visto no portal real.** A leitura foi testada com uma imitação da sala feita a
+      partir do mapa (`src/lib/extensao/imitacao-da-sala.ts`). O mapa não viu lance de
+      concorrente chegando, o modo Aberto com prorrogação, nem itens em grupo.
 
 ## Medição da nota por segmento (15/12/2026)
 

@@ -68,7 +68,7 @@ export function agirNaTela(pedido) {
     // Não troca de página com item aberto e editado: a edição se perderia sem aviso.
     const editando = [...document.querySelectorAll("button")].some((b) => texto(b) === "Desfazer alterações" && !b.disabled && b.closest("[hidden]") === null);
     if (editando) return { ok: false, motivo: "item_em_edicao" };
-    const desligado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled");
+    const desligado = (b) => b.disabled || b.getAttribute("aria-disabled") === "true" || b.classList.contains("disabled") || b.classList.contains("p-disabled");
     const botoes = [...document.querySelectorAll("button[aria-label]")].filter((b) => (b.getAttribute("aria-label") ?? "").trim() === rotulo);
     if (botoes.length === 0) return { ok: false, motivo: "sem_botao_de_pagina" };
     const vivo = botoes.find((b) => !desligado(b) && b.closest("[hidden]") === null);
