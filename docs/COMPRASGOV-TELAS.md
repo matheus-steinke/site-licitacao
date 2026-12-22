@@ -158,21 +158,91 @@ a sessão, pelo Claude no Chrome, só olhando.
   "O item N está encerrado.", "O item N está aguardando decisão de reinício ou encerramento
   da etapa aberta pelo comprador."
 
-### Sala do fornecedor em disputa: só o que se viu num vídeo (sem HTML)
+### Sala do fornecedor em disputa (lida em 22/12/2026, Pregão 74/2026 da UASG 985703, modo Aberto/Fechado)
 
-De um vídeo público de junho/2025 (modo Aberto/Fechado). **Rótulos e comportamento apenas;
-nenhum seletor, e a tela pode ter mudado.** Não basta para construir a leitura.
+Lida ao vivo pelo Claude no Chrome, das 15:00 às 15:31, só olhando (nada digitado nem
+enviado): um item do início ao encerramento e outro aguardando abertura. É a tela que a
+13.4 lê. **Os seletores não são os da página pública:** aqui não existem `app-card-item`
+nem `[data-test="item"]`.
 
-- Em disputa: `Melhor valor` e `Meu valor` (4 casas), `Tempo restante` em `MM:SS`, campo
-  `Novo lance`, `Intervalo mínimo entre lances`, link `Enviar lance`; polegar para baixo
-  quando se está perdendo. **Não aparece número de posição** durante a disputa.
-- **Cronômetro ausente não quer dizer item encerrado:** no período aleatório ele some com a
-  disputa aberta. Decidir pela situação.
-- Item encerrado continua na aba "Em disputa" até "Retirar encerrados": não contar pela aba.
-- A lista de lances não diz quem deu cada lance e pede para recarregar.
-- **Ainda não visto:** todo o HTML da sala, como ela se atualiza (o indicador "Online"
-  sugere conexão aberta, não confirmado), como aparece quem está ganhando, o modo Aberto
-  com prorrogação, se há confirmação antes do envio.
+**A página**
+
+- Hierarquia: `app-disputa-fornecedor` > `p-tabs` > `p-tabpanel` >
+  `app-disputa-fornecedor-itens` (um por aba) > `p-dataview` > `div.cp-itens-disputa`.
+- Abas `p-tab[role="tab"]` ("Aguardando disputa", "Em disputa", "Encerrados"; o contador
+  some quando é zero; ids gerados, identificar pelo começo do texto). Ativa:
+  `aria-selected="true"`. **Os três painéis ficam no DOM ao mesmo tempo**: ler só
+  `p-tabpanel.p-tabpanel-active`.
+- Conexão: `app-situacao-conexao-sistema img.w-9`; conectado quando o `src` termina em
+  `separator-verde.svg`. Como fica quando cai, não visto.
+- "Nenhum item ou grupo a ser apresentado" também aparece enquanto a lista carrega.
+
+**O cartão do item** (a partir de `.p-tabpanel-active .cp-itens-disputa`)
+
+| Dado | Seletor | Quando existe |
+|---|---|---|
+| Número | `app-identificacao-item span:first-child` | sempre |
+| Situação | `[data-test="situacao-item"]` | só na aba "Em disputa" (nas outras, a situação é a aba) |
+| Tempo restante | `[data-test="tempo-restante"]`, `MM:SS` | só com contagem |
+| Melhor valor | `[data-test="valor-geral"]` (4 casas) | sempre |
+| Meu valor | `[data-test="valor-fornec"]` | sempre |
+| Posição | `i.fa-thumbs-up[title="Ganhando"]` / `i.fa-thumbs-down[title="Perdendo"]` | não existe na etapa fechada |
+| Campo de lance | `input[data-test="lance"]` (o `id` é o número do item) | até encerrar |
+| Enviar | `button[data-test="btn-enviar-lance"]`; **Enter também envia** | até encerrar |
+| Excluir lance | `[data-test="btn-excluir-lance"] button` | só na etapa aberta |
+| Propostas e lances | `[data-test="btn-prop-lances"] button` | sempre |
+| Detalhes | `button[data-test="btn-expandir"]` | sempre |
+
+**Situações e o que muda em cada uma** (comparar pelo texto)
+
+| | `Etapa aberta` | `Etapa aberta (aleatório)` | `Etapa fechada` | `Disputa Encerrada` |
+|---|---|---|---|---|
+| Relógio | sim | **não existe** | sim, a partir de `05:00` | não existe |
+| Rótulo do melhor | Melhor valor | Melhor valor | Melhor valor da etapa aberta | Melhor valor |
+| Polegar | sim | sim | **não existe** | sim |
+| Campo de lance | sim | sim | sim ("Enviar lance único") | não existe |
+
+Vistas na página pública e ainda não nesta: `Aguardando Decisão sobre Reinício`, `Anulado`.
+
+- **Decidir pela situação, nunca pelo relógio:** no período aleatório ele some com a disputa
+  aberta. Na etapa fechada a tela não diz quem está ganhando.
+- **Não há número de posição** durante a disputa, só o polegar e a cor de "Meu valor".
+- Item encerrado continua na aba "Em disputa" como "Disputa Encerrada" até ser retirado, e
+  já conta em "Encerrados": contar pela situação, não pela aba.
+- Quantos itens ficam em disputa ao mesmo tempo varia por pregão (vem na primeira mensagem
+  da sessão): não fixar número.
+
+**Como se atualiza**
+
+- **Sozinha, sem recarregar e sem chamada HTTP visível** na hora da mudança (sugere conexão
+  aberta; não confirmado). Nenhuma chamada se repetiu por tempo em 30 minutos.
+- Muda em partes: o texto da situação troca no mesmo elemento; relógio, polegar, campo e
+  botão entram e saem. O relógio muda só o texto, a cada segundo. Trocar de aba recria os
+  cartões: buscar de novo pelo número do item.
+- **O relógio lido pode estar atrasado** (uma leitura veio uns 47 s atrasada, provavelmente
+  com a aba em segundo plano). A mensagem de início da etapa fechada traz o prazo com
+  segundos e é a referência mais precisa.
+- Mensagens do sistema vistas aqui: sessão aberta ("Até N itens poderão estar em disputa
+  simultaneamente..."), início da etapa fechada (com o prazo `HH:MM:SS` e a faixa dos
+  lances dos convocados), fim da etapa fechada (com os lances registrados, ou "Nenhum
+  fornecedor convocado registrou lance"). O início do período aleatório não gera mensagem.
+  O painel de mensagens só existe no DOM quando aberto.
+
+**Chamadas que a sala faz** (só observadas; a extensão lê o DOM e não as repete):
+`/comprasnet-disputa/api/v1/compras/{c}/itens/qtdes`, `.../itens/em-disputa`,
+`.../itens/disputa-encerrada`, `.../itens/{n}/lances` e `.../lances/por-participante`;
+`/comprasnet-fase-externa/api/v1/compras/{c}/itens/aguardando-disputa` e `.../participacao`;
+`/comprasnet-usuario/api/v2/sessao/fornecedor/retoken` (parece renovar a sessão).
+
+**Ainda não visto**
+
+- **Lance de concorrente chegando**: o item acompanhado não teve nenhum, então a troca de
+  "Melhor valor" e de "Ganhando" para "Perdendo" ao vivo não foi vista. É o que mais falta.
+- Modo **Aberto** nesta tela, com a prorrogação automática.
+- Item passando de "Aguardando disputa" para "Em disputa"; vários itens em disputa com
+  paginação; itens em lote/grupo.
+- O formato aceito no campo de lance, as mensagens de erro, se há confirmação antes do
+  envio e o que a lixeira faz (só interessam à 13.5).
 
 ## Mensagens
 

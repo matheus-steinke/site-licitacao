@@ -113,6 +113,9 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
   lances nem cronômetro e não se atualiza sozinho, então não serve; a 13.4 depende da sala
   do fornecedor, que só abre em pregão com proposta da empresa (ver
   [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md)).
+  No mesmo dia a **sala do fornecedor foi lida ao vivo** (modo Aberto/Fechado, um item do
+  início ao fim): seletores, situações e a forma de atualização estão no mesmo documento.
+  Falta ver um lance de concorrente chegando e o modo Aberto.
 - O termo de uso da **conta gov.br** (a página pública não abre por acesso automático, que é
   barrado pela proteção do site) e algum termo aceito na área logada, se existir. O conjunto é
   mostrado ao dono do projeto antes da 13.3.
