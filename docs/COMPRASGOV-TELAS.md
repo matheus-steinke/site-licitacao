@@ -130,6 +130,50 @@ Rota `/seguro/fornecedor/disputa?compra=<código>`.
   cronômetro, campo e botão de lance, mensagem de erro de intervalo e como a lista se
   atualiza durante a disputa. Faz falta para as partes 13.4 e 13.5.
 
+### Acompanhamento público (lido em 22/12/2026, Pregão 206/2026 da UASG 986713, modo Aberto)
+
+Rota `/public/compras/acompanhamento-compra?compra=<código>`, sem login. Lida ao vivo durante
+a sessão, pelo Claude no Chrome, só olhando.
+
+- **Não mostra a disputa.** Com o item em "Etapa aberta" não há melhor lance, cronômetro,
+  posição nem lista de lances; só a situação do item e as propostas iniciais ("Proposta 1",
+  "Proposta 2", sem o nome da empresa).
+- **Não se atualiza sozinha.** Em 7,5 minutos com itens encerrando, nenhuma chamada nova e
+  nenhuma mudança na lista; só muda ao recarregar (e a lista volta para a página 1). O
+  contador de mensagens ficou em 0 com mensagens novas.
+- Consequência: **não serve para a 13.4.** A extensão tem de ler a sala do fornecedor.
+- O que vale também para a sala, a confirmar lá: Angular com PrimeNG; cartão `app-card-item`
+  (`div[data-test="item"]`); número em `app-identificacao-item span:first-child`; situação em
+  `[data-test="situacao-item"]`; abrir detalhes por `button[data-test="btn-expandir"]`;
+  `data-test="botao-icone"` se repete e não serve sozinho; paginador `p-paginator` com os
+  mesmos `aria-label` da tela de proposta, **botão apagado pela classe `p-disabled`** (o
+  atributo `disabled` não é confiável) e página atual por `aria-current="page"`; o painel de
+  mensagens e a tabela de propostas têm paginador próprio com os mesmos rótulos.
+- Situações vistas (comparar pelo texto; todas têm a mesma cor): `Etapa aberta`,
+  `Aguardando Decisão sobre Reinício`, `Disputa Encerrada`, `Anulado`. Item que muda de
+  situação não muda de lugar.
+- O cabeçalho existe duas vezes no DOM (uma cópia em `div.invisivel`).
+- Mensagens do sistema vistas no chat: "O item N foi aberto. Solicitamos o envio de
+  lances.", "Algumas propostas do item N estão empatadas. Solicitamos o envio de lances.",
+  "O item N está encerrado.", "O item N está aguardando decisão de reinício ou encerramento
+  da etapa aberta pelo comprador."
+
+### Sala do fornecedor em disputa: só o que se viu num vídeo (sem HTML)
+
+De um vídeo público de junho/2025 (modo Aberto/Fechado). **Rótulos e comportamento apenas;
+nenhum seletor, e a tela pode ter mudado.** Não basta para construir a leitura.
+
+- Em disputa: `Melhor valor` e `Meu valor` (4 casas), `Tempo restante` em `MM:SS`, campo
+  `Novo lance`, `Intervalo mínimo entre lances`, link `Enviar lance`; polegar para baixo
+  quando se está perdendo. **Não aparece número de posição** durante a disputa.
+- **Cronômetro ausente não quer dizer item encerrado:** no período aleatório ele some com a
+  disputa aberta. Decidir pela situação.
+- Item encerrado continua na aba "Em disputa" até "Retirar encerrados": não contar pela aba.
+- A lista de lances não diz quem deu cada lance e pede para recarregar.
+- **Ainda não visto:** todo o HTML da sala, como ela se atualiza (o indicador "Online"
+  sugere conexão aberta, não confirmado), como aparece quem está ganhando, o modo Aberto
+  com prorrogação, se há confirmação antes do envio.
+
 ## Mensagens
 
 - Abre pelo botão do envelope, em um painel lateral (`div.p-drawer.p-drawer-right`, título

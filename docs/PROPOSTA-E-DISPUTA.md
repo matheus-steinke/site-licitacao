@@ -109,6 +109,10 @@ cookie). Nada foi enviado nem alterado no portal. O mapa completo das telas est�
 - **Para a 13.4 e a 13.5** (não para a proposta): o mapa da sala com um item **em disputa**:
   posição, cronômetro, campo e botão de lance e como a lista se atualiza. A pergunta do valor
   final mínimo está respondida (não existe).
+  Em 22/12/2026 foi lido o acompanhamento **público** de uma disputa ao vivo: ele não mostra
+  lances nem cronômetro e não se atualiza sozinho, então não serve; a 13.4 depende da sala
+  do fornecedor, que só abre em pregão com proposta da empresa (ver
+  [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md)).
 - O termo de uso da **conta gov.br** (a página pública não abre por acesso automático, que é
   barrado pela proteção do site) e algum termo aceito na área logada, se existir. O conjunto é
   mostrado ao dono do projeto antes da 13.3.
