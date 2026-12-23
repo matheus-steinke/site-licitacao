@@ -16,7 +16,7 @@
 
 /**
  * @typedef {{
- *   acao: "abrir" | "fechar" | "preencher" | "salvar" | "desfazer",
+ *   acao: "abrir" | "fechar" | "preencher" | "salvar" | "desfazer" | "descrever",
  *   numero: number,
  *   campos?: { quantidade?: string, valor?: string, marca?: string, modelo?: string },
  *   modo?: "valor" | "teclado",
@@ -25,7 +25,10 @@
 
 /**
  * @param {Pedido} pedido
- * @returns {{ ok: boolean, motivo?: string, campo?: string, feito?: string }}
+ * @returns {{ ok: boolean, motivo?: string, campo?: string, feito?: string, descricao?: string }}
+ * "abrir" aceita modo "teclado" (segunda tentativa). "descrever" não toca em nada: devolve
+ * como o botão de abrir é feito (marcas e classes, sem nenhum texto da tela), para entender
+ * por que um item não abriu.
  */
 export function agirNaTela(pedido) {
   const ABRIR = 'button[data-test="btn-expandir-proposta"]';
@@ -37,6 +40,42 @@ export function agirNaTela(pedido) {
   };
   const texto = (no) => (no?.textContent ?? "").replace(/\s+/g, " ").trim();
   const quantos = (no, seletor) => no.querySelectorAll(seletor).length;
+
+  /**
+   * Clica como o mouse: desce e solta o botão em cima do que está no meio do elemento (o
+   * ícone, quando há), e então o clique. No portal real, o `.click()` direto no botão de
+   * abrir não abria o item (visto em 23/12/2026); o clique da pessoa abria.
+   * modo "teclado": foca e tecla Enter, para o botão que só responde ao teclado.
+   */
+  function clicar(no, modo = "mouse") {
+    try {
+      no.scrollIntoView({ block: "center", inline: "nearest" });
+    } catch {
+      // Sem rolagem nesta tela: clica onde está.
+    }
+    if (modo === "teclado") {
+      no.focus?.();
+      for (const tipo of ["keydown", "keypress", "keyup"]) no.dispatchEvent(new KeyboardEvent(tipo, { bubbles: true, cancelable: true, composed: true, key: "Enter", code: "Enter", keyCode: 13, which: 13 }));
+      return;
+    }
+    const caixa = no.getBoundingClientRect();
+    const x = caixa.left + caixa.width / 2;
+    const y = caixa.top + caixa.height / 2;
+    const noPonto = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
+    const alvo = noPonto && no.contains(noPonto) ? noPonto : no;
+    const base = { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button: 0 };
+    const Ponteiro = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
+    const doPonteiro = { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true };
+    alvo.dispatchEvent(new Ponteiro("pointerover", doPonteiro));
+    alvo.dispatchEvent(new MouseEvent("mouseover", base));
+    alvo.dispatchEvent(new Ponteiro("pointerdown", { ...doPonteiro, buttons: 1 }));
+    alvo.dispatchEvent(new MouseEvent("mousedown", { ...base, buttons: 1 }));
+    no.focus?.();
+    alvo.dispatchEvent(new Ponteiro("pointerup", doPonteiro));
+    alvo.dispatchEvent(new MouseEvent("mouseup", base));
+    if (typeof alvo.click === "function") alvo.click();
+    else alvo.dispatchEvent(new MouseEvent("click", base));
+  }
 
   // Mesmas regras de lib/ler-tela.js para achar o cartão de um item.
   function blocoDoItem(botao) {
@@ -73,7 +112,7 @@ export function agirNaTela(pedido) {
     if (botoes.length === 0) return { ok: false, motivo: "sem_botao_de_pagina" };
     const vivo = botoes.find((b) => !desligado(b) && b.closest("[hidden]") === null);
     if (!vivo) return { ok: false, motivo: "sem_mais_paginas" };
-    vivo.click();
+    clicar(vivo);
     return { ok: true, feito: "clicou" };
   }
 
@@ -105,13 +144,29 @@ export function agirNaTela(pedido) {
   switch (pedido.acao) {
     case "abrir":
       if (aberto) return { ok: true, feito: "ja_aberto" };
-      botaoDeAbrir.click();
+      clicar(botaoDeAbrir, pedido.modo === "teclado" ? "teclado" : "mouse");
       return { ok: true, feito: "clicou" };
 
     case "fechar":
       if (!aberto) return { ok: true, feito: "ja_fechado" };
-      botaoDeAbrir.click();
+      clicar(botaoDeAbrir);
       return { ok: true, feito: "clicou" };
+
+    case "descrever": {
+      // Só a estrutura: nome da marca, classes e atributos de comportamento. Nenhum texto.
+      const marca = (no) => {
+        const atributos = ["data-test", "type", "role", "aria-expanded", "aria-label", "aria-controls", "disabled", "tabindex"]
+          .filter((nome) => no.hasAttribute(nome))
+          .map((nome) => `${nome}="${(no.getAttribute(nome) ?? "").slice(0, 40)}"`);
+        const classes = [...no.classList].filter((classe) => !/^ng-|^_ng/.test(classe)).slice(0, 8).join(".");
+        return `<${no.tagName.toLowerCase()}${classes ? `.${classes}` : ""}${atributos.length ? ` ${atributos.join(" ")}` : ""}>`;
+      };
+      const dentro = [...botaoDeAbrir.querySelectorAll("*")].slice(0, 6).map(marca).join(" ");
+      const acima = [];
+      for (let no = botaoDeAbrir.parentElement; no && no !== inteiro.parentElement && acima.length < 5; no = no.parentElement) acima.push(marca(no));
+      const caixa = botaoDeAbrir.getBoundingClientRect();
+      return { ok: true, feito: "descreveu", descricao: `botão ${marca(botaoDeAbrir)} | dentro: ${dentro || "(nada)"} | acima: ${acima.join(" < ")} | tamanho ${Math.round(caixa.width)}x${Math.round(caixa.height)} | aberto: ${aberto}`.slice(0, 900) };
+    }
 
     case "preencher": {
       if (!aberto) return { ok: false, motivo: "item_fechado" };

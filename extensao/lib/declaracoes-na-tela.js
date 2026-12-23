@@ -186,6 +186,42 @@ export function declaracoesNaTela(pedido) {
     return achadas.length === 1 ? achadas[0] : null;
   }
 
+  /**
+   * Clica como o mouse: desce e solta o botão em cima do que está no meio do elemento (o
+   * ícone, quando há), e então o clique. No portal real, o `.click()` direto no botão de
+   * abrir não abria o item (visto em 23/12/2026); o clique da pessoa abria.
+   * modo "teclado": foca e tecla Enter, para o botão que só responde ao teclado.
+   */
+  function clicar(no, modo = "mouse") {
+    try {
+      no.scrollIntoView({ block: "center", inline: "nearest" });
+    } catch {
+      // Sem rolagem nesta tela: clica onde está.
+    }
+    if (modo === "teclado") {
+      no.focus?.();
+      for (const tipo of ["keydown", "keypress", "keyup"]) no.dispatchEvent(new KeyboardEvent(tipo, { bubbles: true, cancelable: true, composed: true, key: "Enter", code: "Enter", keyCode: 13, which: 13 }));
+      return;
+    }
+    const caixa = no.getBoundingClientRect();
+    const x = caixa.left + caixa.width / 2;
+    const y = caixa.top + caixa.height / 2;
+    const noPonto = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
+    const alvo = noPonto && no.contains(noPonto) ? noPonto : no;
+    const base = { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, button: 0 };
+    const Ponteiro = typeof PointerEvent === "function" ? PointerEvent : MouseEvent;
+    const doPonteiro = { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true };
+    alvo.dispatchEvent(new Ponteiro("pointerover", doPonteiro));
+    alvo.dispatchEvent(new MouseEvent("mouseover", base));
+    alvo.dispatchEvent(new Ponteiro("pointerdown", { ...doPonteiro, buttons: 1 }));
+    alvo.dispatchEvent(new MouseEvent("mousedown", { ...base, buttons: 1 }));
+    no.focus?.();
+    alvo.dispatchEvent(new Ponteiro("pointerup", doPonteiro));
+    alvo.dispatchEvent(new MouseEvent("mouseup", base));
+    if (typeof alvo.click === "function") alvo.click();
+    else alvo.dispatchEvent(new MouseEvent("click", base));
+  }
+
   function linkDoTermo() {
     const achados = comTexto(document, "a,button,[role='link'],[role='button']", /^termo de aceita[çc][ãa]o\.?$/i).filter(foraDoDialogo);
     return achados.length === 1 ? achados[0] : null;
@@ -280,7 +316,7 @@ export function declaracoesNaTela(pedido) {
       if (lido.termo.aceito !== false) return nao("termo_nao_esta_pendente");
       const link = linkDoTermo();
       if (!link) return nao("sem_link_do_termo");
-      link.click();
+      clicar(link);
       return sim("clicou");
     }
 
@@ -324,7 +360,7 @@ export function declaracoesNaTela(pedido) {
       // A sanfona que guarda as declarações de desempate.
       const cabecalhos = comTexto(document, "button,[role='button'],summary,a", /^Declara[çc][õo]es exclusivamente para crit[ée]rios de desempate/i).filter(foraDoDialogo);
       if (cabecalhos.length !== 1) return nao("sem_sanfona");
-      cabecalhos[0].click();
+      clicar(cabecalhos[0]);
       return sim("clicou");
     }
 

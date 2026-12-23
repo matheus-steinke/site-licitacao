@@ -196,8 +196,8 @@ Cada parte termina com algo funcionando e com a lista do que testar.
 | 13.0 Validação (**feita**: sem robô oficial no portal; ficaram para depois o mapa da sala em disputa, que só a 13.4 e a 13.5 usam, e o termo da conta gov.br) | Sem código de produção. Com um pregão real aberto pelo dono do projeto: mapear as telas de cadastro de proposta **sem enviar nada**, conferir os pontos da lista acima e ler os termos de uso. Termina com um relatório e a decisão de seguir ou não |
 | 13.1 Proposta no site (**pronta**) | Página "Proposta" de cada cartão do Quadro: para cada item, produto, marca/fabricante, modelo/versão, quantidade, valor unitário e valor final mínimo vindos do catálogo, com conferências. Detalhes na seção "Proposta no site (13.1)" |
 | 13.2 Extensão: ligar e mostrar (**pronta**; testada pelo dono do projeto num pregão real em 16/12/2026) | Extensão para Chrome e Edge, ligada à empresa por um código (nunca pela senha). Reconhece o pregão aberto no Compras.gov.br, mostra a proposta preparada ao lado e confere com a tela, só lendo |
-| 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; as três entregas prontas, à espera do teste num pregão real**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
-| 13.4 Acompanhar a disputa (**aprovada e pronta em 22/12/2026, versão 0.6.0; à espera do teste numa disputa real**) | A extensão lê a sala de disputa e mostra no painel, por item da proposta: situação, melhor valor, meu valor, ganhando ou perdendo e o piso ao lado, com aviso quando o melhor valor chega ao piso. Só no painel da extensão: painel no site e sino ficaram de fora por decisão do dono do projeto. Os lances são dados pela pessoa (o portal não tem robô oficial). Detalhes na seção "Extensão: acompanhar a disputa (13.4)" |
+| 13.3 Cadastrar no portal (**plano aprovado em 16/12/2026; as três entregas prontas. Usada num pregão real em 23/12/2026: preencheu, mas a pessoa teve de abrir cada item à mão; a versão 0.6.1 corrige o clique de abrir e espera novo teste**) | A extensão preenche os campos da proposta, confere e **salva** cada item, e marca as declarações conforme o padrão da empresa. Começa sozinha quando a proposta está marcada como pronta. O site registra o que foi cadastrado |
+| 13.4 Acompanhar a disputa (**aprovada e pronta em 22/12/2026, versão 0.6.0; vista numa disputa real em 23/12/2026, modo Aberto: os valores bateram**) | A extensão lê a sala de disputa e mostra no painel, por item da proposta: situação, melhor valor, meu valor, ganhando ou perdendo e o piso ao lado, com aviso quando o melhor valor chega ao piso. Só no painel da extensão: painel no site e sino ficaram de fora por decisão do dono do projeto. Os lances são dados pela pessoa (o portal não tem robô oficial). Detalhes na seção "Extensão: acompanhar a disputa (13.4)" |
 | 13.5 Robô próprio | É o único caminho para lance automático. Tem plano e aprovação próprios: piso nunca ultrapassado, modo de simulação, armar por pregão, botão de parar |
 
 ## Decisões aprovadas (15/12/2026)
@@ -708,8 +708,12 @@ verdade no Chromium, com a imitação no lugar do portal: leitura das etapas, la
 concorrente (passa a perder, melhor valor fura o piso), período aleatório, troca de aba,
 situação desconhecida, conexão, grupo de itens, proposta em preparo e o aviso sonoro.
 
-**Ainda não visto no portal real:** um lance de concorrente chegando, o modo Aberto com
-prorrogação automática, itens em grupo e a queda do indicador de conexão.
+**No portal real (23/12/2026, Pregão 916/2026 da UASG 92601, modo Aberto):** o dono do
+projeto acompanhou a disputa pelo painel: os valores bateram com os do portal e a
+atualização foi rápida.
+
+**Ainda não visto no portal real:** itens em grupo, a etapa fechada e a queda do indicador
+de conexão.
 
 **Pontos de extensão (não feitos):** painel da disputa no site e alerta no sino (pedem a
 decisão de mandar ao site valores lidos da sala); usar o prazo com segundos da mensagem de

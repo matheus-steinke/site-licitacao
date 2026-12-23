@@ -77,7 +77,11 @@ Rota `/seguro/fornecedor/cadastro-propostas?compra=<código>`.
   fornecimento, valor estimado (pode ser "Sigiloso").
 - Situação: `span[data-test="situacao-item"]` = "Proposta não cadastrada", ou o bloco "Meu
   valor (unitário)".
-- Abrir e fechar: `button[data-test="btn-expandir-proposta"]`.
+- Abrir e fechar: `button[data-test="btn-expandir-proposta"]`. **No portal real o
+  `.click()` direto nesse botão não abriu o item** (23/12/2026); o clique da pessoa abria.
+  A extensão 0.6.1 clica como o mouse (em cima do ícone) e, se não abrir, tenta Enter. O
+  HTML do botão por dentro ainda não foi visto: se o item não abrir, o painel mostra um
+  detalhe técnico com a estrutura dele.
 
 **Campos do item aberto** (todos `input type=text`, sem `id`, `name` nem marca de obrigatório):
 

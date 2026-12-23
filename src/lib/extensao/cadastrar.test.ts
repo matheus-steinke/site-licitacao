@@ -50,6 +50,29 @@ describe("agir na tela de proposta", () => {
     expect(portal.cliques).toEqual(["abrir:7", "abrir:7"]);
   });
 
+  it("abre o item que não responde ao clique simples (visto no portal em 23/12/2026)", () => {
+    // Abre quando o botão do mouse desce: o clique como o do mouse resolve.
+    montar({ abremNoMousedown: [7] });
+    expect(agirNaTela({ acao: "abrir", numero: 7 })).toEqual({ ok: true, feito: "clicou" });
+    expect(lerTelaDeProposta().cartoes.filter((c) => c.aberto).map((c) => c.numero)).toEqual([7]);
+    // Só pelo teclado: a primeira tentativa não abre, a segunda sim.
+    montar({ abremSoNoTeclado: [7] });
+    agirNaTela({ acao: "abrir", numero: 7 });
+    expect(lerTelaDeProposta().cartoes.some((c) => c.aberto)).toBe(false);
+    expect(agirNaTela({ acao: "abrir", numero: 7, modo: "teclado" })).toEqual({ ok: true, feito: "clicou" });
+    expect(lerTelaDeProposta().cartoes.filter((c) => c.aberto).map((c) => c.numero)).toEqual([7]);
+  });
+
+  it("descreve o botão de abrir sem nenhum texto da tela e sem tocar em nada", () => {
+    const resposta = agirNaTela({ acao: "descrever", numero: 7 });
+    expect(resposta.ok).toBe(true);
+    expect(resposta.descricao).toContain('data-test="btn-expandir-proposta"');
+    expect(resposta.descricao).toContain("<i.fa-chevron-down>");
+    expect(resposta.descricao).not.toMatch(/FIO GUIA|R\$|[0-9]+,[0-9]{2}/);
+    expect(portal.cliques).toEqual([]);
+    expect(lerTelaDeProposta().cartoes.some((c) => c.aberto)).toBe(false);
+  });
+
   it("digita nos campos e a tela entende (o valor total acompanha)", () => {
     agirNaTela({ acao: "abrir", numero: 7 });
     expect(agirNaTela({ acao: "preencher", numero: 7, campos: valoresParaDigitar(item7) })).toEqual({ ok: true, feito: "digitou" });

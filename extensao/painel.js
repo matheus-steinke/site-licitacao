@@ -707,10 +707,20 @@ async function cadastrarItem(alvo, item) {
   const valorAntes = antes.meuValor ?? null;
 
   // 1. Abrir.
-  const abriu = await agir(alvo, { acao: "abrir", numero });
+  //    Duas tentativas: clicar como o mouse e, se o item não abrir, pelo teclado.
+  const estaAberto = (tela) => (cartaoDe(tela, numero)?.campos ? cartaoDe(tela, numero) : null);
+  let abriu = await agir(alvo, { acao: "abrir", numero });
   if (!abriu.ok) return pendente(abriu.motivo ?? "erro");
-  let aberto = await esperarNaTela(alvo, (tela) => (cartaoDe(tela, numero)?.campos ? cartaoDe(tela, numero) : null), 6000);
-  if (!aberto) return pendente("nao_abriu");
+  let aberto = await esperarNaTela(alvo, estaAberto, 4000);
+  if (!aberto) {
+    abriu = await agir(alvo, { acao: "abrir", numero, modo: "teclado" });
+    if (abriu.ok) aberto = await esperarNaTela(alvo, estaAberto, 4000);
+  }
+  if (!aberto) {
+    // Como o botão é feito (só marcas e classes, nenhum texto da tela), para o suporte.
+    const descrito = await agir(alvo, { acao: "descrever", numero });
+    return pendente("nao_abriu", descrito.descricao ? `detalhe técnico para o suporte: ${descrito.descricao}` : "");
+  }
 
   // 2. Digitar o que está diferente. Duas tentativas: trocar o valor do campo e, se a tela
   //    não aceitar, digitar como no teclado.

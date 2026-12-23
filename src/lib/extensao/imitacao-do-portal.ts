@@ -195,6 +195,12 @@ export type ManiasDaImitacao = {
   naoGravam?: number[];
   /** O botão de abrir o item não abre. */
   naoAbrem?: number[];
+  /** O item só abre com o clique em cima do ícone do botão (não no botão). */
+  abremSoNoIcone?: number[];
+  /** O item abre quando o botão do mouse desce (mousedown) e ignora o clique. */
+  abremNoMousedown?: number[];
+  /** O item só abre com Enter no botão. */
+  abremSoNoTeclado?: number[];
   /** O Confirmar do diálogo do termo não faz nada. */
   termoNaoConfirma?: boolean;
   /** As caixas do termo não aceitam o clique uma a uma (só "Marcar todas" funciona). */
@@ -337,6 +343,23 @@ export function ligarImitacao(raiz: Element, manias: ManiasDaImitacao = {}) {
     if (modelo && !tem(manias.surdos, numeroDe(cartao))) modelo.valor = entrada.value;
   });
 
+  // Portais em que o botão de abrir não responde ao clique simples.
+  const alternar = (cartao: Element) => {
+    registro.cliques.push(`abrir:${numeroDe(cartao)}`);
+    const aberto = cartao.querySelector(".formulario");
+    if (aberto) aberto.remove();
+    else abrir(cartao);
+  };
+  for (const [tipo, lista] of [["mousedown", manias.abremNoMousedown], ["keydown", manias.abremSoNoTeclado]] as const) {
+    raiz.addEventListener(tipo, (evento) => {
+      const botao = (evento.target as Element).closest?.('[data-test="btn-expandir-proposta"]');
+      const cartao = botao ? cartaoDe(botao) : null;
+      if (!cartao || !tem(lista, numeroDe(cartao))) return;
+      if (tipo === "keydown" && (evento as KeyboardEvent).key !== "Enter") return;
+      alternar(cartao);
+    });
+  }
+
   raiz.addEventListener("click", (evento) => {
     const alvo = evento.target as Element;
     if (!alvo.closest) return;
@@ -443,6 +466,8 @@ export function ligarImitacao(raiz: Element, manias: ManiasDaImitacao = {}) {
 
     if (botao.matches('[data-test="botao-icone"]')) return void registro.cliques.push(`icone:${numero}`);
     if (botao.matches('[data-test="btn-expandir-proposta"]')) {
+      if (tem(manias.abremNoMousedown, numero) || tem(manias.abremSoNoTeclado, numero)) return;
+      if (tem(manias.abremSoNoIcone, numero) && !alvo.matches("i")) return;
       registro.cliques.push(`abrir:${numero}`);
       const aberto = cartao.querySelector(".formulario");
       if (aberto) aberto.remove();

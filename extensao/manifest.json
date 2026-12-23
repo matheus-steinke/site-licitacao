@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Licita Saúde: proposta no Compras.gov.br",
   "short_name": "Licita Saúde",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Leva a proposta do Licita Saúde ao pregão no Compras.gov.br: confere, marca as declarações, cadastra os itens e acompanha a disputa.",
   "minimum_chrome_version": "116",
   "icons": { "16": "icones/16.png", "48": "icones/48.png", "128": "icones/128.png" },

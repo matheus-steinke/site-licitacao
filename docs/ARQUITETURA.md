@@ -100,7 +100,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 10 | Leitura do edital (`pdftotext`) para os alertas, com os trechos | Alertas de amostra, comodato e visita técnica com o trecho do edital |
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
-| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real; **13.4 (acompanhar a disputa) aprovada e pronta em 22/12/2026** (decisão 178: a extensão 0.6.0 lê a sala de disputa e mostra o piso ao lado; só no painel, nada vai ao site), à espera do teste numa disputa real | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
+| 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real; **13.4 (acompanhar a disputa) aprovada e pronta em 22/12/2026** (decisão 178: a extensão 0.6.0 lê a sala de disputa e mostra o piso ao lado; só no painel, nada vai ao site), **vista funcionando numa disputa real em 23/12/2026**; no mesmo pregão o cadastro (13.3) funcionou em parte, e a 0.6.1 corrige o clique de abrir o item (decisão 179), à espera de novo teste | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
 
 ## Decisões aprovadas
@@ -1088,6 +1088,24 @@ decisões técnicas.
     - **Não visto no portal real.** A leitura foi testada com uma imitação da sala feita a
       partir do mapa (`src/lib/extensao/imitacao-da-sala.ts`). O mapa não viu lance de
       concorrente chegando, o modo Aberto com prorrogação, nem itens em grupo.
+
+179. **Primeiro uso num pregão real e o clique de abrir, extensão 0.6.1 (23/12/2026).** O
+    dono do projeto usou a extensão no Pregão 916/2026 da UASG 92601 (modo Aberto).
+    - **Disputa (13.4, versão 0.6.0):** "valores bateram e atualiza rápido". Primeira vez
+      vista no portal real, e no modo Aberto.
+    - **Cadastro (13.3, versão 0.5.0): funcionou em parte.** A extensão preencheu, mas só
+      depois de a pessoa abrir cada item à mão (e as outras partes recolhidas da tela): o
+      `.click()` direto no botão de abrir não abriu o item no portal real. O site não
+      recebeu registro desse cadastro (a investigar com o próximo uso).
+    - **Correção (escolha da construção, sem ver o HTML real do botão):** abrir o item, o
+      link do termo, a sanfona das declarações e os botões de página passam a ser clicados
+      como o mouse faz (ponteiro e botão descem e sobem em cima do que está no meio do
+      elemento, e então o clique). Se o item não abrir em 4 s, a extensão tenta pelo
+      teclado (Enter no botão). Se ainda assim não abrir, o item fica pendente com um
+      "detalhe técnico para o suporte": como o botão é feito (marcas, classes e atributos,
+      nenhum texto da tela), para corrigir com certeza. Esse detalhe aparece só no painel.
+    - A imitação ganhou portais que recusam o clique simples (`abremSoNoIcone`,
+      `abremNoMousedown`, `abremSoNoTeclado`), com teste de unidade e no Chromium.
 
 ## Medição da nota por segmento (15/12/2026)
 
