@@ -21,21 +21,21 @@ function texto(formData: FormData, campo: string): string {
 /** Tamanho máximo do JSON da regra (a de Urologia tem perto de 4 mil caracteres). */
 const MAXIMO_DA_REGRA = 100_000;
 
-/** A regra da nota digitada no formulário: vazio = sem regra; senão, um JSON que a nota entende. */
+/** A regra de produtos digitada no formulário: vazio = sem regra; senão, um JSON no formato de config/busca_urologia.json. */
 function lerRegraDaNota(digitado: string): { valor: Json | null } | { erro: string } {
   const limpo = digitado.trim();
   if (limpo === "") return { valor: null };
-  if (limpo.length > MAXIMO_DA_REGRA) return { erro: "A regra da nota está grande demais." };
+  if (limpo.length > MAXIMO_DA_REGRA) return { erro: "A regra de produtos está grande demais." };
   let json: unknown;
   try {
     json = JSON.parse(limpo);
   } catch {
-    return { erro: "A regra da nota não é um JSON válido. Confira vírgulas, aspas e chaves." };
+    return { erro: "A regra de produtos não é um JSON válido. Confira vírgulas, aspas e chaves." };
   }
   try {
     lerConfiguracaoDaNota(json);
   } catch (erro) {
-    return { erro: erro instanceof Error ? erro.message : "A regra da nota é inválida." };
+    return { erro: erro instanceof Error ? erro.message : "A regra de produtos é inválida." };
   }
   return { valor: json as Json };
 }

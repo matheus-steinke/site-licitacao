@@ -16,7 +16,7 @@ export type SegmentoBruto = {
   palavras_chave: string[];
   sinonimos: string[];
   exclusoes: string[];
-  /** Regra da nota do segmento (JSON de segmentos.regra_nota), quando há. */
+  /** Regra de produtos do segmento (JSON de segmentos.regra_nota), quando há. */
   regra_nota?: unknown;
 };
 
@@ -60,7 +60,7 @@ export function casarSegmentos(
 }
 
 /** Mude quando o jeito de classificar pela regra da nota mudar (não os termos: o código). */
-export const VERSAO_DA_CLASSIFICACAO_PELA_NOTA = 1;
+export const VERSAO_DA_CLASSIFICACAO_PELA_NOTA = 2;
 
 /** JSON com as chaves em ordem, para duas regras iguais darem o mesmo texto. */
 function emOrdem(valor: unknown): unknown {

@@ -11,8 +11,8 @@ import {
   type TextoPreparado,
 } from "../texto/normalizar";
 import type { ConfiguracaoDaNota } from "../nota/configuracao";
-import { avaliarItem, calcularNota, itemConta, type Faixa, type ItemParaNota, type NotaDaLicitacao } from "../nota/nota";
-import { lerRegras } from "../nota/segmentos";
+import { avaliarItem, itemConta } from "../nota/nota";
+import { lerRegras, objetoCitaOSegmento } from "../nota/segmentos";
 import { extrairLote } from "./lote";
 import { compararMedidas, extrairMedidas, normalizarParaMedidas, type MedidasExtraidas } from "./medidas";
 import { FRACAS, marcasDoCatalogo, prepararProduto, type ProdutoBruto, type ProdutoPreparado } from "./produto";
@@ -21,7 +21,7 @@ import { FRACAS, marcasDoCatalogo, prepararProduto, type ProdutoBruto, type Prod
  * Mude este número sempre que a regra da triagem mudar: as organizações são triadas de
  * novo quando a versão gravada nelas é diferente desta.
  */
-export const VERSAO_DA_TRIAGEM = 3;
+export const VERSAO_DA_TRIAGEM = 4;
 
 export const LIMITES_PADRAO = { compativel: 60, verificar: 50 };
 
@@ -36,7 +36,7 @@ export type ConfiguracaoDaTriagem = {
   /** Termos que a empresa não fornece. */
   exclusoes: string[];
   produtos: ProdutoBruto[];
-  /** Regra da nota (segmentos.regra_nota) dos segmentos de interesse que têm uma. */
+  /** Regra de produtos (segmentos.regra_nota) dos segmentos de interesse que têm uma. */
   regras?: { segmentoId: string; regra: unknown }[];
 };
 
@@ -56,8 +56,6 @@ export type ItemDaCompra = {
 export type CompraParaTriar = {
   objeto: string;
   itens: ItemDaCompra[];
-  /** Termos das regras de nota achados no edital pelo coletor; null = edital ainda não lido. */
-  edital?: string[] | null;
 };
 
 export type Nivel = "compativel" | "verificar";
@@ -107,20 +105,11 @@ export type Alerta =
   | { tipo: "amostra" | "comodato" | "visita_tecnica" | "exclusiva_me_epp"; nivel?: "exige" };
 
 /**
- * 3 = tem item compatível com o catálogo; 2 = só itens a verificar; 1 = só o segmento (nos
- * segmentos com regra de nota: nota em "revisar" ou acima); 0 = nada.
+ * 3 = tem item compatível com o catálogo; 2 = só itens a verificar; 1 = só o segmento (um
+ * item cita um termo do segmento, ou o objeto cita um termo forte da regra); 0 = nada.
+ * Não há nota nem linha de corte (decisão de 29/12/2026): achou o termo, aparece.
  */
 export type Prioridade = 0 | 1 | 2 | 3;
-
-/** A nota da licitação para a empresa: a maior entre os segmentos dela que têm regra. */
-export type NotaDaTriagem = {
-  segmentoId: string;
-  nota: number;
-  faixa: Faixa;
-  /** As linhas de corte da regra usada (para a tela dizer "alta: 40 ou mais"). */
-  faixas: { alta: number; revisar: number };
-  detalhes: NotaDaLicitacao;
-};
 
 export type ResultadoDaTriagem = {
   prioridade: Prioridade;
@@ -137,8 +126,6 @@ export type ResultadoDaTriagem = {
   /** Soma de quantidade x valor de referência dos itens compatíveis. */
   valorEstimado: number;
   alertas: Alerta[];
-  /** null = a empresa não tem segmento com regra de nota, ou a licitação veio sem itens. */
-  nota: NotaDaTriagem | null;
 };
 
 /** A regra de um segmento da empresa e os produtos dela ligados a cada nome-padrão. */
@@ -481,11 +468,9 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
   let valorEstimado = 0;
   const lotes = new Map<string, { todos: number[]; compativeis: Set<number> }>();
   let citaComodato = false;
-  // Nos segmentos com regra de nota, quem diz se o item é do segmento é a regra, não a palavra-chave.
-  const comRegra = new Set(triagem.regras.map((regra) => regra.segmentoId));
-  const paraANota: ItemParaNota[] = [];
-  /** Itens que já contaram por palavra-chave de um segmento sem regra (para não contar duas vezes). */
-  const porPalavraChave = new Set<number>();
+  // Segmentos com regra de produtos: são de material, e neles o item de serviço não conta.
+  const regrasDaEmpresa = triagem.regras.filter((regra) => triagem.segmentoIds.has(regra.segmentoId));
+  const comRegra = new Set(regrasDaEmpresa.map((regra) => regra.segmentoId));
 
   for (const item of compra.itens) {
     const lote = extrairLote(item.descricao);
@@ -499,12 +484,21 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     // O que a empresa não fornece não conta nem para o catálogo nem para o segmento.
     if (triagem.exclusoes.some((termo) => contemTermo(texto, termo, { proximas: false }))) continue;
 
-    paraANota.push({ numero: item.numero, descricao: item.descricao, exclusivoMeEpp: item.exclusivoMeEpp, servico: item.servico });
-    const doSegmento = item.segmentoIds.filter((id) => triagem.segmentoIds.has(id) && !comRegra.has(id));
-    if (doSegmento.length > 0) {
+    // O item é do segmento quando a coleta achou nele uma palavra-chave do segmento, ou
+    // quando é de um nome de produto da regra (nome-padrão confirmado ou nome comercial).
+    const doSegmento = new Set(
+      item.segmentoIds.filter((id) => triagem.segmentoIds.has(id) && !(comRegra.has(id) && item.servico === true)),
+    );
+    if (item.servico !== true) {
+      for (const regra of regrasDaEmpresa) {
+        if (!doSegmento.has(regra.segmentoId) && itemConta(regra.config, avaliarItem(regra.config, item.descricao))) {
+          doSegmento.add(regra.segmentoId);
+        }
+      }
+    }
+    if (doSegmento.size > 0) {
       itensDoSegmento++;
-      porPalavraChave.add(item.numero);
-      for (const id of new Set(doSegmento)) porSegmento.set(id, (porSegmento.get(id) ?? 0) + 1);
+      for (const id of doSegmento) porSegmento.set(id, (porSegmento.get(id) ?? 0) + 1);
     }
 
     // Candidatos: produtos cujo nome tem a primeira palavra do item, e os que têm palavra-chave no item.
@@ -611,37 +605,14 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     if (padrao.test(objeto) || (tipo === "comodato" && citaComodato)) alertas.push({ tipo });
   }
 
-  // A nota por segmento com regra: a licitação entra no nível "só segmento" quando a nota fica
-  // em "revisar" ou acima. Sem itens (fora da área, ou ainda não coletados) não há nota.
-  let nota: NotaDaTriagem | null = null;
-  let entraPelaNota = false;
-  const itensPorPalavraChave = itensDoSegmento;
-  // O piso "metade ou mais dos itens" olha a licitação inteira, com o que a empresa excluiu.
-  const itensDeMaterial = compra.itens.filter((item) => item.servico !== true).length;
-  if (compra.itens.length > 0) {
-    for (const regra of triagem.regras) {
-      const detalhes = calcularNota(
-        regra.config,
-        { objeto: compra.objeto, itens: paraANota, termosDoEdital: compra.edital ?? null, itensDeMaterial },
-        { empresaMeEpp: configuracao.porte === "me_epp" },
-      );
-      if (detalhes.itensQueContam.length > 0) {
-        for (const numero of detalhes.itensQueContam) {
-          if (porPalavraChave.has(numero)) continue;
-          porPalavraChave.add(numero);
-          itensDoSegmento++;
-        }
-        porSegmento.set(regra.segmentoId, detalhes.itensQueContam.length);
-      }
-      if (detalhes.faixa !== "descartar") entraPelaNota = true;
-      if (!nota || detalhes.nota > nota.nota) {
-        nota = { segmentoId: regra.segmentoId, nota: detalhes.nota, faixa: detalhes.faixa, faixas: { ...regra.config.faixas }, detalhes };
-      }
-    }
-  }
+  // Pelo objeto: "Aquisição de materiais de urologia" com itens de nome desconhecido. Vale
+  // o termo forte da regra, e só quando a licitação tem ao menos um item de material.
+  const entraPeloObjeto =
+    compra.itens.some((item) => item.servico !== true) &&
+    regrasDaEmpresa.some((regra) => objetoCitaOSegmento(regra.config, compra.objeto));
 
   const prioridade: Prioridade =
-    compativeis.length > 0 ? 3 : itens.length > 0 ? 2 : itensPorPalavraChave > 0 || entraPelaNota ? 1 : 0;
+    compativeis.length > 0 ? 3 : itens.length > 0 ? 2 : itensDoSegmento > 0 || entraPeloObjeto ? 1 : 0;
   return {
     prioridade,
     score: itens.reduce((maior, item) => Math.max(maior, item.score), 0),
@@ -653,6 +624,5 @@ export function triarCompra(triagem: TriagemPreparada, compra: CompraParaTriar):
     itensPorSegmento: Object.fromEntries([...porSegmento].sort(([a], [b]) => a.localeCompare(b))),
     valorEstimado: Number(valorEstimado.toFixed(2)),
     alertas: prioridade === 0 ? [] : alertas,
-    nota,
   };
 }

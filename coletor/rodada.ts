@@ -190,7 +190,7 @@ export async function executarRodada(
     // Identifica a regra de classificação em vigor. Compra classificada com outra regra
     // (segmento editado no admin, casamento de texto alterado) é classificada de novo.
     const versao = createHash("sha256").update(assinaturaDaClassificacao(segmentosBrutos)).digest("hex").slice(0, 16);
-    // Segmentos com regra de nota (nomes-padrão dos itens, termos comerciais, objeto).
+    // Segmentos com regra de produtos (nomes-padrão dos itens, termos comerciais, objeto).
     const regras = lerRegras(segmentosBrutos, registrar);
 
     const janelaInicio = inicio.toISOString();
@@ -343,8 +343,8 @@ export async function executarRodada(
         const casamentos = casarSegmentos(prepararTexto(item.descricao), segmentos, { proximas: false });
         porItem.set(item.numero_item, casamentos.map((c) => c.segmentoId));
       }
-      // Pela regra da nota: o item que soma pontos entra no segmento, e a licitação inteira
-      // entra quando o objeto e os itens já a deixam em "revisar" ou acima.
+      // Pela regra de produtos: o item de um nome de produto da regra entra no segmento, e a
+      // licitação inteira entra quando o objeto cita um termo forte do segmento.
       const pelasRegras = classificarPelasRegras(
         regras,
         objeto,
@@ -358,7 +358,7 @@ export async function executarRodada(
       for (const [numero, extras] of pelasRegras.porItem) {
         porItem.set(numero, [...new Set([...(porItem.get(numero) ?? []), ...extras])]);
       }
-      const segmentoIds = [...new Set([...[...porItem.values()].flat(), ...pelasRegras.pelaNota])];
+      const segmentoIds = [...new Set([...[...porItem.values()].flat(), ...pelasRegras.peloObjeto])];
       return { porItem, segmentoIds };
     };
 

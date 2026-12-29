@@ -1,6 +1,15 @@
 # Nota por segmento em 3 camadas (medição de 15/12/2026)
 
-**Situação: ligado ao site em 15/12/2026 (etapa 14).** O dono do projeto aprovou as seis
+**Situação em 29/12/2026: a nota saiu do site.** O dono do projeto decidiu que, achada uma
+palavra-chave relevante, o pregão já deve aparecer; o refino da busca vem depois, com
+autorização dele. No site ficaram a regra de produtos do segmento (nomes-padrão, nomes
+comerciais, termos fortes do objeto), a busca por esses nomes no PNCP e o dicionário produto →
+nome-padrão. A nota em 3 camadas descrita aqui continua existindo só como bancada de medição
+(`pnpm nota:teste` e `pnpm nota:amostra`). Detalhes na decisão 180 de
+[`ARQUITETURA.md`](ARQUITETURA.md). O texto abaixo é o registro do estudo e do período em
+que a nota esteve ligada (15/12 a 29/12/2026).
+
+**Situação anterior: ligado ao site em 15/12/2026 (etapa 14).** O dono do projeto aprovou as seis
 propostas do fim deste documento. A regra de cada segmento mora no banco
 (`segmentos.regra_nota`) e é editada em Admin > Segmentos; o arquivo
 `config/busca_urologia.json` é a carga inicial e a bancada de medição (`pnpm nota:teste` e

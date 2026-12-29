@@ -5,7 +5,6 @@ import { AcoesDaOportunidade } from "@/components/oportunidades/acoes";
 import { AlternarItens } from "@/components/oportunidades/alternar-itens";
 import { ChipDeAlerta, ChipsDeAlerta } from "@/components/oportunidades/alertas";
 import { EtiquetaDeSegmento } from "@/components/oportunidades/etiqueta-de-segmento";
-import { ExplicacaoDaNota } from "@/components/oportunidades/nota";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SITUACOES } from "@/lib/dados/compras";
@@ -304,10 +303,6 @@ export function DetalheDaLicitacao({ op, integracoes }: { op: DetalheDaCompra; i
           </a>
         ) : null}
       </section>
-
-      {op.notaDetalhes ? (
-        <ExplicacaoDaNota nota={op.notaDetalhes} segmento={segmentos.get(op.notaDetalhes.segmento_id)?.nome ?? null} />
-      ) : null}
 
       {op.itensRemovidos ? (
         <section aria-labelledby="titulo-itens-removidos" className="mb-6" data-testid="itens-removidos">

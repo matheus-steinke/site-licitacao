@@ -1,9 +1,10 @@
-// A regra da nota de cada segmento (coluna segmentos.regra_nota) usada pelo coletor e pela
-// triagem: lê as regras, diz a que segmentos os itens de uma licitação pertencem e junta os
-// termos que o coletor procura no texto do edital.
+// A regra de produtos de cada segmento (coluna segmentos.regra_nota) usada pelo coletor e pela
+// triagem: lê as regras e diz a que segmentos os itens e o objeto de uma licitação pertencem.
+// Desde 29/12/2026 não há nota nem linha de corte no site: da regra valem os nomes de produto
+// (com o que confirma e o que exclui) e os termos fortes do objeto.
 
 import { lerConfiguracaoDaNota, termosDeDescoberta, type ConfiguracaoDaNota } from "./configuracao";
-import { avaliarItem, calcularNota, itemConta, type ItemParaNota } from "./nota";
+import { avaliarItem, itemConta, type ItemParaNota } from "./nota";
 import { normalizarParaNota, termosPresentes } from "./texto";
 
 export type RegraDeSegmento = { segmentoId: string; config: ConfiguracaoDaNota };
@@ -31,14 +32,21 @@ export function lerRegras(
 export type ClassificacaoPelasRegras = {
   /** Segmentos a que cada item pertence pela regra (número do item → ids). */
   porItem: Map<number, string[]>;
-  /** Segmentos em que a licitação fica em "revisar" ou acima só com o objeto e os itens. */
-  pelaNota: string[];
+  /** Segmentos cujo termo forte aparece no objeto de uma licitação com item de material. */
+  peloObjeto: string[];
 };
 
+/** O objeto da licitação cita um termo forte do segmento ("urologia", "litotripsia")? */
+export function objetoCitaOSegmento(config: ConfiguracaoDaNota, objeto: string | null): boolean {
+  return termosPresentes(normalizarParaNota(objeto ?? ""), config.objetoForte).length > 0;
+}
+
 /**
- * Classificação do coletor: o item entra no segmento quando soma pontos na regra (nome-padrão
- * confirmado ou termo comercial), e a licitação inteira entra quando o objeto e os itens já a
- * colocam em "revisar" (ex.: "OPME para urologia" com itens de nome desconhecido).
+ * Classificação do coletor, sem nota nem linha de corte (decisão de 29/12/2026): o item entra
+ * no segmento quando é de um nome de produto da regra (nome-padrão confirmado ou termo
+ * comercial), e a licitação inteira entra quando o objeto cita um termo forte do segmento
+ * (ex.: "OPME para urologia" com itens de nome desconhecido). Item de serviço não conta, e
+ * licitação só de serviço não entra pelo objeto.
  */
 export function classificarPelasRegras(
   regras: RegraDeSegmento[],
@@ -46,7 +54,8 @@ export function classificarPelasRegras(
   itens: ItemParaNota[],
 ): ClassificacaoPelasRegras {
   const porItem = new Map<number, string[]>();
-  const pelaNota: string[] = [];
+  const peloObjeto: string[] = [];
+  const temMaterial = itens.some((item) => item.servico !== true);
   for (const { segmentoId, config } of regras) {
     for (const item of itens) {
       if (item.servico === true || !itemConta(config, avaliarItem(config, item.descricao))) continue;
@@ -54,9 +63,9 @@ export function classificarPelasRegras(
       if (lista) lista.push(segmentoId);
       else porItem.set(item.numero, [segmentoId]);
     }
-    if (itens.length > 0 && calcularNota(config, { objeto, itens }).faixa !== "descartar") pelaNota.push(segmentoId);
+    if (temMaterial && objetoCitaOSegmento(config, objeto)) peloObjeto.push(segmentoId);
   }
-  return { porItem, pelaNota };
+  return { porItem, peloObjeto };
 }
 
 /** O que buscar no PNCP por causa das regras (além das palavras-chave dos segmentos). */

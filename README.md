@@ -23,7 +23,7 @@ Triagem 100% sem IA neste MVP: regras, palavras-chave, medidas e similaridade de
 | 11 | Monitoramento das licitações (chat do pregão, convocações, resultado) | Partes 11.1 (chat do Compras.gov na tela: seção no cartão do Quadro, tela Monitoramento e Admin), 11.2 (alertas sem IA: sino com som e notificação, selo no cartão, prazo lido da mensagem, palavras-chave), 11.3 (o alerta urgente dispara a tarefa agendada do Claude da empresa) e 11.4 (eventos do PNCP na linha do tempo do cartão, com alerta no sino, para todos os portais) construídas. As chaves do Serpro já estão no Supabase e a medição de 11/12/2026 deu atraso máximo de 15 segundos; o robô está ligado desde 11/12/2026 (liga e desliga em Admin > Monitoramento): [`docs/MONITORAMENTO.md`](docs/MONITORAMENTO.md) |
 | 12 | Quadro (Kanban) das licitações aprovadas | Pronta: quadro, painel do cartão com dados da ata e editor de colunas e status em Configurações |
 | 13 | Proposta e disputa no Compras.gov.br, por extensão do navegador | Plano aprovado em 15/12/2026 ([`docs/PROPOSTA-E-DISPUTA.md`](docs/PROPOSTA-E-DISPUTA.md)). Parte 13.1 pronta: a proposta é preparada e conferida no site (nada vai ao portal). A validação 13.0 leu as telas de proposta e os textos oficiais em 16/12/2026 ([`docs/COMPRASGOV-TELAS.md`](docs/COMPRASGOV-TELAS.md)) e concluiu que o portal não tem robô oficial de lances (sem campo de valor final mínimo nem lance automático): os lances são da pessoa, e lance automático só por robô próprio, com plano próprio. Parte 13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026 e construída: em Configurações, baixar a extensão, o código de ligação, a lista de navegadores ligados e o padrão das declarações da proposta; e a extensão (versão 0.2.0), que reconhece o pregão aberto, mostra a proposta e confere item a item com a tela do portal, só lendo; testada num pregão real em 16/12/2026. Parte 13.3 aprovada em 16/12/2026: a extensão cadastra e salva os itens no portal quando a proposta está marcada como pronta (entrega 1, versão 0.3.0; falta o teste num pregão real) e avisa o site do que cadastrou, que mostra "x de y itens no portal", quem e quando (entrega 3, versão 0.4.0, de 20/12/2026); e marca o Termo de Aceitação e as declarações de desempate pelo padrão de Configurações e passa as páginas da lista sozinha (entrega 2, versão 0.5.0, de 21/12/2026). Nada da 13.3 foi visto ainda num pregão real. Parte 13.4 aprovada e construída em 22/12/2026 (versão 0.6.0): na sala de disputa, a extensão só lê e mostra no painel a situação de cada item da proposta, o melhor valor, o seu valor, se está ganhando ou perdendo e o piso ao lado, com aviso sonoro opcional; nada da disputa vai para o site. Em 23/12/2026 a extensão foi usada num pregão real: a disputa bateu com o portal; no cadastro, a pessoa teve de abrir cada item à mão, e a versão 0.6.1 corrige o clique de abrir (falta novo teste) |
-| 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | Pronta para Urologia: a regra fica no segmento (Admin > Segmentos), as Oportunidades "só pelo segmento" passam a depender da nota e o detalhe explica cada ponto: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
+| 14 | Nota do segmento em 3 camadas (objeto, nomes dos itens, edital) | **A nota saiu do site em 29/12/2026:** achou uma palavra-chave ou um nome de produto do segmento, a licitação aparece em Oportunidades, sem pontos nem corte. Da etapa ficaram a regra de produtos do segmento (Admin > Segmentos), a busca pelos nomes-padrão e o dicionário que liga o catálogo ao nome-padrão. O estudo e a bancada de medição continuam em [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md). O refino da busca é a próxima etapa e depende de autorização |
 
 ## Stack
 
@@ -85,7 +85,7 @@ como segredo do GitHub Actions.
 | `pnpm editais` | Lê o edital das licitações abertas e guarda os alertas e os trechos (veja Leitura do edital) |
 | `pnpm publicadores` | Busca no PNCP quem publicou as licitações sem link do portal da disputa (veja a seção Busca) |
 | `pnpm eventos` | Confere no PNCP as licitações que estão no Quadro (data, situação, arquivos, resultado dos itens) e cria os alertas (veja Monitoramento) |
-| `pnpm nota:teste` | Mostra a nota em 3 camadas (objeto, nomes dos itens, edital) de 20 pregões reais de urologia, com a regra do arquivo `config/busca_urologia.json`. No site vale a regra gravada no segmento (Admin > Segmentos): [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
+| `pnpm nota:teste` | Mostra a nota em 3 camadas (objeto, nomes dos itens, edital) de 20 pregões reais de urologia, com a regra do arquivo `config/busca_urologia.json`. Só medição: o site não usa mais a nota desde 29/12/2026: [`docs/BUSCA-POR-SEGMENTO.md`](docs/BUSCA-POR-SEGMENTO.md) |
 | `pnpm nota:amostra` | Calcula a mesma nota em editais abertos do PNCP e lista os de nota mais alta, para ajustar `config/busca_urologia.json`. Só consulta o PNCP |
 | `pnpm nota:referencia` | Baixa de novo os 20 pregões de referência do teste da nota |
 | `pnpm integracoes` | Sincroniza Google Agenda e Drive de cada organização (veja a seção Integrações) |
@@ -267,10 +267,11 @@ global: coleta uma vez e todos os clientes enxergam.
    sinônimos e exclusões). Só entra para os clientes o edital com **pelo menos um item da
    saúde**; os demais ficam marcados como descartados, sem itens, apenas para não serem
    baixados de novo. Dos que entram, baixa também a lista de arquivos.
-   Nos segmentos com **regra de nota** (hoje, Urologia), a busca inclui também os
-   nomes-padrão e os nomes comerciais da regra, o item entra no segmento quando pontua nela
-   (por exemplo, "Endoprótese luminal" com "duplo J" no descritivo, sem nenhuma
-   palavra-chave) e o edital é mantido quando o objeto e os itens já o deixam em "revisar".
+   Nos segmentos com **regra de produtos** (hoje, Urologia), a busca inclui também os
+   nomes-padrão e os nomes comerciais da regra, o item entra no segmento quando é de um
+   nome de produto dela (por exemplo, "Endoprótese luminal" com "duplo J" no descritivo, sem
+   nenhuma palavra-chave) e o edital é mantido quando o objeto cita um termo forte do
+   segmento ("urologia") e há ao menos um item de material.
 3. **Atualiza o que já conhece:** situação e data mudam? Grava o histórico em
    `compra_alteracoes` (adiada, suspensa, revogada). Editais que sumiram da busca de
    "recebendo proposta" são conferidos pelo **número de controle**, na mesma busca, 20 por
@@ -382,30 +383,34 @@ itens dele não ficam guardados), o edital sairia da saúde, os itens foram apag
 retenção ou algum item guardado é de antes de existir o campo "material ou serviço". Esses
 casos seguem o limite de 1.500 por rodada; até lá vale a classificação anterior.
 
-### Regra da nota de um segmento
+### Regra de produtos de um segmento
 
-Em Admin > Segmentos, o campo "Regra da nota (avançado)" aceita um JSON no formato de
-[`config/busca_urologia.json`](config/busca_urologia.json): termos do objeto, nomes-padrão
-dos itens (com peso, o que confirma, o que exclui e os nomes comerciais), termos procurados
-no edital, pesos e as linhas de corte. O formulário confere o JSON enquanto você edita e não
-salva regra com erro. Deixar o campo vazio tira a regra: o segmento volta a valer só pelas
+Em Admin > Segmentos, o campo "Regra de produtos (avançado)" aceita um JSON no formato de
+[`config/busca_urologia.json`](config/busca_urologia.json). **Desde 29/12/2026 o site não
+tem nota nem linha de corte.** Da regra valem os termos fortes do objeto (`objeto_forte`) e
+os nomes-padrão dos itens (`pdm`: o que confirma, o que exclui e os nomes comerciais). Os
+pesos, as faixas, os termos médios do objeto e os termos de edital continuam aceitos no
+arquivo, mas não são usados. O formulário confere o JSON enquanto você edita e não salva
+regra com erro. Deixar o campo vazio tira a regra: o segmento volta a valer só pelas
 palavras-chave.
 
-Com a regra, para as empresas que escolheram o segmento:
+Para as empresas que escolheram o segmento, a licitação sem item do catálogo vira
+oportunidade quando:
 
-- a licitação sem item do catálogo só vira oportunidade quando a nota fica em "revisar" ou
-  "alta" (a nota aparece no cartão e a explicação de cada ponto, no detalhe);
-- item do segmento é o que pontua na regra, não o que tem só a palavra-chave;
-- a licitação pequena em que metade ou mais dos itens de material é do segmento fica, no
-  mínimo, em "revisar" (campos `maioria_dos_itens` e `maioria_peso_minimo` da pontuação; sem
-  eles, não há esse piso);
+- um item cita uma palavra-chave do segmento (vale para qualquer segmento, com ou sem regra);
+- um item é de um nome de produto da regra (nome-padrão confirmado ou nome comercial);
+- o objeto cita um termo forte da regra e há ao menos um item de material.
+
+Com a regra, ainda:
+
+- item de serviço não conta para o segmento (consulta, teleconsulta, sobreaviso);
 - o produto do catálogo cujo nome traz um nome comercial da regra casa com o item que o
   edital chama pelo nome-padrão (no máximo "verificar" quando a medida não confirma).
 
 Salvar uma mudança na regra faz o coletor reclassificar os editais (como na edição das
-palavras-chave) e refaz a triagem das empresas do segmento. O arquivo em `config/` serve à
-medição (`pnpm nota:teste`, `pnpm nota:amostra`) e foi a carga inicial: mudar o arquivo não
-muda o site.
+palavras-chave) e refaz a triagem das empresas do segmento. O arquivo em `config/` foi a
+carga inicial e serve à bancada de medição (`pnpm nota:teste`, `pnpm nota:amostra`), que
+ainda calcula a nota em 3 camadas para estudo: mudar o arquivo não muda o site.
 
 Para saber se falta vocabulário, veja em Admin > Rodadas do coletor quantos editais foram
 descartados. Na primeira rodada real, 22 de 78 descartados eram da saúde e usavam nomes que

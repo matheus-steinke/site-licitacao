@@ -30,7 +30,7 @@ type CompraDoLote = {
     servico?: boolean;
     segmentos: string[];
   }[];
-  /** Termos das regras de nota achados no edital; null = edital ainda não lido para isso. */
+  /** Termos que o coletor achava no edital para a nota (o banco ainda manda; não é mais usado). */
   edital?: string[] | null;
 };
 
@@ -100,9 +100,10 @@ function paraOBanco(compraId: string, r: ResultadoDaTriagem) {
     itens_por_segmento: r.itensPorSegmento,
     valor_estimado: r.valorEstimado,
     alertas: r.alertas,
-    nota: r.nota?.nota ?? null,
-    nota_faixa: r.nota?.faixa ?? null,
-    nota_detalhes: r.nota ? { segmento_id: r.nota.segmentoId, faixas: r.nota.faixas, ...r.nota.detalhes } : null,
+    // Sem nota desde 29/12/2026: as colunas ficam vazias (a nota antiga é apagada ao triar de novo).
+    nota: null,
+    nota_faixa: null,
+    nota_detalhes: null,
     itens: r.itens.map((item) => ({
       item_id: item.itemId,
       produto_id: item.produtoId,
@@ -195,7 +196,6 @@ export async function triarLote(
       compra.id,
       triarCompra(triagem, {
         objeto: compra.objeto,
-        edital: compra.edital ?? null,
         itens: compra.itens.map((item) => ({
           id: item.id,
           numero: item.numero,

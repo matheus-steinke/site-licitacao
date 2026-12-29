@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   acharTermosNoEdital,
   classificarPelasRegras,
+  objetoCitaOSegmento,
   lerRegras,
   termosDeBuscaDasRegras,
   termosDoEditalDasRegras,
@@ -31,8 +32,8 @@ describe("regras de nota dos segmentos", () => {
     expect(avisos[0]).toContain("Com defeito");
   });
 
-  it("o item entra no segmento quando soma pontos na regra", () => {
-    const { porItem, pelaNota } = classificarPelasRegras(regras, "Material médico-hospitalar", [
+  it("o item entra no segmento quando é de um nome de produto da regra", () => {
+    const { porItem, peloObjeto } = classificarPelasRegras(regras, "Material médico-hospitalar", [
       item(1, "ENDOPRÓTESE LUMINAL, ureteral, duplo J"),
       item(2, "CATETER URETERAL DUPLO J 6FR X 26CM"),
       item(3, "ENDOPRÓTESE LUMINAL, biliar"),
@@ -42,26 +43,24 @@ describe("regras de nota dos segmentos", () => {
     ]);
     expect([...porItem.keys()].sort()).toEqual([1, 2]);
     expect(porItem.get(1)).toEqual([URO]);
-    // Dois itens de um só nome-padrão numa licitação geral não bastam para a licitação entrar pela nota.
-    expect(pelaNota).toEqual([]);
+    // Objeto genérico ("material médico-hospitalar") não põe a licitação inteira no segmento.
+    expect(peloObjeto).toEqual([]);
   });
 
-  it("licitação pequena em que metade ou mais dos itens é do segmento entra pela nota", () => {
-    const { porItem, pelaNota } = classificarPelasRegras(regras, "KIT PARA ACESSO PERCUTANEO", [
-      item(1, "CONJUNTO NEFROSTOMIA PERCUTÂNEA, 6 FR"),
-    ]);
-    expect([...porItem.keys()]).toEqual([1]);
-    expect(pelaNota).toEqual([URO]);
-  });
-
-  it("a licitação inteira entra quando o objeto e os itens já dão \"revisar\"", () => {
-    const { porItem, pelaNota } = classificarPelasRegras(regras, "Aquisição de OPME para urologia", [
+  it("a licitação inteira entra quando o objeto cita um termo forte do segmento", () => {
+    const { porItem, peloObjeto } = classificarPelasRegras(regras, "Aquisição de OPME para urologia", [
       item(1, "KIT CIRÚRGICO MODELO X"),
     ]);
     expect(porItem.size).toBe(0);
-    expect(pelaNota).toEqual([URO]);
+    expect(peloObjeto).toEqual([URO]);
     // Sem itens (ainda não baixados), não decide nada.
-    expect(classificarPelasRegras(regras, "Aquisição de OPME para urologia", []).pelaNota).toEqual([]);
+    expect(classificarPelasRegras(regras, "Aquisição de OPME para urologia", []).peloObjeto).toEqual([]);
+    // Só serviço (consulta, sobreaviso): não entra pelo objeto.
+    expect(
+      classificarPelasRegras(regras, "Serviços médicos de urologia", [item(1, "Consulta médica em urologia", true)]).peloObjeto,
+    ).toEqual([]);
+    expect(objetoCitaOSegmento(regras[0].config, "Serviço de LITOTRIPSIA extracorpórea")).toBe(true);
+    expect(objetoCitaOSegmento(regras[0].config, null)).toBe(false);
   });
 
   it("termos de busca: nomes-padrão sem barra e termos comerciais de duas palavras ou mais", () => {

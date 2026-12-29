@@ -6,13 +6,11 @@
 // poppler-utils) e grava só os alertas e os trechos: o texto inteiro não é guardado.
 // Usa a chave de serviço (SUPABASE_SERVICE_ROLE_KEY), como o coletor.
 
-import { createHash } from "node:crypto";
 
 import { createClient } from "@supabase/supabase-js";
 
 import type { Database, Json } from "../src/lib/supabase/tipos";
-import { lerRegras, termosDoEditalDasRegras } from "../src/lib/nota/segmentos";
-import { criarDownload, lerEditais, type EditalPendente, type RepositorioDeEditais, type TermosProcurados } from "./edital-leitura";
+import { criarDownload, lerEditais, type EditalPendente, type RepositorioDeEditais } from "./edital-leitura";
 import { extrairTexto, PdftotextAusente } from "./edital-texto";
 import { problemaNaChave } from "./index";
 
@@ -66,18 +64,11 @@ async function principal() {
     },
   };
 
-  // Termos das regras de nota dos segmentos (camada 3 da nota): procurados no mesmo texto.
-  const segmentos = await supabase.from("segmentos").select("id, nome, regra_nota").eq("ativo", true);
-  if (segmentos.error) throw new Error(`Falha ao ler os segmentos: ${segmentos.error.message}`);
-  const lista = termosDoEditalDasRegras(lerRegras(segmentos.data ?? [], (m) => console.log(`editais: ${m}`)));
-  const termos: TermosProcurados = {
-    lista,
-    assinatura: lista.length > 0 ? createHash("sha256").update(JSON.stringify(lista)).digest("hex").slice(0, 16) : null,
-  };
-
+  // Desde 29/12/2026 o site não tem nota: o passo não procura mais os termos das regras dos
+  // segmentos no edital (só amostra, comodato e visita técnica).
   const minutos = numero("minutos", process.env.EDITAIS_MINUTOS, 10);
   const resumo = await lerEditais(
-    { repositorio, baixar: criarDownload(), extrair: (conteudo) => extrairTexto(conteudo), registrar: (m) => console.log(m), termos },
+    { repositorio, baixar: criarDownload(), extrair: (conteudo) => extrairTexto(conteudo), registrar: (m) => console.log(m) },
     { tempoMaximoMs: minutos * 60_000, maxCompras: numero("max", process.env.EDITAIS_MAXIMO, 2000) },
   );
   console.log(

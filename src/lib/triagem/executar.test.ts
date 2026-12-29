@@ -158,7 +158,7 @@ describe("execução da triagem em lotes", () => {
     expect(resultados.map((x) => x.prioridade)).toEqual([0, 0, 0]);
   });
 
-  it("segmento com regra de nota: grava a nota, a faixa e de onde veio cada ponto", async () => {
+  it("segmento com regra de produtos: entra pelo item e pela palavra-chave, e a nota vai vazia", async () => {
     const regra = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
     const lote = {
       ...LOTE,
@@ -173,31 +173,29 @@ describe("execução da triagem em lotes", () => {
             { ...item(3, "Manutenção de ureteroscópio flexível"), servico: true },
           ],
         },
-        // Só a palavra-chave (sonda uretral) numa licitação geral: deixa de ser oportunidade.
+        // Só a palavra-chave (sonda uretral) numa licitação geral: é oportunidade pelo segmento.
         { id: "c2", objeto: "Sondas", itens: [item(1, "SONDA URETRAL Nº 12", ["seg-uro"])] },
         { id: "c3", objeto: "Material de limpeza", itens: [] },
       ],
     };
     const { supabase, chamadas } = bancoFalso({ lotes: [lote], regra });
-    expect(await triarLote(supabase, "org-1")).toMatchObject({ feitas: 3, oportunidades: 1 });
+    expect(await triarLote(supabase, "org-1")).toMatchObject({ feitas: 3, oportunidades: 2 });
 
     const resultados = chamadas.find((c) => c.funcao === "triagem_gravar")!.argumentos.p_resultados as Record<string, unknown>[];
     // O duplo J do catálogo casa com a "endoprótese luminal" pelo dicionário do segmento.
     expect(resultados[0]).toMatchObject({
       compra_id: "c1",
       prioridade: 3,
-      nota_faixa: "alta",
       itens_por_segmento: { "seg-uro": 2 },
-      nota_detalhes: { segmento_id: "seg-uro", faixas: { alta: 40, revisar: 20 }, itensQueContam: [1, 2], edital: { lido: true, termos: ["duplo j"] } },
       itens: [{ item_id: "i1", produto_id: "p1", nivel: "compativel", detalhe: { nomePadrao: "endoprotese luminal" } }],
     });
-    expect(resultados[0].nota).toBeGreaterThanOrEqual(40);
-    expect(resultados[1]).toMatchObject({ compra_id: "c2", prioridade: 0, nota: 0, nota_faixa: "descartar", itens_do_segmento: 0 });
-    // Sem itens, não há nota.
-    expect(resultados[2]).toMatchObject({ compra_id: "c3", prioridade: 0, nota: null, nota_faixa: null, nota_detalhes: null });
+    expect(resultados[1]).toMatchObject({ compra_id: "c2", prioridade: 1, itens_do_segmento: 1 });
+    expect(resultados[2]).toMatchObject({ compra_id: "c3", prioridade: 0 });
+    // Sem nota desde 29/12/2026: as três colunas vão vazias, o que apaga a nota antiga.
+    expect(resultados.every((r) => r.nota === null && r.nota_faixa === null && r.nota_detalhes === null)).toBe(true);
   });
 
-  it("sem regra de nota no segmento, a nota vai vazia", async () => {
+  it("sem regra no segmento, a nota também vai vazia", async () => {
     const { supabase, chamadas } = bancoFalso({ lotes: [LOTE] });
     await triarLote(supabase, "org-1");
     const resultados = chamadas.find((c) => c.funcao === "triagem_gravar")!.argumentos.p_resultados as Record<string, unknown>[];

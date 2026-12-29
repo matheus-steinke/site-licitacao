@@ -47,7 +47,7 @@ export default async function PaginaSegmentos() {
               <TableHead className="text-right">Palavras-chave</TableHead>
               <TableHead className="text-right">Sinônimos</TableHead>
               <TableHead className="text-right">Exclusões</TableHead>
-              <TableHead>Regra da nota</TableHead>
+              <TableHead>Regra de produtos</TableHead>
               <TableHead className="text-right">Organizações</TableHead>
               <TableHead>Situação</TableHead>
             </TableRow>
@@ -65,7 +65,7 @@ export default async function PaginaSegmentos() {
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{segmento.sinonimos.length}</TableCell>
                 <TableCell className="text-right tabular-nums">{segmento.exclusoes.length}</TableCell>
-                <TableCell>{segmento.regra_nota ? <Badge variant="secondary">Com nota</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
+                <TableCell>{segmento.regra_nota ? <Badge variant="secondary">Com regra</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {segmento.organizacao_segmentos[0]?.count ?? 0}
                 </TableCell>

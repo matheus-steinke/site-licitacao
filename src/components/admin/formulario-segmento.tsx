@@ -20,14 +20,14 @@ type Segmento = {
   palavras_chave: string[];
   sinonimos: string[];
   exclusoes: string[];
-  /** A regra da nota do segmento (JSON), quando há. */
+  /** A regra de produtos do segmento (JSON), quando há. */
   regra_nota?: unknown;
 };
 
 /** Confere a regra enquanto a pessoa edita: diz o que entendeu ou o que está errado. */
 function conferirRegra(texto: string): { ok: boolean; mensagem: string } {
   if (texto.trim() === "") {
-    return { ok: true, mensagem: "Sem regra de nota: o segmento vale só pelas palavras-chave acima." };
+    return { ok: true, mensagem: "Sem regra de produtos: o segmento vale só pelas palavras-chave acima." };
   }
   let json: unknown;
   try {
@@ -176,13 +176,15 @@ export function FormularioSegmento({ segmento }: { segmento?: Segmento }) {
         />
 
         <div className="flex flex-col gap-1.5 rounded-lg border p-4">
-          <Label htmlFor="regra_nota">Regra da nota (avançado)</Label>
+          <Label htmlFor="regra_nota">Regra de produtos (avançado)</Label>
           <p id="regra_nota-ajuda" className="text-xs text-muted-foreground">
-            Opcional, em JSON. Com a regra, a licitação só entra nas Oportunidades pelo segmento quando a nota fica
-            em “revisar” ou acima: conta o objeto, os nomes de produto dos itens (com o que confirma e o que
-            exclui) e os termos achados no edital. Sem a regra, vale qualquer item com palavra-chave. O modelo
-            está em <code>config/busca_urologia.json</code>. Ao salvar uma mudança, o coletor classifica as
-            licitações de novo e as empresas do segmento são comparadas de novo nas próximas rodadas.
+            Opcional, em JSON. Não há mais nota nem linha de corte: a licitação entra nas Oportunidades pelo
+            segmento quando um item cita uma palavra-chave acima. A regra acrescenta os nomes de produto dos
+            itens (com o que confirma e o que exclui), os termos fortes do objeto e o dicionário que liga o
+            catálogo ao nome-padrão; nos segmentos com regra, item de serviço não conta. Os pesos, as faixas e
+            os termos de edital do arquivo continuam aceitos, mas não são usados. O modelo está em{" "}
+            <code>config/busca_urologia.json</code>. Ao salvar uma mudança, o coletor classifica as licitações
+            de novo e as empresas do segmento são comparadas de novo nas próximas rodadas.
           </p>
           <Textarea
             id="regra_nota"

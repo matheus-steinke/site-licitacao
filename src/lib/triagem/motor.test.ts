@@ -356,146 +356,116 @@ describe("ME/EPP e alertas", () => {
   });
 });
 
-// A regra de nota do segmento (a mesma carga inicial do banco) ligada à triagem.
-describe("nota do segmento na triagem", () => {
+// A regra de produtos do segmento (a mesma carga inicial do banco) ligada à triagem. Desde
+// 29/12/2026 não há nota nem linha de corte: achou um termo do segmento, a licitação aparece.
+describe("regra de produtos do segmento na triagem (sem nota)", () => {
   const REGRA = JSON.parse(readFileSync("config/busca_urologia.json", "utf8"));
   const comRegra = (extras: Partial<ConfiguracaoDaTriagem> = {}) =>
     configuracao({ produtos: [], regras: [{ segmentoId: URO, regra: REGRA }], ...extras });
 
-  it("sem regra no segmento, não há nota e nada muda", () => {
-    const r = triar([item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] })]);
-    expect(r).toMatchObject({ prioridade: 1, nota: null });
+  it("o resultado não traz mais nota", () => {
+    const r = triar([item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] })], comRegra());
+    expect(r).not.toHaveProperty("nota");
   });
 
-  it("licitação geral com sonda de Foley deixa de entrar só pela palavra-chave", () => {
-    const itens = [
+  it("licitação geral com sonda de Foley entra pela palavra-chave, com ou sem regra no segmento", () => {
+    const itens = () => [
       item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] }),
       item("SONDA URETRAL Nº 12", { segmentoIds: [URO] }),
       item("SERINGA 10 ML"),
     ];
-    expect(triar(itens, configuracao({ produtos: [] }))).toMatchObject({ prioridade: 1, itensDoSegmento: 2 });
-    const r = triar(itens, comRegra());
-    expect(r).toMatchObject({ prioridade: 0, itensDoSegmento: 0, segmentoIds: [] });
-    expect(r.nota).toMatchObject({ segmentoId: URO, nota: 0, faixa: "descartar" });
+    const esperado = { prioridade: 1, itensDoSegmento: 2, segmentoIds: [URO], itensPorSegmento: { [URO]: 2 } };
+    expect(triar(itens(), configuracao({ produtos: [] }))).toMatchObject(esperado);
+    expect(triar(itens(), comRegra())).toMatchObject(esperado);
   });
 
-  it("pregão de urologia entra pela nota, e os itens do segmento são os que pontuam", () => {
+  it("o item de um nome de produto da regra conta mesmo sem palavra-chave, e não conta duas vezes", () => {
     const r = triar(
       [
         item("ENDOPRÓTESE LUMINAL, ureteral, duplo J, 6 FR x 26 cm"),
-        item("INTRODUTOR URETERAL, 12 FR"),
+        item("INTRODUTOR URETERAL, 12 FR", { segmentoIds: [URO] }),
         item("SISTEMA EXTRATOR, cesta de nitinol, ureteral"),
         item("SONDA DE FOLEY 2 VIAS 16FR", { segmentoIds: [URO] }),
+        item("SERINGA 10 ML"),
       ],
       comRegra(),
       "Aquisição de materiais para urologia",
     );
-    expect(r.prioridade).toBe(1);
-    expect(r.nota).toMatchObject({ segmentoId: URO, faixa: "alta" });
-    expect(r.nota?.detalhes.itensQueContam).toHaveLength(3);
-    expect(r).toMatchObject({ itensDoSegmento: 3, segmentoIds: [URO] });
-    expect(r.itensPorSegmento).toEqual({ [URO]: 3 });
+    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 4, segmentoIds: [URO] });
+    expect(r.itensPorSegmento).toEqual({ [URO]: 4 });
   });
 
-  it("um item do segmento com nota baixa não basta: fica fora, a menos que case com o catálogo", () => {
-    const itens = [item("CATETER URETERAL DUPLO J 6FR X 26CM"), item("SERINGA 10 ML"), item("LUVA DE PROCEDIMENTO")];
-    const semCatalogo = triar(itens, comRegra());
-    expect(semCatalogo.nota).toMatchObject({ faixa: "descartar" });
-    expect(semCatalogo.prioridade).toBe(0);
-    // Com o produto no catálogo, a licitação geral continua aparecendo por ele.
-    const comCatalogo = triar(itens, comRegra({ produtos: CATALOGO }));
-    expect(comCatalogo).toMatchObject({ prioridade: 3, itensCompativeis: 1 });
-    expect(comCatalogo.nota).toMatchObject({ faixa: "descartar" });
+  it("um único item do segmento numa licitação geral já basta", () => {
+    const itens = () => [item("CATETER URETERAL DUPLO J 6FR X 26CM"), item("SERINGA 10 ML"), item("LUVA DE PROCEDIMENTO")];
+    expect(triar(itens(), comRegra())).toMatchObject({ prioridade: 1, itensDoSegmento: 1 });
+    // Com o produto no catálogo, a licitação sobe para o nível do catálogo.
+    expect(triar(itens(), comRegra({ produtos: CATALOGO }))).toMatchObject({ prioridade: 3, itensCompativeis: 1 });
   });
 
-  it("segmento sem regra continua valendo pela palavra-chave ao lado do que tem regra", () => {
+  it("nome-padrão de outra área (endoprótese biliar) não conta pela regra", () => {
+    const r = triar([item("ENDOPRÓTESE LUMINAL, biliar, metálica"), item("SERINGA 10 ML")], comRegra());
+    expect(r).toMatchObject({ prioridade: 0, itensDoSegmento: 0 });
+  });
+
+  it("segmento sem regra e segmento com regra contam lado a lado", () => {
     const r = triar(
       [item("SERINGA 10 ML", { segmentoIds: [CONSUMO] }), item("SONDA DE FOLEY", { segmentoIds: [URO] })],
       comRegra({ segmentoIds: [URO, CONSUMO] }),
     );
-    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 1, segmentoIds: [CONSUMO] });
-    expect(r.nota).toMatchObject({ faixa: "descartar" });
+    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 2 });
+    expect(r.itensPorSegmento).toEqual({ [CONSUMO]: 1, [URO]: 1 });
   });
 
-  it("licitação só de serviço não recebe nota", () => {
+  it("item de serviço não conta no segmento com regra, nem pela palavra-chave nem pelo objeto", () => {
     const r = triar(
-      [item("Consulta médica em urologia", { servico: true }), item("Cirurgia urológica - ureterolitotripsia", { servico: true })],
+      [
+        item("Consulta médica em urologia", { servico: true, segmentoIds: [URO] }),
+        item("Cirurgia urológica - ureterolitotripsia", { servico: true, segmentoIds: [URO] }),
+      ],
       comRegra(),
       "Contratação de serviços médicos em urologia",
     );
-    expect(r.nota).toMatchObject({ nota: 0, faixa: "descartar" });
-    expect(r.nota?.detalhes.soServico).toBe(true);
-    expect(r.prioridade).toBe(0);
+    expect(r).toMatchObject({ prioridade: 0, itensDoSegmento: 0 });
+    // No segmento sem regra, o item de serviço com palavra-chave continua contando.
+    const semRegra = triar([item("Consulta médica em urologia", { servico: true, segmentoIds: [URO] })], configuracao({ produtos: [] }));
+    expect(semRegra).toMatchObject({ prioridade: 1, itensDoSegmento: 1 });
   });
 
-  it("exclusivo ME/EPP rebaixa a nota mas não tira da lista", () => {
-    const itens = () => [
-      item("ENDOPRÓTESE LUMINAL, ureteral, duplo J", { exclusivoMeEpp: true }),
-      item("INTRODUTOR URETERAL, 12 FR", { exclusivoMeEpp: true }),
-      item("EVACUADOR DE ELLIK", { exclusivoMeEpp: true }),
-    ];
-    const demais = triar(itens(), comRegra());
-    const meEpp = triar(itens(), comRegra({ porte: "me_epp" }));
-    expect(meEpp.nota?.detalhes.exclusivos.pontos).toBe(0);
-    expect(demais.nota?.detalhes.exclusivos.pontos).toBeLessThan(0);
-    expect(demais.nota?.nota).toBeLessThan(meEpp.nota?.nota ?? 0);
-    expect(demais.nota?.faixa).not.toBe("descartar");
-    expect(demais.prioridade).toBe(1);
+  it("o objeto com termo forte do segmento faz a licitação entrar, se houver item de material", () => {
+    const itens = () => [item("KIT CIRÚRGICO MODELO X"), item("CONJUNTO DESCARTÁVEL")];
+    expect(triar(itens(), comRegra(), "Aquisição de OPME para urologia")).toMatchObject({ prioridade: 1, itensDoSegmento: 0, segmentoIds: [] });
+    // Termo genérico do objeto ("OPME", "material médico hospitalar") não basta.
+    expect(triar(itens(), comRegra(), "Aquisição de OPME e material médico hospitalar").prioridade).toBe(0);
+    // Sem regra no segmento não há termos de objeto.
+    expect(triar(itens(), configuracao({ produtos: [] }), "Aquisição de OPME para urologia").prioridade).toBe(0);
+    // Sem itens (ainda não coletados), não entra só pelo objeto.
+    expect(triar([], comRegra(), "Materiais para urologia").prioridade).toBe(0);
   });
 
-  it("os termos achados no edital somam; edital não lido fica marcado", () => {
-    const itens = () => [
+  it("exclusivo ME/EPP não tira da lista: entra com o alerta de repassar", () => {
+    const r = triar(
+      [item("ENDOPRÓTESE LUMINAL, ureteral, duplo J", { exclusivoMeEpp: true }), item("INTRODUTOR URETERAL, 12 FR", { exclusivoMeEpp: true })],
+      comRegra(),
+    );
+    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 2 });
+  });
+
+  it("o que a empresa excluiu não conta", () => {
+    const itens = [
       item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"),
       item("INTRODUTOR URETERAL"),
-      item("SERINGA 10 ML"),
-      item("LUVA CIRÚRGICA"),
-      item("GAZE ESTÉRIL"),
+      item("SONDA DE FOLEY", { segmentoIds: [URO] }),
     ];
-    const preparada = prepararTriagem(comRegra());
-    const semEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens() });
-    const comEdital = triarCompra(preparada, { objeto: "Material hospitalar", itens: itens(), edital: ["duplo j", "ureteroscop"] });
-    expect(semEdital.nota?.detalhes.edital).toMatchObject({ lido: false, pontos: 0 });
-    expect(comEdital.nota?.detalhes.edital.lido).toBe(true);
-    expect(comEdital.nota?.nota).toBeGreaterThan(semEdital.nota?.nota ?? 0);
+    const r = triar(itens, comRegra({ exclusoes: ["endoprótese", "introdutor", "foley"] }));
+    expect(r).toMatchObject({ prioridade: 0, itensDoSegmento: 0 });
   });
 
-  it("licitação pequena em que metade ou mais dos itens é do segmento entra como revisar", () => {
-    const kit = () => item("CONJUNTO NEFROSTOMIA PERCUTÂNEA, cateter 6 FR, agulha de punção");
-    const unico = triar([kit()], comRegra(), "KIT PARA ACESSO PERCUTANEO");
-    expect(unico.nota).toMatchObject({ nota: 20, faixa: "revisar" });
-    expect(unico.nota?.detalhes.maioria).toEqual({ itens: 1, total: 1, pontos: 13 });
-    expect(unico.prioridade).toBe(1);
-    // Um item entre quatro: continua fora.
-    const geral = triar([kit(), item("SERINGA 10 ML"), item("LUVA CIRÚRGICA"), item("GAZE ESTÉRIL")], comRegra(), "INSUMOS HOSPITALARES");
-    expect(geral.nota).toMatchObject({ nota: 7, faixa: "descartar" });
-    expect(geral.prioridade).toBe(0);
-    // O que a empresa excluiu continua na conta do total: tirar a seringa da triagem não faz a licitação virar "pequena".
-    const comExclusao = triar(
-      [kit(), item("SERINGA 10 ML"), item("LUVA CIRÚRGICA"), item("GAZE ESTÉRIL")],
-      comRegra({ exclusoes: ["seringa", "luva", "gaze"] }),
-      "INSUMOS HOSPITALARES",
-    );
-    expect(comExclusao.nota?.detalhes.maioria).toEqual({ itens: 1, total: 4, pontos: 0 });
-    expect(comExclusao.prioridade).toBe(0);
-  });
-
-  it("o que a empresa excluiu não conta para a nota", () => {
-    const itens = [item("ENDOPRÓTESE LUMINAL, ureteral, duplo J"), item("INTRODUTOR URETERAL"), item("EVACUADOR DE ELLIK")];
-    const r = triar(itens, comRegra({ exclusoes: ["endoprótese", "introdutor", "ellik"] }));
-    expect(r.nota?.detalhes.itensQueContam).toEqual([]);
-    expect(r.prioridade).toBe(0);
-  });
-
-  it("sem itens (ainda não coletados), não há nota", () => {
-    expect(triar([], comRegra(), "Materiais para urologia").nota).toBeNull();
-  });
-
-  it("regra com defeito é ignorada: o segmento volta a valer pela palavra-chave", () => {
+  it("regra com defeito é ignorada: o segmento vale pela palavra-chave", () => {
     const r = triar(
       [item("SONDA DE FOLEY", { segmentoIds: [URO] })],
       configuracao({ produtos: [], regras: [{ segmentoId: URO, regra: { pdm: "errado" } }] }),
     );
-    expect(r).toMatchObject({ prioridade: 1, nota: null });
+    expect(r).toMatchObject({ prioridade: 1, itensDoSegmento: 1 });
   });
 });
 

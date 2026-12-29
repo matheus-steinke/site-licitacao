@@ -36,10 +36,10 @@ Leitura para qualquer usuário logado; escrita só pelo coletor (service role) o
 | `compras` | Controle PNCP (único), UF, município, modalidade, número, objeto, situação, datas, valor estimado | → `orgaos` |
 | `compra_itens` | nº, descrição, quantidade, unidade, valor unitário, lote/grupo, benefício ME/EPP, medidas extraídas | → `compras` |
 | `compra_arquivos` | título, tipo, URL do PNCP | → `compras` |
-| `compra_editais` | leitura automática do edital: alertas (amostra, comodato, visita técnica), trechos, quais arquivos foram lidos e com que versão das regras; termos das regras de nota achados no texto (`termos`) | → `compras` |
+| `compra_editais` | leitura automática do edital: alertas (amostra, comodato, visita técnica), trechos, quais arquivos foram lidos e com que versão das regras; termos das regras de nota achados no texto (`termos`, sem uso desde 29/12/2026) | → `compras` |
 | `compra_item_segmentos` | quais segmentos casaram com cada item | → `compra_itens`, `segmentos` |
 | `compra_alteracoes` | histórico de mudança de data e situação | → `compras` |
-| `segmentos` | nome, palavras-chave, sinônimos, exclusões e, opcional, a regra da nota (`regra_nota`, JSON) | — |
+| `segmentos` | nome, palavras-chave, sinônimos, exclusões e, opcional, a regra de produtos (`regra_nota`, JSON; desde 29/12/2026 sem nota nem corte) | — |
 | `monitoramento_config`, `monitoramento_compras`, `chat_mensagens`, `serpro_consumo` | robô do monitoramento: chave geral e última rodada; licitações conferidas e hora da última conferência; mensagens do chat do pregão (lê quem tem a licitação no quadro); consultas feitas ao Serpro | → `compras` |
 | `compra_eventos`, `compra_acompanhamento` | eventos do PNCP das licitações que estão no Quadro de alguma empresa (mudança de data e de situação, arquivos, resultado dos itens com vencedor e valor), já resumidos pelo coletor, e até onde o histórico de cada licitação foi lido e quando foi conferido | → `compras` |
 | `chat_alertas` (por organização, com RLS) | alertas da empresa: um por mensagem do chat (com nível, motivos, prazo lido e visto) ou por evento do PNCP (11.4b) | → `oportunidades`, `chat_mensagens`, `compra_eventos` |
@@ -101,7 +101,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 11 | Monitoramento das licitações (Compras.gov.br e Licitações-e), incluído em 26/11/2026. Estudo e plano em [`MONITORAMENTO.md`](MONITORAMENTO.md), aprovados pelo dono do projeto em 26/11/2026; construção em partes (11.1 a 11.5) aprovada em 10/12/2026; 11.1, 11.2, 11.3 e 11.4 construídas; 11.5 (Licitações-e) deixada de fora em 15/12/2026 | Receber o aviso de uma mensagem do pregoeiro em segundos |
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 | 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real; **13.4 (acompanhar a disputa) aprovada e pronta em 22/12/2026** (decisão 178: a extensão 0.6.0 lê a sala de disputa e mostra o piso ao lado; só no painel, nada vai ao site), **vista funcionando numa disputa real em 23/12/2026**; no mesmo pregão o cadastro (13.3) funcionou em parte, e a 0.6.1 corrige o clique de abrir o item (decisão 179), à espera de novo teste | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
-| 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Ver em Oportunidades só as licitações do segmento com nota "revisar" ou "alta", com a explicação de cada ponto |
+| 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | **A nota saiu do site em 29/12/2026 (decisão 180):** em Oportunidades aparece toda licitação com item de palavra-chave ou de nome de produto do segmento, ou com termo forte no objeto. Ficaram a regra de produtos, a busca pelos nomes-padrão e o dicionário produto → nome-padrão |
 
 ## Decisões aprovadas
 
@@ -1106,6 +1106,42 @@ decisões técnicas.
       nenhum texto da tela), para corrigir com certeza. Esse detalhe aparece só no painel.
     - A imitação ganhou portais que recusam o clique simples (`abremSoNoIcone`,
       `abremNoMousedown`, `abremSoNoTeclado`), com teste de unidade e no Chromium.
+
+## Fim da nota do segmento (29/12/2026)
+
+180. **A nota do segmento sai do site (decisão do dono do projeto em 29/12/2026).** Pedido:
+    "quero eliminar a classificação por nota; se a busca achar uma palavra-chave relevante,
+    o PE já deve aparecer". Substitui as decisões 156 a 158 e as do piso pela maioria dos
+    itens; o refino da busca vem depois, só com autorização.
+    - **Regra de entrada ("só segmento", prioridade 1):** um item com palavra-chave do
+      segmento (marca do coletor em `compra_item_segmentos`), ou um item de um nome de
+      produto da regra (`avaliarItem` + `itemConta`), ou o objeto com termo forte da regra
+      (`objetoCitaOSegmento`) numa licitação com ao menos um item de material. Sem pontos,
+      faixas ou corte; o edital não entra na decisão.
+    - **Duas escolhas confirmadas pelo dono:** os nomes de produto da regra continuam
+      valendo como palavra-chave; item de serviço continua fora nos segmentos com regra.
+    - **Escolha da construção (avisada ao dono):** a entrada pelo objeto usa só os termos
+      fortes (`objeto_forte`), não os médios ("OPME", "material médico hospitalar"), que são
+      genéricos. Sem isso, um "OPME para urologia" com itens de nome desconhecido deixaria
+      de aparecer, e hoje aparece.
+    - **Motor:** `VERSAO_DA_TRIAGEM` 4 (as empresas são comparadas de novo);
+      `ResultadoDaTriagem` não tem mais `nota`. A execução grava `nota`, `nota_faixa` e
+      `nota_detalhes` vazios, o que apaga a nota antiga a cada nova comparação.
+    - **Coletor:** `classificarPelasRegras` devolve `peloObjeto` no lugar de `pelaNota`;
+      `VERSAO_DA_CLASSIFICACAO_PELA_NOTA` 2 (reclassificação leve). O passo dos editais não
+      procura mais os termos das regras (`coletor/editais.ts` não passa `termos`). O workflow
+      perdeu a segunda triagem depois dos editais, que só existia para a nota.
+    - **Telas e e-mail:** saem o selo da nota no cartão, o quadro "Nota do segmento" do
+      detalhe e a ordenação por nota (cartão, e-mail diário e e-mail de teste). Em Admin >
+      Segmentos o campo passa a se chamar "Regra de produtos".
+    - **Banco:** nenhuma migration. As colunas `nota`, `nota_faixa`, `nota_detalhes`, a
+      coluna `nota_ordem` da view e os `termos` de `compra_editais` ficam sem uso até a
+      limpeza, depois do refino da busca.
+    - **O que fica só como bancada de medição:** `calcularNota` em `src/lib/nota/nota.ts` e
+      os comandos `pnpm nota:teste`, `nota:amostra` e `nota:referencia`.
+    - **Impacto medido antes da mudança:** 52 oportunidades abertas da única empresa; 143
+      licitações abertas do segmento estavam fora pelo corte (45 com um só item do segmento,
+      26 gerais com 50 itens ou mais e até 2 do segmento, 8 com metade ou mais dos itens).
 
 ## Medição da nota por segmento (15/12/2026)
 
