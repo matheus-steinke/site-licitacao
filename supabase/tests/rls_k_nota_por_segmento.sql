@@ -14,7 +14,8 @@ select teste.espera(
    from public.segmentos where id = :'seg_uro'),
   'a urologia nasce com a regra da nota (carga inicial)');
 select teste.espera(
-  (select count(*) from public.segmentos where regra_nota is not null) = 1, 'os outros segmentos ficam sem regra');
+  (select count(*) from public.segmentos where regra_nota is not null) = 4,
+  'só urologia, laparoscopia, cirurgia geral e histeroscopia têm regra; os outros segmentos ficam sem');
 select teste.falha_com(
   format($$update public.segmentos set regra_nota = '[1]'::jsonb where id = %L$$, :'seg_uro'),
   'segmentos_regra_nota_check', 'a regra precisa ser um objeto');

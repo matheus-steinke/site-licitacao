@@ -386,7 +386,12 @@ casos seguem o limite de 1.500 por rodada; até lá vale a classificação anter
 ### Regra de produtos de um segmento
 
 Em Admin > Segmentos, o campo "Regra de produtos (avançado)" aceita um JSON no formato de
-[`config/busca_urologia.json`](config/busca_urologia.json). **Desde 29/12/2026 o site não
+[`config/busca_urologia.json`](config/busca_urologia.json). Quatro segmentos têm regra:
+Urologia, Laparoscopia, Cirurgia Geral e Histeroscopia (os arquivos `config/busca_*.json` são a
+carga inicial de cada uma; depois disso vale o que está no Admin). Nesses segmentos, item de
+serviço não conta. Num nome de produto, `"buscar": false` tira o nome da busca do PNCP: use nos
+nomes genéricos ("Capa uso médico", "Cânula instrumental"), que só são do segmento quando o
+descritivo confirma e, buscados, gastariam o tempo da rodada com licitações de outra área. **Desde 29/12/2026 o site não
 tem nota nem linha de corte.** Da regra valem os termos fortes do objeto (`objeto_forte`) e
 os nomes-padrão dos itens (`pdm`: o que confirma, o que exclui e os nomes comerciais). Os
 pesos, as faixas, os termos médios do objeto e os termos de edital continuam aceitos no

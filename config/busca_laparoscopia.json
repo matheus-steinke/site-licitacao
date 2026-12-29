@@ -1,0 +1,42 @@
+{
+  "segmento": "laparoscopia",
+  "objeto_forte": ["laparoscop", "videolaparoscop", "videocirurg", "endogrampeador"],
+  "objeto_forte_busca": ["laparoscopia", "videocirurgia", "laparoscópica", "laparoscópico"],
+  "objeto_medio": [],
+  "pdm": {
+    "trocarte": {"peso": 10, "exclui": ["dreno", "toracic", "vertebr", "osse", "biopsia", "artroscop"]},
+    "pinca p/ videocirurgia": {"peso": 10},
+    "tesoura p/ videocirurgia": {"peso": 10},
+    "porta-agulha p/ videocirurgia": {"peso": 8},
+    "grampeador cirurgico linear endoscopico": {"peso": 8, "comerciais": ["grampeador endoscopico", "grampeador laparoscopico", "grampeador linear endoscopico"]},
+    "grampo - carga para grampeador cirurgico": {"peso": 8, "confirma": ["endoscopic", "laparoscop", "videocirurg"], "buscar": false},
+    "instrumento p/ corte e coagulacao de vaso / tecido": {"peso": 8, "exclui": ["veterinar"], "comerciais": ["seladora de vasos", "selador de vasos", "pinca seladora"]},
+    "redutor uso medico": {"peso": 8, "confirma": ["trocarte", "trocater"]},
+    "bolsa p/ acondicionamento orgaos e especimes": {"peso": 8, "confirma": ["videocirurg", "introdutor", "laparoscop", "trocarte", "trocater"]},
+    "clipador uso medico": {"peso": 7, "confirma": ["videocirurg", "laparoscop", "videolaparoscop"], "exclui": ["endoscopia", "tgi"], "buscar": false},
+    "clipe uso cirurgico": {"peso": 6, "confirma": ["polimero", "titanio"], "exclui": ["raney", "aneurisma"], "buscar": false},
+    "insuflador uso medico": {"peso": 6, "confirma": ["pneumoperitonio", "co2"], "exclui": ["balao"], "buscar": false},
+    "manipulador uterino": {"peso": 5},
+    "canula instrumental": {"peso": 5, "confirma": ["videocirurg", "laparoscop", "videolaparoscop"], "buscar": false},
+    "endoscopio rigido": {"peso": 5, "confirma": ["laparoscop", "cerca de 10 x"], "buscar": false},
+    "instrumental cirurgico": {"peso": 4, "confirma": ["morcelador"], "buscar": false},
+    "agulha uso medico": {"peso": 4, "confirma": ["veress", "pneumoperitonio"], "buscar": false},
+    "eletrodo bisturi eletrico": {"peso": 3, "confirma": ["videocirurg", "laparoscop", "videolaparoscop"], "buscar": false},
+    "capa uso medico": {"peso": 3, "confirma": ["videocirurg", "microcamera"], "buscar": false}
+  },
+  "edital_confirma": [],
+  "catmat_semente": [],
+  "ncm_semente": [],
+  "rebaixar": {"tipoBeneficioNome_contem": "exclusiva", "peso": -8},
+  "pontuacao": {
+    "objeto_forte": 30,
+    "objeto_medio": 10,
+    "pdm_sem_descritivo": 0,
+    "pdms_distintos_minimo": 3,
+    "pdms_distintos_bonus": 5,
+    "edital_por_termo": 2,
+    "edital_maximo_de_termos": 10,
+    "exclusao_dominante": -10
+  },
+  "faixas": {"alta": 40, "revisar": 20}
+}

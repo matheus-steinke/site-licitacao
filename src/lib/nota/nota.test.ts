@@ -330,6 +330,7 @@ describe("configuração", () => {
       confirma: null,
       exclui: [],
       comerciais: ["bainha de acesso ureteral", "bainha ureteral"],
+      buscar: true,
     });
     expect(config.beneficioQueRebaixa).toBe("exclusiva");
     expect(config.pesoDoRebaixamento).toBe(-8);

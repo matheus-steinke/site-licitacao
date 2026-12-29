@@ -21,6 +21,13 @@ const regraDoPdm = z.object({
    * os produtos do catálogo da empresa ao nome-padrão (produto cujo nome traz o termo).
    */
   comerciais: termos.optional(),
+  /**
+   * false = o nome e os termos comerciais deste produto não entram na busca do PNCP. Serve para
+   * os nomes genéricos ("Capa uso médico", "Cânula instrumental"), que só são do segmento quando
+   * o descritivo confirma: buscados, trariam centenas de licitações de outras áreas e gastariam
+   * o tempo da rodada. O item continua sendo reconhecido nas licitações achadas por outro termo.
+   */
+  buscar: z.boolean().optional(),
 });
 
 const esquema = z.object({
@@ -86,6 +93,8 @@ export type RegraDoPdm = {
   confirma: string[] | null;
   exclui: string[];
   comerciais: string[];
+  /** false = fora da busca do PNCP (nome genérico demais). */
+  buscar: boolean;
 };
 
 /** A configuração pronta para comparar: tudo em minúsculas e sem acento. */
@@ -126,6 +135,7 @@ export function lerConfiguracaoDaNota(json: unknown): ConfiguracaoDaNota {
       confirma: regra.confirma && regra.confirma.length > 0 ? limpar(regra.confirma) : null,
       exclui: limpar(regra.exclui ?? []),
       comerciais: limpar(regra.comerciais ?? []),
+      buscar: regra.buscar !== false,
     }))
     .filter((regra) => regra.nome)
     .sort((a, b) => b.nome.length - a.nome.length);
@@ -153,8 +163,8 @@ export function lerConfiguracaoDaNota(json: unknown): ConfiguracaoDaNota {
 export function termosDeDescoberta(config: ConfiguracaoDaNota): string[] {
   const termos = [
     ...config.objetoForteBusca,
-    ...config.pdms.filter((pdm) => !pdm.nome.includes("/")).map((pdm) => pdm.nome),
-    ...config.pdms.flatMap((pdm) => pdm.comerciais.filter((termo) => /\s/.test(termo))),
+    ...config.pdms.filter((pdm) => pdm.buscar && !pdm.nome.includes("/")).map((pdm) => pdm.nome),
+    ...config.pdms.filter((pdm) => pdm.buscar).flatMap((pdm) => pdm.comerciais.filter((termo) => /\s/.test(termo) && !termo.includes("/"))),
   ];
   return [...new Set(termos.map((termo) => termo.trim()).filter(Boolean))];
 }

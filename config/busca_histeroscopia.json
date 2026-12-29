@@ -1,0 +1,28 @@
+{
+  "segmento": "histeroscopia",
+  "objeto_forte": ["histeroscop"],
+  "objeto_forte_busca": ["histeroscópica", "histeroscópico"],
+  "objeto_medio": [],
+  "pdm": {
+    "elemento de trabalho": {"peso": 8, "comerciais": ["ressectoscopio"]},
+    "eletrodo bisturi eletrico": {"peso": 8, "confirma": ["elemento de trabalho", "ressect", "histeroscop"], "exclui": ["tgi", "polipectomia", "espessura total", "digestiva"], "comerciais": ["alca de resseccao", "alca p/ resseccao", "alca p/resseccao", "alca histeroscopica"], "buscar": false},
+    "camisa endoscopica": {"peso": 6, "confirma": ["histeroscop", "ginecolog", "uterin"], "buscar": false},
+    "endoscopio rigido": {"peso": 6, "confirma": ["histeroscop", "cerca de 3 x 300"], "buscar": false},
+    "instrumental cirurgico": {"peso": 5, "confirma": ["morcelador uterino", "histeroscop"], "buscar": false}
+  },
+  "edital_confirma": [],
+  "catmat_semente": [],
+  "ncm_semente": [],
+  "rebaixar": {"tipoBeneficioNome_contem": "exclusiva", "peso": -8},
+  "pontuacao": {
+    "objeto_forte": 30,
+    "objeto_medio": 10,
+    "pdm_sem_descritivo": 0,
+    "pdms_distintos_minimo": 3,
+    "pdms_distintos_bonus": 5,
+    "edital_por_termo": 2,
+    "edital_maximo_de_termos": 10,
+    "exclusao_dominante": -10
+  },
+  "faixas": {"alta": 40, "revisar": 20}
+}

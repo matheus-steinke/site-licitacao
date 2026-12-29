@@ -102,6 +102,7 @@ As tabelas são criadas na etapa que as usa, não todas de uma vez.
 | 12 | Quadro (Kanban) das licitações aprovadas, incluído em 09/12/2026: banco e regras; tela do quadro; campos de ata e editor de colunas | Aprovar uma licitação e acompanhar o cartão pelas colunas, sem nunca ficar "sem etapa" |
 | 13 | Proposta e disputa no Compras.gov.br por extensão do navegador, incluída em 15/12/2026. Plano em [`PROPOSTA-E-DISPUTA.md`](PROPOSTA-E-DISPUTA.md), aprovado na mesma data; partes 13.0 (validação) a 13.5. **13.1 (proposta no site) pronta** (decisão 168), com a opção de planilha (decisão 169); **13.2 (extensão: ligar e mostrar) aprovada em 16/12/2026, com as três entregas prontas** (decisão 170: ligação por código, navegadores ligados e padrão das declarações em Configurações; decisão 171: a extensão 0.1.0 e o serviço dela; decisão 172: a conferência com a tela, na 0.2.0), testada pelo dono do projeto num pregão real em 16/12/2026; 13.0 feita em 16/12/2026 (telas de proposta em [`COMPRASGOV-TELAS.md`](COMPRASGOV-TELAS.md); **o portal não tem robô oficial de lances**, decisão 173; o mapa da sala em disputa fica para a 13.4); **13.3 (extensão cadastra e salva no portal) aprovada em 16/12/2026, entrega 1 pronta** (decisão 174), à espera do teste num pregão real; **entrega 3 pronta em 20/12/2026** (decisão 176: o site registra o que a extensão cadastrou e mostra "x de y no portal"); **entrega 2 pronta em 21/12/2026** (decisão 177: a extensão 0.5.0 marca o termo e as declarações pelo padrão e passa as páginas); as três à espera do teste num pregão real; **13.4 (acompanhar a disputa) aprovada e pronta em 22/12/2026** (decisão 178: a extensão 0.6.0 lê a sala de disputa e mostra o piso ao lado; só no painel, nada vai ao site), **vista funcionando numa disputa real em 23/12/2026**; no mesmo pregão o cadastro (13.3) funcionou em parte, e a 0.6.1 corrige o clique de abrir o item (decisão 179), à espera de novo teste | Preparar a proposta no site, ver a extensão preencher a tela do portal e acompanhar a disputa |
 | 14 | Nota do segmento em 3 camadas ligada ao site (15/12/2026): regra no segmento, coletor, triagem, telas e dicionário produto → nome-padrão. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | **A nota saiu do site em 29/12/2026 (decisão 180):** em Oportunidades aparece toda licitação com item de palavra-chave ou de nome de produto do segmento, ou com termo forte no objeto. Ficaram a regra de produtos, a busca pelos nomes-padrão e o dicionário produto → nome-padrão |
+| 15 | Regra de produtos em Laparoscopia, Cirurgia Geral e Histeroscopia (29/12/2026), pedida pelo dono do projeto depois da Urologia. Estudo em [`BUSCA-POR-SEGMENTO.md`](BUSCA-POR-SEGMENTO.md) | Marcar um desses segmentos em Configurações e ver as licitações dele em Oportunidades: pregão federal de histeroscópio aparece; manutenção e material odontológico não |
 
 ## Decisões aprovadas
 
@@ -1148,6 +1149,36 @@ decisões técnicas.
       (Configurações > Estados): 130 das 165 licitações abertas do segmento são de outros
       estados e continuam fora pelo filtro de estado, não pela nota. Para medir impacto de
       triagem, aplicar sempre os estados da empresa.
+181. **Regra de produtos em Laparoscopia, Cirurgia Geral e Histeroscopia (etapa 15, plano
+    aprovado pelo dono do projeto em 29/12/2026).** Pedido: refinar a busca desses três
+    segmentos como na Urologia. Estudo, números e limites em `docs/BUSCA-POR-SEGMENTO.md`.
+    - **Regras:** `config/busca_laparoscopia.json`, `busca_cirurgia_geral.json` e
+      `busca_histeroscopia.json`, carregadas em `segmentos.regra_nota` pela migration
+      `regras_de_tres_segmentos`. O teste `src/lib/nota/regras-dos-segmentos.test.ts` confere
+      as três com descrições reais de itens e garante que a migration leva exatamente os
+      arquivos. Nenhuma mudança no motor de triagem nem nas telas: os três segmentos passam
+      a usar o caminho que a Urologia já usava (item de serviço não conta).
+    - **Decisões do dono:** Cirurgia Geral mantém fio de sutura e dreno e perde lâmina de
+      bisturi e instrumental comum; alça de ressecção e elemento de trabalho contam também
+      para Histeroscopia.
+    - **`"buscar": false` no nome de produto (novo campo da regra):** o nome e os termos
+      comerciais dele ficam fora da busca do PNCP (`termosDeDescoberta`). Motivo: a rodada do
+      coletor tem tempo contado (em 29/12/2026, 341 termos, e 8 a 60 ficavam para a rodada
+      seguinte), e nomes genéricos como "Capa uso médico" ou "Agulha uso médico" trariam
+      centenas de licitações de outra área. As três regras somam menos de 45 termos de busca.
+      Termo comercial com barra ("alça p/ ressecção") também não é buscado, como já era com
+      os nomes-padrão.
+    - **`pdm_sem_descritivo: 0` nas três regras:** nome que pede confirmação e vem sem
+      descritivo não conta ("Clipe uso cirúrgico" sozinho não é laparoscopia). Nome sem
+      `confirma` conta sempre.
+    - **Exclusão por produto, não por segmento:** as exclusões do segmento ("veterinário",
+      "odontológico") só valem no caminho da palavra-chave. No caminho da regra, cada nome de
+      produto leva o próprio `exclui`.
+    - **Termos da Cirurgia Geral** (mesma migration): saem "lâmina de bisturi", "pinça
+      hemostática", "afastador cirúrgico", "instrumental cirúrgico", "marcador de
+      instrumental" e "hemostático" sozinho; entram as exclusões "odontológico/odontológica".
+    - **Fora desta etapa (avisado ao dono):** licitação de compra cujo portal marca todos os
+      itens como "serviço" fica de fora nos segmentos com regra (5 abertas em 29/12/2026).
 
 ## Medição da nota por segmento (15/12/2026)
 

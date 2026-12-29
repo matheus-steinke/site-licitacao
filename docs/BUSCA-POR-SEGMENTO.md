@@ -142,3 +142,56 @@ A nota mede "este pregão é de urologia", não "há um item que eu vendo".
    rebaixa 8 pontos. Proposta: rebaixar, mas nunca tirar da lista só por isso.
 6. **Dicionário produto → nome-padrão** (seção 4 do relatório). Proposta: usar como sinônimo
    no catálogo, para o produto "Cateter duplo J" casar com o item "Endoprótese luminal".
+
+## Laparoscopia, Cirurgia Geral e Histeroscopia (29/12/2026)
+
+Pedido do dono do projeto: "Refine as buscas de Laparoscopia, Cirurgia Geral e Histeroscopia.
+Na Urologia já foi melhorado, então faça um estudo e melhore nos outros três." Plano aprovado
+em 29/12/2026.
+
+### Estudo
+
+- **Banco de produção:** quais termos traziam cada licitação aberta e quais nomes-padrão
+  federais apareciam sem marca nenhuma.
+- **Amostra do PNCP:** 213 pregões achados pelos termos dos três segmentos, com todos os
+  itens, medidos com o código do site (regra de então × regra proposta). A amostra veio da
+  busca pelos termos que o site já usava, então favorece a regra antiga: o ganho real tende a
+  ser maior que o medido.
+
+| Segmento | Abertas antes | Amostra: antes → depois | O que estava errado |
+|---|---|---|---|
+| Histeroscopia | 4 | 26 → 39 de 55 (federais 13 → 23) | Pregão federal lista "Endoscópio rígido", "Camisa endoscópica", "Elemento de trabalho", "Eletrodo bisturi elétrico p/ elemento de trabalho": nenhum item cita histeroscopia |
+| Laparoscopia | 36 | 54 → 57 de 63 (federais 26 → 30) | Faltavam nomes federais (grampeador linear endoscópico, clipe, seladora, agulha de Veress); manutenção entrava como compra |
+| Cirurgia Geral | 353 | 98 → 102 de 107 | Ruído: de 353 abertas, 87 tinham item do núcleo; 116 entravam só por fio de sutura, 34 só por lâmina de bisturi, 23 só por instrumental comum, 17 só por dreno, 76 por termos soltos (boa parte "hemostático" de odontologia), 9 só por serviço |
+
+### O que mudou
+
+1. **Regra de produtos nos três segmentos** (`config/busca_laparoscopia.json`,
+   `busca_cirurgia_geral.json`, `busca_histeroscopia.json`; carga pela migration
+   `regras_de_tres_segmentos`): nomes-padrão federais com o que confirma e o que exclui,
+   nomes comerciais e termos fortes do objeto. Nome genérico ("Clipe uso cirúrgico" na
+   Laparoscopia, "Camisa endoscópica" na Histeroscopia) só conta quando o descritivo
+   confirma (`pdm_sem_descritivo: 0`).
+2. **Serviço deixa de contar** nos três, como na Urologia (manutenção, exame, esterilização).
+3. **Busca no PNCP:** entram os nomes-padrão específicos e os termos fortes do objeto. Os
+   nomes genéricos ficam fora (`"buscar": false`), para não gastar o tempo da rodada.
+4. **Termos da Cirurgia Geral:** saem "lâmina de bisturi", "pinça hemostática", "afastador
+   cirúrgico", "instrumental cirúrgico", "marcador de instrumental" e "hemostático" sozinho
+   (fica "hemostático absorvível"). Item odontológico e veterinário deixa de contar.
+
+### Decisões do dono do projeto
+
+- **Cirurgia Geral:** mantém fio de sutura e dreno; saem lâmina de bisturi e instrumental
+  comum (pinça, tesoura, afastador), que são material de consumo geral.
+- **Histeroscopia:** alça de ressecção e elemento de trabalho contam, mesmo sendo os mesmos
+  itens da Urologia (RTU): quem vende um costuma vender o outro. O custo conhecido é a
+  Histeroscopia mostrar também pregões que são de urologia.
+
+### Limites conhecidos
+
+- "Trocarte" não é termo forte do objeto: aparece em dreno torácico e em fratura vertebral.
+  No item, "Trocarte" de artroscopia, ortopedia e biópsia é excluído.
+- Portal que marca material como "serviço" (erro do órgão): a licitação fica de fora nos
+  segmentos com regra. Em 29/12/2026 eram 5 licitações abertas de compra nessa situação.
+- Para medir de novo: o teste `src/lib/nota/regras-dos-segmentos.test.ts` confere as três
+  regras com descrições reais de itens.

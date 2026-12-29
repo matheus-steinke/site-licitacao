@@ -1,0 +1,40 @@
+{
+  "segmento": "cirurgia-geral",
+  "objeto_forte": ["grampeador cirurgic", "grampeadores cirurgic", "grampeador linear", "grampeadores lineares", "grampeador circular", "grampeadores circulares", "sutura mecanica", "tela cirurgic", "telas cirurgic", "eletrocirurg", "bisturi ultrassonic", "seladora de vasos", "seladores de vasos", "selador de vasos"],
+  "objeto_forte_busca": ["sutura mecânica", "eletrocirurgia", "grampeadores cirúrgicos", "telas cirúrgicas"],
+  "objeto_medio": [],
+  "pdm": {
+    "grampeador cirurgico": {"peso": 10},
+    "grampo - carga para grampeador cirurgico": {"peso": 10},
+    "tela cirurgica": {"peso": 10, "exclui": ["sling", "incontinencia", "veterinar"]},
+    "instrumento p/ corte e coagulacao de vaso / tecido": {"peso": 8, "exclui": ["veterinar"], "comerciais": ["seladora de vasos", "selador de vasos", "pinca seladora"]},
+    "hemostatico absorvivel": {"peso": 8, "exclui": ["odontolog", "veterinar"]},
+    "selante cirurgico": {"peso": 7, "exclui": ["odontolog"]},
+    "adesivo cirurgico": {"peso": 6, "exclui": ["odontolog", "veterinar"]},
+    "fio de sutura": {"peso": 6, "exclui": ["odontolog", "veterinar"]},
+    "placa eletrocirurgica": {"peso": 6},
+    "caneta uso medico": {"peso": 6, "confirma": ["bisturi eletrico", "monopolar", "bipolar", "cauteriza", "argonio"], "exclui": ["laser"], "buscar": false},
+    "eletrodo bisturi eletrico": {"peso": 6, "confirma": ["caneta"], "exclui": ["elemento de trabalho", "ressect", "ablacao", "videocirurg"], "buscar": false},
+    "pinca para bisturi eletrico": {"peso": 5},
+    "bisturi eletrico": {"peso": 5, "exclui": ["veterinar", "odontolog"]},
+    "clipe uso cirurgico": {"peso": 5, "exclui": ["raney", "aneurisma"]},
+    "dreno cirurgico": {"peso": 5, "exclui": ["veterinar"]},
+    "cera para osso": {"peso": 4, "exclui": ["odontolog"]},
+    "fita adesiva p/ sutura": {"peso": 3}
+  },
+  "edital_confirma": [],
+  "catmat_semente": [],
+  "ncm_semente": [],
+  "rebaixar": {"tipoBeneficioNome_contem": "exclusiva", "peso": -8},
+  "pontuacao": {
+    "objeto_forte": 30,
+    "objeto_medio": 10,
+    "pdm_sem_descritivo": 0,
+    "pdms_distintos_minimo": 3,
+    "pdms_distintos_bonus": 5,
+    "edital_por_termo": 2,
+    "edital_maximo_de_termos": 10,
+    "exclusao_dominante": -10
+  },
+  "faixas": {"alta": 40, "revisar": 20}
+}
