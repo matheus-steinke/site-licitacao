@@ -1139,9 +1139,15 @@ decisões técnicas.
       limpeza, depois do refino da busca.
     - **O que fica só como bancada de medição:** `calcularNota` em `src/lib/nota/nota.ts` e
       os comandos `pnpm nota:teste`, `nota:amostra` e `nota:referencia`.
-    - **Impacto medido antes da mudança:** 52 oportunidades abertas da única empresa; 143
-      licitações abertas do segmento estavam fora pelo corte (45 com um só item do segmento,
-      26 gerais com 50 itens ou mais e até 2 do segmento, 8 com metade ou mais dos itens).
+    - **Resultado em produção (29/12/2026, triagem refeita pelo coletor):** as oportunidades
+      abertas da única empresa foram de 52 para 67 (15 novas, todas "só pelo segmento"). Das
+      35 licitações abertas do segmento em SP, 34 são oportunidade; a que ficou de fora não
+      tem item de material do segmento.
+    - **Erro da estimativa dada antes da aprovação:** foi dito ao dono que entrariam 143
+      (de 52 para cerca de 195). A conta ignorou que a empresa está configurada só para SP
+      (Configurações > Estados): 130 das 165 licitações abertas do segmento são de outros
+      estados e continuam fora pelo filtro de estado, não pela nota. Para medir impacto de
+      triagem, aplicar sempre os estados da empresa.
 
 ## Medição da nota por segmento (15/12/2026)
 
