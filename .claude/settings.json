@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "mcp__Supabase",
+      "mcp__Supabase__*",
       "mcp__github"
     ]
   }
