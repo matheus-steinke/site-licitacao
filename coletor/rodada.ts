@@ -533,9 +533,26 @@ export async function executarRodada(
           continue; // A busca caiu: o lote fica para a próxima rodada.
         }
 
+        // Licitação da saúde classificada com a regra anterior e que nenhum termo achou nesta
+        // rodada (ex.: a palavra-chave que a trazia foi tirada do segmento): é classificada de
+        // novo aqui, pelos itens guardados. Sem isso, a marca antiga ficaria até a disputa.
+        const comRegraAntiga = new Set<string>();
+        if (!comItens) {
+          try {
+            const doLote = await repositorio.buscarConhecidas(lote.map((conhecida) => conhecida.controle_pncp));
+            for (const [controle, conhecida] of doLote) {
+              if (!conhecidas.has(controle)) conhecidas.set(controle, conhecida);
+              if (conhecida.area_saude === true && conhecida.classificacao_versao !== versao) comRegraAntiga.add(controle);
+            }
+          } catch {
+            // Banco instável: o lote só tem o cabeçalho conferido; a regra fica para a próxima rodada.
+          }
+        }
+
         const atualizar = async (compra: CompraColetada) => {
           try {
             if (comItens) await processar(compra, true);
+            else if (comRegraAntiga.has(compra.controle_pncp)) await processar(compra);
             else contar(await gravar({ compra }));
           } catch (erro) {
             if (!(erro instanceof ErroPncp)) throw erro;

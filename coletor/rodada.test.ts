@@ -838,6 +838,41 @@ describe("reclassificação leve (a regra mudou, os itens não)", () => {
     expect(memoria.reclassificacoes).toHaveLength(2);
   });
 
+  it("reclassifica também a licitação que nenhum termo achou mais (palavra-chave tirada do segmento)", async () => {
+    const segmentos = structuredClone(SEGMENTOS);
+    const memoria = criarRepositorioMemoria(segmentos, () => AGORA);
+    await rodar(mundo, memoria);
+    const versaoAntiga = memoria.compras.get(chave(1))?.classificacao_versao;
+
+    // O admin acrescenta um termo à Urologia, e a busca por "trocarte" não devolve mais nada:
+    // as duas licitações só são alcançadas pela conferência por número de controle.
+    segmentos[0].palavras_chave.push("bolsa de colostomia");
+    const depois = await rodar(
+      { busca: { trocarte: [] }, porControle: { 1: daBusca(1), 2: daBusca(2) } },
+      memoria,
+      { ...CFG, agora: () => new Date(AGORA.getTime() + 2 * 3_600_000) },
+    );
+    expect(depois.chamadas).toContain("controles:1,2");
+    expect(baixados(depois.chamadas)).toEqual([]);
+    expect(memoria.reclassificacoes).toEqual([
+      { controle_pncp: chave(1), mudou: true },
+      { controle_pncp: chave(2), mudou: false },
+    ]);
+    const compra = memoria.compras.get(chave(1));
+    expect([...(compra?.segmento_ids ?? [])].sort()).toEqual(["lap", "uro"]);
+    expect(compra?.classificacao_versao).not.toBe(versaoAntiga);
+    expect(memoria.compras.get(chave(2))?.classificacao_versao).toBe(compra?.classificacao_versao);
+
+    // Com a regra em dia, a conferência volta a gravar só o cabeçalho.
+    const estavel = await rodar(
+      { busca: { trocarte: [] }, porControle: { 1: daBusca(1), 2: daBusca(2) } },
+      memoria,
+      { ...CFG, agora: () => new Date(AGORA.getTime() + 4 * 3_600_000) },
+    );
+    expect(baixados(estavel.chamadas)).toEqual([]);
+    expect(memoria.reclassificacoes).toHaveLength(2);
+  });
+
   it("baixa de novo quando falta 'material ou serviço' em algum item guardado", async () => {
     const segmentos = structuredClone(SEGMENTOS);
     const memoria = criarRepositorioMemoria(segmentos, () => AGORA);

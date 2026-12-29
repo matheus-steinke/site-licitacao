@@ -373,7 +373,9 @@ variável de ambiente: `COLETOR_PAUSA_MS`, `COLETOR_PARALELAS`, `COLETOR_PARALEL
 Cada edital guarda com qual regra foi classificado (os termos de todos os segmentos mais a
 versão do casamento de texto). Se você editar um segmento em Admin > Segmentos, a rodada
 seguinte percebe a diferença e reclassifica os editais abertos, inclusive o que tinha sido
-descartado.
+descartado. Vale também para o edital que nenhum termo acha mais (por exemplo, quando uma
+palavra-chave é retirada do segmento): ele é reclassificado na conferência por número de
+controle.
 
 A reclassificação é leve: para os editais da saúde, o coletor usa os itens que já estão
 guardados no banco (não baixa do PNCP e não regrava os itens) e grava só as marcas de

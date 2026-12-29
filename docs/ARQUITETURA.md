@@ -1177,6 +1177,11 @@ decisões técnicas.
     - **Termos da Cirurgia Geral** (mesma migration): saem "lâmina de bisturi", "pinça
       hemostática", "afastador cirúrgico", "instrumental cirúrgico", "marcador de
       instrumental" e "hemostático" sozinho; entram as exclusões "odontológico/odontológica".
+    - **Coletor: reclassificação de quem a busca não acha mais.** A reclassificação só
+      alcançava as licitações achadas pelos termos da rodada. Licitação que só aparecia por
+      um termo retirado ("lâmina de bisturi") ficaria com a marca antiga até a disputa. Agora
+      a conferência por número de controle (passo 3 da rodada) também classifica de novo,
+      pelos itens guardados, a licitação da saúde que está com a regra anterior.
     - **Fora desta etapa (avisado ao dono):** licitação de compra cujo portal marca todos os
       itens como "serviço" fica de fora nos segmentos com regra (5 abertas em 29/12/2026).
 
