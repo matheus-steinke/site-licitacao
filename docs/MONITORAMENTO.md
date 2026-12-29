@@ -499,6 +499,9 @@ gera alerta.
   avisa uma vez por navegador; alerta com mais de 12 horas não toca. A preferência (urgentes
   e importantes, só urgentes, sem som) fica no navegador, no painel do sino, junto com
   "Testar o som" e "Ativar notificações do navegador".
+- **O aviso na tela tem um "x" no canto superior direito** (pedido do dono do projeto em
+  29/12/2026): a pessoa fecha assim que ler, sem esperar os 15 segundos (importante) ou 60
+  (urgente). Fechar o aviso não marca o alerta como visto: ele continua no sino.
 - **Selo** com a contagem no cartão do Quadro e na lista da tela Monitoramento.
 - **No chat,** a mensagem com alerta ganha a etiqueta do nível, o motivo, o prazo e o botão
   "Marcar como visto".

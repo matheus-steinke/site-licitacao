@@ -98,6 +98,8 @@ export function AlertasAoVivo() {
       (urgente ? toast.error : toast.warning)(texto.titulo, {
         description: texto.corpo,
         duration: urgente ? 60_000 : 15_000,
+        // A pessoa fecha o aviso assim que ler; o alerta continua no sino.
+        closeButton: true,
         action: { label: texto.destino.rotulo, onClick: () => router.push(destino) },
       });
       if (typeof Notification !== "undefined" && Notification.permission === "granted") {

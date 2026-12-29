@@ -34,12 +34,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          // O "x" de fechar fica no canto superior direito do aviso (o padrão é o esquerdo).
+          "--toast-close-button-start": "unset",
+          "--toast-close-button-end": "0",
+          "--toast-close-button-transform": "translate(35%, -35%)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          closeButton: "size-6!",
         },
+        closeButtonAriaLabel: "Fechar aviso",
       }}
       {...props}
     />
