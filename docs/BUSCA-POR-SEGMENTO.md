@@ -179,6 +179,33 @@ em 29/12/2026.
    cirúrgico", "instrumental cirúrgico", "marcador de instrumental" e "hemostático" sozinho
    (fica "hemostático absorvível"). Item odontológico e veterinário deixa de contar.
 
+### Resultado em produção (30/12/2026, depois de duas rodadas do coletor)
+
+Licitações abertas com a marca do segmento, antes e depois (entre parênteses, as que têm
+ao menos um item de material marcado, que é o que conta em Oportunidades):
+
+| Segmento | Antes | Depois |
+|---|---|---|
+| Histeroscopia | 4 (3) | 9 (8) |
+| Laparoscopia | 36 (33) | 44 (40) |
+| Cirurgia Geral | 353 (344) | 312 (306) |
+
+- **Histeroscopia:** entraram, por exemplo, um pregão de "Instrumentais e insumos para
+  endoscopia ginecológica" (PE, pelo "Endoscópio rígido" de 3 mm) e um de eletrodos e
+  elementos de trabalho (SP), que nenhuma palavra-chave alcançava.
+- **Cirurgia Geral:** a estimativa dada ao dono antes da aprovação era "cerca de 280". Ficou
+  em 312 porque, junto com a saída do material básico, a regra passou a reconhecer nomes
+  federais que antes não tinham marca (bisturi elétrico, dreno cirúrgico, placa
+  eletrocirúrgica, caneta, clipe, cera para osso). Das 306 com item de material: 143 têm fio
+  de sutura, 53 têm item de eletrocirurgia, 49 têm dreno, 27 têm hemostático.
+- **Reclassificação:** 1.209 das 1.268 licitações abertas já estavam na regra nova; as 59
+  restantes (1 de Cirurgia Geral) entram nas rodadas seguintes, a cada 2 horas.
+- **Busca no PNCP:** de 341 para 369 termos. O tempo da busca já não cobria todos numa
+  rodada (8 a 60 ficavam para a seguinte); com 369, ficaram 42 e 56. A lista gira a cada
+  rodada, então nenhum termo fica sempre de fora.
+- Nenhuma empresa tem esses três segmentos marcados: nada mudou nas Oportunidades de
+  ninguém.
+
 ### Decisões do dono do projeto
 
 - **Cirurgia Geral:** mantém fio de sutura e dreno; saem lâmina de bisturi e instrumental

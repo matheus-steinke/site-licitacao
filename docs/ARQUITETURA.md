@@ -1182,6 +1182,11 @@ decisões técnicas.
       um termo retirado ("lâmina de bisturi") ficaria com a marca antiga até a disputa. Agora
       a conferência por número de controle (passo 3 da rodada) também classifica de novo,
       pelos itens guardados, a licitação da saúde que está com a regra anterior.
+    - **Resultado em produção (30/12/2026):** licitações abertas com a marca do segmento:
+      Histeroscopia de 4 para 9, Laparoscopia de 36 para 44, Cirurgia Geral de 353 para 312
+      (a estimativa dada antes era "cerca de 280"; a diferença são os nomes federais que a
+      regra passou a reconhecer). A busca foi de 341 para 369 termos. Detalhes em
+      `docs/BUSCA-POR-SEGMENTO.md`.
     - **Fora desta etapa (avisado ao dono):** licitação de compra cujo portal marca todos os
       itens como "serviço" fica de fora nos segmentos com regra (5 abertas em 29/12/2026).
 
